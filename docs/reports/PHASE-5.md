@@ -101,6 +101,9 @@ from employers are the honest test; Phase 11's evaluation should use a set of re
   - A score computed for an older profile could be shown after newer edits. Scores are now accepted only for the current
     profile version.
 
+Also fixed: the API's shared limit of 300 requests per minute per network address was reached by the full test run on CI.
+A whole university lab behind one address could hit it the same way. It is now configurable (`API_RATE_LIMIT`, default 600).
+
 ## Known issues / decisions needed
 - **Semantic fit** still uses the prototype's focus-area overlap by default, because it is explainable and reproducible.
   Switching it to embedding similarity is one setting (`SEMANTIC_MODE=embedding`). The 0–100 conversion for that mode is
