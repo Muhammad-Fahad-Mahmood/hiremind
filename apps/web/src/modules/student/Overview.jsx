@@ -6,14 +6,13 @@ import { useStudentMatches, useSkillGaps } from '../../lib/hooks';
 import { Card, CardHeader, Stat, AIPanel, Button, StatusBadge, Bar, CompanyLogo } from '../../components/ui';
 import { MatchPill } from '../../components/ai/Match';
 import JobCard from './JobCard';
-import { jobById } from '../../data/jobs';
-import { companyById } from '../../data/companies';
+import { companyOf } from '../../lib/lookup';
 import { studentStatus } from '../../data/activity';
 import { scoreHistory, resumeReport } from '../../data/studentAI';
 import { fmtDate, daysAgo } from '../../lib/format';
 
 export default function Overview() {
-  const { me, applications, interviews } = useApp();
+  const { me, applications, interviews, jobs } = useApp();
   const matches = useStudentMatches();
   const gaps = useSkillGaps();
   const myApps = applications.filter((a) => a.candidateId === me.id);
@@ -70,7 +69,7 @@ export default function Overview() {
             <CardHeader title="Applications" action={<Link to="/student/applications" className="text-xs font-medium text-brand-700">View all</Link>} />
             <div className="divide-y divide-ink-100">
               {myApps.slice().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4).map((a) => {
-                const job = jobById(a.jobId); const co = companyById(job.companyId);
+                const job = jobs.find((j) => j.id === a.jobId); const co = companyOf(job);
                 const m = matches.find((x) => x.job.id === job.id);
                 return (
                   <div key={a.id} className="flex items-center gap-3 px-5 py-3">
@@ -86,7 +85,7 @@ export default function Overview() {
         </div>
         <div className="space-y-6">
           {myInterviews[0] && (() => {
-            const iv = myInterviews[0]; const a = myApps.find((x) => x.id === iv.applicationId); const job = jobById(a.jobId); const co = companyById(job.companyId);
+            const iv = myInterviews[0]; const a = myApps.find((x) => x.id === iv.applicationId); const job = jobs.find((j) => j.id === a.jobId); const co = companyOf(job);
             return (
               <Card className="p-5">
                 <p className="text-xs font-medium text-ink-500">Next interview</p>

@@ -3,7 +3,7 @@ import { CalendarDays, Clock, Video, Users, CalendarPlus, RefreshCw, Lightbulb }
 import { useApp } from '../../store/AppStore';
 import { Card, CardHeader, Button, Badge, CompanyLogo, AIPanel, Modal, Field, PageHeader, EmptyState, Tabs } from '../../components/ui';
 import { interviewKit } from '../../lib/aiText';
-import { companyById } from '../../data/companies';
+import { companyOf } from '../../lib/lookup';
 import { fmtDate, daysUntil } from '../../lib/format';
 
 export default function Interviews() {
@@ -15,7 +15,7 @@ export default function Interviews() {
   const [confirmed, setConfirmed] = useState({});
   const iv = mine.find((i) => i.id === sel);
   if (!mine.length) return <><PageHeader title="Interviews" /><Card><EmptyState icon={CalendarDays} title="No interviews yet" body="When a recruiter schedules an interview it will appear here with AI prep." /></Card></>;
-  const app = applications.find((a) => a.id === iv.applicationId); const job = jobs.find((j) => j.id === app.jobId); const co = companyById(job.companyId);
+  const app = applications.find((a) => a.id === iv.applicationId); const job = jobs.find((j) => j.id === app.jobId); const co = companyOf(job);
   const kit = interviewKit(me, job);
 
   return (
@@ -23,7 +23,7 @@ export default function Interviews() {
       <PageHeader title="Interviews" subtitle="Your schedule and AI-generated preparation for each interview." />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-3">
-          {mine.map((i) => { const a = applications.find((x) => x.id === i.applicationId); const j = jobs.find((x) => x.id === a.jobId); const c = companyById(j.companyId); return (
+          {mine.map((i) => { const a = applications.find((x) => x.id === i.applicationId); const j = jobs.find((x) => x.id === a.jobId); const c = companyOf(j); return (
             <button key={i.id} onClick={() => setSel(i.id)} className={`card w-full p-4 text-left ${sel === i.id ? 'ring-2 ring-brand-300' : ''}`}>
               <div className="flex items-center gap-3"><CompanyLogo company={c} size="sm" /><div className="min-w-0"><p className="truncate text-sm font-medium">{j.title}</p><p className="text-xs text-ink-500">{c.name}</p></div></div>
               <div className="mt-3 flex items-center justify-between text-xs"><span className="flex items-center gap-1.5 text-ink-600"><CalendarDays className="h-3.5 w-3.5" />{fmtDate(i.date)} · {i.time}</span><Badge tone={confirmed[i.id] ? 'good' : 'brand'}>{confirmed[i.id] ? 'Confirmed' : `In ${daysUntil(i.date)} days`}</Badge></div>

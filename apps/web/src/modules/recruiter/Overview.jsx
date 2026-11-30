@@ -8,22 +8,22 @@ import { Card, CardHeader, Stat, AIPanel, Button, Avatar, Badge, StatusBadge } f
 import { MatchPill } from '../../components/ai/Match';
 import { STAGES } from '../../data/activity';
 import { weeklyApplications } from '../../data/analytics';
-import { fmtDate, daysAgo, daysUntil } from '../../lib/format';
+import { fmtDate, daysAgo, daysUntil, TODAY } from '../../lib/format';
 import { tierStyle } from '../../lib/matching';
 
 export default function Overview() {
-  const { interviews } = useApp();
+  const { interviews, company } = useApp();
   const { user } = useAuth();
   const jobs = useMyJobs();
   const all = useApplicants();
   const open = jobs.filter((j) => j.status === 'Open');
-  const thisWeek = all.filter((x) => daysAgo(x.app.appliedAt) !== '' && Date.parse('2026-11-30') - Date.parse(x.app.appliedAt) <= 7 * 864e5);
+  const thisWeek = all.filter((x) => daysAgo(x.app.appliedAt) !== '' && Date.parse(TODAY) - Date.parse(x.app.appliedAt) <= 7 * 864e5);
   const waiting = all.filter((x) => ['Applied', 'Screening'].includes(x.app.stage) && x.ev.match.tier !== 'Weak');
   const myIvs = interviews.filter((i) => all.some((x) => x.app.id === i.applicationId) && i.status === 'Scheduled').sort((a, b) => a.date.localeCompare(b.date));
 
   return (
     <div className="space-y-6">
-      <div><h1 className="h-page">Good evening, {(user?.name || RECRUITER.name).split(' ')[0]}</h1><p className="mt-1 text-sm text-ink-500">Nexora Technologies · {open.length} open jobs · {all.filter((x) => !['Rejected', 'Hired'].includes(x.app.stage)).length} active candidates</p></div>
+      <div><h1 className="h-page">Good evening, {(user?.name || RECRUITER.name).split(' ')[0]}</h1><p className="mt-1 text-sm text-ink-500">{company?.name || 'Nexora Technologies'} · {open.length} open jobs · {all.filter((x) => !['Rejected', 'Hired'].includes(x.app.stage)).length} active candidates</p></div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Open jobs" value={open.length} hint={`${jobs.filter((j) => j.status === 'Draft').length} draft`} icon={Briefcase} />
         <Stat label="New applicants (7 days)" value={thisWeek.length} delta="+18%" hint="vs last week" icon={Users} />

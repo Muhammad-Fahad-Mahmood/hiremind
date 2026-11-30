@@ -1,16 +1,26 @@
 // One in-memory store shared by all three panels, so an action in one panel shows up in the others
 // (e.g. a student applies → the recruiter sees a new ranked applicant → admin counts update).
 // In the real app each slice maps to an API module; components only call these actions.
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { CURRENT_STUDENT_ID } from '../data/candidates';
 import { api, isLive } from '../api';
+import { connectRealtime } from '../api/realtime';
+import { useAuth } from '../auth/AuthProvider';
 import { TODAY } from '../lib/format';
 
 const Ctx = createContext(null);
 let seq = 100;
 const uid = (p) => `${p}-${++seq}`;
 
+// Writes go through the API when a module is live: the store updates optimistically, then takes the server's
+// result, or rolls back and shows the server's message if the request fails.
+const upsert = (list, item, matchId = item.id) => (list.some((x) => x.id === matchId) ? list.map((x) => (x.id === matchId ? item : x)) : [item, ...list]);
+const JOB_FIELDS = ['title', 'department', 'location', 'workMode', 'type', 'seniority', 'salary', 'openings', 'deadline', 'hiringManager', 'recruiter', 'summary', 'responsibilities', 'focus', 'requirements', 'weights', 'screening'];
+const jobBody = (job) => Object.fromEntries(JOB_FIELDS.filter((k) => job[k] !== undefined).map((k) => [k, k === 'salary' ? { min: +job.salary.min || 0, max: +job.salary.max || 0 } : k === 'deadline' ? job.deadline || null : job[k]]));
+
 export function AppProvider({ children, user }) {
+  const auth = useAuth();
+  const role = user?.role || 'student';
   const [candidates, setCandidates] = useState([]);
   const [jobs, setJobs] = useState([]);
   const [applications, setApplications] = useState([]);
@@ -40,6 +50,7 @@ export function AppProvider({ children, user }) {
       setCandidates(d.candidates); setJobs(d.jobs); setApplications(d.applications); setInterviews(d.interviews);
       setNotes(d.notes); setNotifications(d.notifications); setThreads(d.threads); setResumes(d.resumes);
       setTickets(d.tickets); setStudents(d.students); setRecruiters(d.recruiters); setRiskFlags(d.riskFlags); setComplaints(d.complaints);
+      if (d.savedJobIds) setSaved(d.savedJobIds);
       setVerifications(d.verifications.map((v) => ({ ...v, decision: null })));
       setModeration(d.moderation.map((m) => ({ ...m, decision: null })));
       setStatus({ ready: true, error: null });
@@ -53,34 +64,116 @@ export function AppProvider({ children, user }) {
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3200);
   }, []);
 
+  // Live updates: new notifications and application changes arrive over the socket.
+  const appsRef = useRef(applications); appsRef.current = applications;
+  const candsRef = useRef(candidates); candsRef.current = candidates;
+  useEffect(() => {
+    if (!status.ready || !user || !(isLive('notifications') || isLive('applications')) || auth?.status !== 'authed') return undefined;
+    return connectRealtime({
+      notification: (n) => setNotifications((all) => (all[role]?.some((x) => x.id === n.id) ? all : { ...all, [role]: [n, ...(all[role] || [])] })),
+      application: async (a) => {
+        setApplications((list) => upsert(list, a));
+        // A recruiter may see an applicant for the first time: fetch their profile once.
+        if (role === 'recruiter' && !candsRef.current.some((c) => c.id === a.candidateId)) {
+          const r = await api.applications.get(a.id).catch(() => null);
+          if (r?.candidate) setCandidates((l) => upsert(l, r.candidate));
+        }
+      },
+    });
+  }, [status.ready, user, role, auth?.status]);
+
+  const fail = (e, rollback) => { rollback?.(); toast(e.message || 'Something went wrong', 'bad'); throw e; };
+  const liveApps = isLive('applications') && !!user;
+  const liveJobs = isLive('jobs') && !!user;
+  const liveNotes = isLive('notifications') && !!user;
+
   const notify = (role, n) => setNotifications((all) => ({ ...all, [role]: [{ id: uid('n'), at: TODAY, read: false, ...n }, ...all[role]] }));
 
   const actions = {
     toast,
-    moveApplication(appId, stage, rejectionReason) {
+    async moveApplication(appId, stage, rejectionReason) {
+      const prev = applications;
       setApplications((list) => list.map((a) => (a.id === appId ? { ...a, stage, rejectionReason: stage === 'Rejected' ? rejectionReason : undefined, updatedAt: TODAY } : a)));
+      if (liveApps) {
+        try {
+          const { application } = await api.applications.move(appId, stage, rejectionReason);
+          setApplications((list) => upsert(list, application));
+          return application;
+        } catch (e) { return fail(e, () => setApplications(prev)); }
+      }
       const a = applications.find((x) => x.id === appId);
       if (a?.candidateId === meId) {
         const job = jobs.find((j) => j.id === a.jobId);
         notify('student', { type: 'status', title: stage === 'Rejected' ? 'Application update' : `Application moved to ${stage}`, body: `${job?.title}`, to: '/student/applications' });
       }
+      return null;
     },
-    apply(jobId, resumeName, answers) {
+    async apply(jobId, resumeName, answers = []) {
+      if (liveApps) {
+        try {
+          const { application } = await api.applications.apply(jobId, resumeName, answers);
+          setApplications((list) => upsert(list, application));
+          return application.id;
+        } catch (e) { return fail(e); }
+      }
       const id = uid('app');
       setApplications((list) => [...list, { id, jobId, candidateId: meId, stage: 'Applied', appliedAt: TODAY, updatedAt: TODAY, source: 'Platform', resume: resumeName, answers }]);
       const job = jobs.find((j) => j.id === jobId);
       notify('recruiter', { type: 'ai', title: 'New applicant ranked: Ayesha Khan', body: `${job?.title} · AI screening complete`, to: `/recruiter/jobs/${jobId}` });
       return id;
     },
-    withdraw(appId) { setApplications((list) => list.map((a) => (a.id === appId ? { ...a, stage: 'Withdrawn', updatedAt: TODAY } : a))); },
-    toggleSave(jobId) { setSaved((s) => (s.includes(jobId) ? s.filter((x) => x !== jobId) : [...s, jobId])); },
-    addNote(appId, by, text) { setNotes((n) => ({ ...n, [appId]: [...(n[appId] || []), { by, at: TODAY, text }] })); },
-    markRead(role, id) { setNotifications((all) => ({ ...all, [role]: all[role].map((n) => (id === 'all' || n.id === id ? { ...n, read: true } : n)) })); },
-    saveJob(job) {
-      setJobs((list) => (list.some((j) => j.id === job.id) ? list.map((j) => (j.id === job.id ? job : j)) : [job, ...list]));
+    async withdraw(appId) {
+      const prev = applications;
+      setApplications((list) => list.map((a) => (a.id === appId ? { ...a, stage: 'Withdrawn', updatedAt: TODAY } : a)));
+      if (liveApps) {
+        try { const { application } = await api.applications.withdraw(appId); setApplications((list) => upsert(list, application)); } catch (e) { fail(e, () => setApplications(prev)); }
+      }
     },
-    newJobId: () => uid('job'),
-    setJobStatus(jobId, status) { setJobs((list) => list.map((j) => (j.id === jobId ? { ...j, status, posted: status === 'Open' && !j.posted ? TODAY : j.posted } : j))); },
+    async toggleSave(jobId) {
+      const was = savedJobIds.includes(jobId);
+      setSaved((s) => (was ? s.filter((x) => x !== jobId) : [...s, jobId]));
+      if (liveJobs) {
+        // Fire-and-forget from the UI: show the error and roll back, but don't rethrow.
+        try { await (was ? api.savedJobs.unsave(jobId) : api.savedJobs.save(jobId)); } catch (e) { try { fail(e, () => setSaved((s) => (was ? [...s, jobId] : s.filter((x) => x !== jobId)))); } catch { /* shown */ } }
+      }
+    },
+    addNote(appId, by, text) { setNotes((n) => ({ ...n, [appId]: [...(n[appId] || []), { by, at: TODAY, text }] })); },
+    async markRead(role, id) {
+      setNotifications((all) => ({ ...all, [role]: all[role].map((n) => (id === 'all' || n.id === id ? { ...n, read: true } : n)) }));
+      if (liveNotes) await (id === 'all' ? api.notifications.readAll() : api.notifications.read(id)).catch(() => {});
+    },
+    // Creates or updates a job (and publishes it when status is Open). Returns the saved job.
+    async saveJob(job) {
+      if (!liveJobs) {
+        setJobs((list) => (list.some((j) => j.id === job.id) ? list.map((j) => (j.id === job.id ? job : j)) : [job, ...list]));
+        return job;
+      }
+      try {
+        const exists = job.id && jobs.some((j) => j.id === job.id && !String(j.id).startsWith('job-new-'));
+        let saved = exists ? (await api.jobs.update(job.id, jobBody(job))).job : (await api.jobs.create(jobBody(job))).job;
+        if (job.status === 'Open' && saved.status !== 'Open') {
+          setJobs((list) => upsert(list, { ...saved, applicants: 0 }));
+          saved = (await api.jobs.setStatus(saved.id, 'Open')).job;
+        }
+        const withCount = { ...saved, applicants: jobs.find((j) => j.id === saved.id)?.applicants ?? 0 };
+        setJobs((list) => upsert(list, withCount));
+        return withCount;
+      } catch (e) { return fail(e); }
+    },
+    // A job that isn't in the store yet (e.g. opened from a link): fetch it once when jobs are live.
+    async loadJob(id) {
+      if (!liveJobs) return null;
+      try { const { job } = await api.jobs.get(id); setJobs((list) => upsert(list, job)); return job; } catch { return null; }
+    },
+    newJobId: () => (liveJobs ? `job-new-${++seq}` : uid('job')),
+    async setJobStatus(jobId, status) {
+      const prev = jobs;
+      setJobs((list) => list.map((j) => (j.id === jobId ? { ...j, status, posted: status === 'Open' && !j.posted ? TODAY : j.posted } : j)));
+      if (liveJobs) {
+        try { const { job } = await api.jobs.setStatus(jobId, status); setJobs((list) => list.map((j) => (j.id === jobId ? { ...job, applicants: j.applicants } : j))); return job; } catch (e) { return fail(e, () => setJobs(prev)); }
+      }
+      return null;
+    },
     scheduleInterview(iv) {
       setInterviews((l) => [...l, { id: uid('int'), status: 'Scheduled', ...iv }]);
       const a = applications.find((x) => x.id === iv.applicationId);
@@ -116,9 +209,9 @@ export function AppProvider({ children, user }) {
 
   const value = useMemo(() => ({
     candidates, jobs, applications, interviews, notes, notifications, threads, savedJobIds, resumes, tickets,
-    students, recruiters, verifications, moderation, riskFlags, complaints, toasts, me: candidates.find((c) => c.id === meId), meId, user, ...actions,
+    students, recruiters, verifications, moderation, riskFlags, complaints, toasts, me: candidates.find((c) => c.id === meId), meId, user, company: auth?.company || null, myCompanyId: auth?.company ? (auth.company.legacyId || auth.company.id) : 'comp-001', ...actions,
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [candidates, jobs, applications, interviews, notes, notifications, threads, savedJobIds, resumes, tickets, students, recruiters, verifications, moderation, riskFlags, complaints, toasts, meId, user]);
+  }), [candidates, jobs, applications, interviews, notes, notifications, threads, savedJobIds, resumes, tickets, students, recruiters, verifications, moderation, riskFlags, complaints, toasts, meId, user, auth?.company]);
 
   if (!status.ready) return <BootScreen error={status.error} />;
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

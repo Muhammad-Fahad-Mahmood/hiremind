@@ -1,4 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { api, isLive } from '../../api';
 import { ArrowLeft, Globe, MapPin, Users, Star, CalendarDays, CheckCircle2 } from 'lucide-react';
 import { Card, CardHeader, CompanyLogo, Badge, SkillChip } from '../../components/ui';
 import { useStudentMatches } from '../../lib/hooks';
@@ -8,9 +10,11 @@ import JobCard from './JobCard';
 export default function Company() {
   const { id } = useParams();
   const nav = useNavigate();
-  const company = companyById(id);
-  const jobs = useStudentMatches().filter((m) => m.company.id === id);
-  if (!company) return <p>Company not found.</p>;
+  // Live: the company profile comes from the API (seeded companies keep their extra prototype detail).
+  const q = useQuery({ queryKey: ['company', id], queryFn: () => api.companies.get(id), enabled: isLive('companies'), retry: false });
+  const company = q.data?.company ? { ...companyById(id), ...q.data.company, id } : companyById(id);
+  const jobs = useStudentMatches().filter((m) => m.job.companyId === id);
+  if (!company) return q.isLoading ? <p className="text-sm text-ink-500">Loading company…</p> : <p>Company not found.</p>;
   return (
     <div className="space-y-6">
       <button onClick={() => nav(-1)} className="flex items-center gap-1 text-sm text-ink-500 hover:text-ink-800"><ArrowLeft className="h-4 w-4" />Back</button>

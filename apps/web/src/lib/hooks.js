@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import { useApp } from '../store/AppStore';
 import { matchCandidateToJob } from './matching';
-import { companyById } from '../data/companies';
+import { companyOf } from './lookup';
 
 // All open jobs scored for the logged-in student (recommendation retrieval + re-rank, C7).
 export function useStudentMatches() {
   const { me, jobs } = useApp();
-  return useMemo(() => jobs.filter((j) => j.status === 'Open').map((job) => ({ job, company: companyById(job.companyId), match: matchCandidateToJob(me, job) })).sort((a, b) => b.match.total - a.match.total), [me, jobs]);
+  return useMemo(() => jobs.filter((j) => j.status === 'Open').map((job) => ({ job, company: companyOf(job), match: matchCandidateToJob(me, job) })).sort((a, b) => b.match.total - a.match.total), [me, jobs]);
 }
 
 // Skill gap analysis: which missing skills would unlock the most near-miss jobs.

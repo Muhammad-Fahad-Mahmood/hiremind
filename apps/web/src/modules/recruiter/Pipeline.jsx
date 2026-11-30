@@ -8,7 +8,7 @@ import { MatchPill } from '../../components/ai/Match';
 import { RejectModal, StageSelect, blindName } from './shared';
 import { STAGES } from '../../data/activity';
 import { tierStyle } from '../../lib/matching';
-import { cx, daysAgo } from '../../lib/format';
+import { cx, daysAgo, TODAY } from '../../lib/format';
 
 const COLS = [...STAGES, 'Rejected'];
 
@@ -28,11 +28,11 @@ export default function Pipeline() {
     setOver(null); setDragId(null);
     if (!x || x.app.stage === stage) return;
     if (stage === 'Rejected') return setReject([x]);
-    moveApplication(x.app.id, stage); toast(`${x.cand.name} → ${stage}`);
+    moveApplication(x.app.id, stage).then(() => toast(`${x.cand.name} → ${stage}`)).catch(() => {});
   };
 
   const hint = (stage, items) => {
-    const strongWaiting = items.filter((x) => x.ev.match.tier === 'Strong' && Date.parse('2026-11-30') - Date.parse(x.app.updatedAt) > 4 * 864e5);
+    const strongWaiting = items.filter((x) => x.ev.match.tier === 'Strong' && Date.parse(TODAY) - Date.parse(x.app.updatedAt) > 4 * 864e5);
     if (stage === 'Applied' && items.some((x) => x.ev.match.tier !== 'Weak')) return `${items.filter((x) => x.ev.match.tier !== 'Weak').length} worth reviewing`;
     if (strongWaiting.length) return `${strongWaiting.length} Strong idle 4+ days`;
     return null;

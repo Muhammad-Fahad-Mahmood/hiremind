@@ -129,7 +129,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
   const w = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl' }[size];
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink-900/40 p-0 sm:items-center sm:p-4" onMouseDown={onClose}>
-      <div className={cx('flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-pop sm:rounded-2xl', w)} onMouseDown={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} className={cx('flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-pop sm:rounded-2xl', w)} onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between border-b border-ink-100 px-5 py-4">
           <div><h2 className="text-base font-semibold">{title}</h2>{subtitle && <p className="mt-0.5 text-xs text-ink-500">{subtitle}</p>}</div>
           <button onClick={onClose} className="rounded-md p-1 text-ink-400 hover:bg-ink-100 hover:text-ink-700"><X className="h-4 w-4" /></button>

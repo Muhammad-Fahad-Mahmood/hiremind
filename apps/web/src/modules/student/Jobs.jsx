@@ -3,6 +3,7 @@ import { SlidersHorizontal, SearchX, Sparkles } from 'lucide-react';
 import { useStudentMatches } from '../../lib/hooks';
 import { Card, Button, SearchInput, Select, Segmented, Pagination, usePaged, EmptyState, Skeleton, PageHeader } from '../../components/ui';
 import JobCard from './JobCard';
+import { api, isLive } from '../../api';
 import { cx } from '../../lib/format';
 
 const MODES = ['Remote', 'Hybrid', 'On-site'];
@@ -23,17 +24,30 @@ export default function Jobs() {
   const [loading, setLoading] = useState(true);
   useEffect(() => { const t = setTimeout(() => setLoading(false), 500); return () => clearTimeout(t); }, []);
 
+  // Live: keyword search runs on the server (title, skills, department, company name); the AI match ranking and
+  // filters apply on top. Until matching moves to the server (Phase 5), match-based sorting happens here.
+  const [serverHits, setServerHits] = useState(null);
+  useEffect(() => {
+    if (!isLive('jobs') || !q.trim()) { setServerHits(null); return undefined; }
+    let stale = false;
+    const t = setTimeout(() => api.jobs.search({ q: q.trim(), pageSize: 100 })
+      .then((r) => { if (!stale) setServerHits(new Set(r.items.map((j) => j.id))); })
+      .catch(() => { if (!stale) setServerHits(null); }), 250);
+    return () => { stale = true; clearTimeout(t); };
+  }, [q]);
+
   const toggle = (arr, set, v) => set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   const list = useMemo(() => {
     let l = all.filter(({ job, company }) => {
       const text = `${job.title} ${company.name} ${job.requirements.mustHave.join(' ')} ${job.requirements.niceToHave.join(' ')}`.toLowerCase();
-      return (!q || text.includes(q.toLowerCase())) && (!modes.length || modes.includes(job.workMode)) && (!types.length || types.includes(job.type))
+      const keyword = !q || (serverHits ? serverHits.has(job.id) : text.includes(q.toLowerCase()));
+      return keyword && (!modes.length || modes.includes(job.workMode)) && (!types.length || types.includes(job.type))
         && (!cities.length || cities.includes(job.location)) && job.salary.max >= minSalary;
     });
     if (view === 'Recommended') l = l.filter((x) => x.match.total >= 55);
     l = l.filter((x) => x.match.total >= minMatch);
-    return [...l].sort((a, b) => (sort === 'match' ? b.match.total - a.match.total : sort === 'new' ? b.job.posted.localeCompare(a.job.posted) : b.job.salary.max - a.job.salary.max));
-  }, [all, q, modes, types, cities, minSalary, minMatch, sort, view]);
+    return [...l].sort((a, b) => (sort === 'match' ? b.match.total - a.match.total : sort === 'new' ? (b.job.posted || '').localeCompare(a.job.posted || '') : b.job.salary.max - a.job.salary.max));
+  }, [all, q, serverHits, modes, types, cities, minSalary, minMatch, sort, view]);
   const paged = usePaged(list, 6);
   const clear = () => { setModes([]); setTypes([]); setCities([]); setMinSalary(0); setMinMatch(0); setQ(''); };
 

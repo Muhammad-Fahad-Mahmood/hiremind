@@ -9,6 +9,7 @@ import { emails } from '../../lib/mailer.js';
 import { sha256 } from '../../lib/tokens.js';
 import { badRequest, conflict, forbidden, notFound } from '../../lib/errors.js';
 import { companyRoleLabel, oneTime } from '../auth/auth.service.js';
+import { byPublicId } from '../../lib/ids.js';
 
 const router = Router();
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
@@ -120,8 +121,9 @@ router.delete('/me/members/:userId', authorize('team.manage'), validate({ params
   res.status(204).end();
 }));
 
-router.get('/:id', validate({ params: z.object({ id: objectId }) }), asyncHandler(async (req, res) => {
-  const c = await Company.findById(req.params.id);
+// Accepts the ObjectId or the prototype id of seeded companies (comp-001).
+router.get('/:id', validate({ params: z.object({ id: z.string().min(1).max(40) }) }), asyncHandler(async (req, res) => {
+  const c = await Company.findOne(byPublicId(req.params.id));
   if (!c) throw notFound('Company not found');
   res.json({ company: publicCompany(c) });
 }));

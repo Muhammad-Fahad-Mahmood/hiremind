@@ -77,7 +77,7 @@ export default function JobApplicants() {
           {sel.length > 0 && (
             <div className="sticky top-16 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 shadow-card">
               <span className="text-sm font-medium text-brand-900">{sel.length} selected</span>
-              <Button size="sm" icon={Check} onClick={() => { sel.forEach((a) => moveApplication(a, 'Shortlisted')); toast(`${sel.length} shortlisted`); setSel([]); }}>Shortlist</Button>
+              <Button size="sm" icon={Check} onClick={async () => { const ids = sel; setSel([]); const n = (await Promise.allSettled(ids.map((a) => moveApplication(a, 'Shortlisted')))).filter((r) => r.status === 'fulfilled').length; if (n) toast(`${n} shortlisted`); }}>Shortlist</Button>
               <Button size="sm" variant="danger" icon={X} onClick={() => setReject(selected)}>Reject</Button>
               <Button size="sm" icon={GitCompare} disabled={sel.length < 2 || sel.length > 4} onClick={() => nav(`/recruiter/compare?job=${id}&ids=${sel.join(',')}`)}>Compare</Button>
               <button className="ml-auto text-xs text-brand-800" onClick={() => setSel([])}>Clear</button>
@@ -100,9 +100,9 @@ export default function JobApplicants() {
                     </div>
                     <div className="hidden lg:block"><MiniBars match={m} /></div>
                     <MatchPill value={m.total} />
-                    <div className="hidden sm:block" onClick={(e) => e.stopPropagation()}><StageSelect app={x.app} onReject={() => setReject([x])} /></div>
+                    <div className="hidden sm:block" onClick={(e) => e.stopPropagation()}><StageSelect app={x.app} label={`Stage for ${blindName(x.cand, blind)}`} onReject={() => setReject([x])} /></div>
                     <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                      <button title="Shortlist" onClick={() => { moveApplication(x.app.id, 'Shortlisted'); toast(`${x.cand.name} shortlisted`); }} className="rounded-md p-1.5 text-ink-400 hover:bg-emerald-50 hover:text-emerald-600"><Check className="h-4 w-4" /></button>
+                      <button title="Shortlist" onClick={() => moveApplication(x.app.id, 'Shortlisted').then(() => toast(`${x.cand.name} shortlisted`)).catch(() => {})} className="rounded-md p-1.5 text-ink-400 hover:bg-emerald-50 hover:text-emerald-600"><Check className="h-4 w-4" /></button>
                       <button title="Reject" onClick={() => setReject([x])} className="rounded-md p-1.5 text-ink-400 hover:bg-rose-50 hover:text-rose-600"><X className="h-4 w-4" /></button>
                     </div>
                     <ChevronDown className={cx('h-4 w-4 text-ink-400 transition-transform', open === x.app.id && 'rotate-180')} />

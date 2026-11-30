@@ -1,4 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+// Experience counts up to today, so pin the clock to the date the reference numbers were written for.
+vi.hoisted(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-30T12:00:00')); });
 import { matchCandidateToJob, yearsOfExperience, skillStatus } from './matching.js';
 import { candidates } from '../data/candidates.js';
 import { jobs } from '../data/jobs.js';

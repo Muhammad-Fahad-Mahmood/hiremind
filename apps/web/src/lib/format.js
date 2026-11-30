@@ -1,4 +1,6 @@
-export const TODAY = '2026-11-30';
+// Today's local date (YYYY-MM-DD). The prototype pinned this to 2026-11-30; live data needs the real date.
+const now = new Date();
+export const TODAY = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
 export const pkr = (n) => `PKR ${Math.round(n / 1000)}k`;
 export const salaryRange = (s) => (s.min === s.max ? `${pkr(s.min)}/mo` : `${pkr(s.min)}–${Math.round(s.max / 1000)}k/mo`);

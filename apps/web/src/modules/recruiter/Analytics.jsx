@@ -11,10 +11,10 @@ const tip = { contentStyle: { fontSize: 12, borderRadius: 8, border: '1px solid 
 
 export default function Analytics() {
   const [tab, setTab] = useState('overview');
-  const { toast } = useApp();
+  const { toast, company } = useApp();
   return (
     <div className="space-y-5">
-      <PageHeader title="Recruitment analytics" subtitle="Nexora Technologies · last 12 weeks · all jobs" actions={<Button icon={Download} onClick={() => toast('Report exported (PDF)')}>Export</Button>} />
+      <PageHeader title="Recruitment analytics" subtitle={`${company?.name || 'Nexora Technologies'} · last 12 weeks · all jobs`} actions={<Button icon={Download} onClick={() => toast('Report exported (PDF)')}>Export</Button>} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Applications (12 wks)" value="602" delta="+41%" hint="vs previous 12 wks" />
         <Stat label="Time to shortlist" value="2.6 d" delta="-72%" hint="vs 9.2 d before AI" ai />
