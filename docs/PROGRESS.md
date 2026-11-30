@@ -62,6 +62,11 @@ Recruiter company, Recruiter team · Admin users, Admin audit log. Everything el
 8. Applications are still mock and per signed-in user, so the old "student applies → recruiter sees it" journey was
    removed from e2e; Phase 3 brings it back against the real API.
 
+## Delivery routine (every phase)
+
+Push branch `phase-<n>` → open PR → CI green → update plan statuses → send the phase report **and a zip backup of the
+whole code (`git archive`, named `hiremind-phase-<n>.zip`)** to the PM.
+
 ## Next session (Phase 3) starts with
 
 1. Read this file and `docs/reports/PHASE-2.md`; merge PR `phase-2` if not merged.
