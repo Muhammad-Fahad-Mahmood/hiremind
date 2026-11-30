@@ -32,7 +32,7 @@ class Strict(BaseModel):
 
 
 def test_invalid_output_retries_then_fails():
-    with pytest.raises(LLMError, match="schema validation"):
+    with pytest.raises(LLMError, match="failed after"):
         Gateway(MockProvider(), max_retries=1).run(PROMPT, schema=Strict, text="x")
 
 

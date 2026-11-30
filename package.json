@@ -1,7 +1,7 @@
 {
   "name": "hiremind",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "HireMind AI – AI-powered Smart ATS (FYP)",
   "workspaces": [
     "apps/web",
@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dev:all": "concurrently -n web,api,ai -c cyan,green,magenta \"npm run dev -w @hiremind/web\" \"npm run dev -w @hiremind/api\" \"npm run dev:ai\"",
-    "dev:ai": "cd services/ai && python -m uvicorn app.main:app --reload --port 8000",
+    "dev:ai": "node scripts/dev-ai.mjs",
     "seed": "npm run seed -w @hiremind/api",
     "test:all": "npm test -w @hiremind/api && npm test -w @hiremind/web && npm run test:ai",
     "test:ai": "cd services/ai && python -m pytest -q",

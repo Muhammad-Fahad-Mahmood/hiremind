@@ -27,7 +27,7 @@ export function toCandidate(profile, user) {
 const str = (max) => z.string().trim().max(max);
 const experience = z.object({ title: str(120), company: str(120), location: str(120).optional().default(''), start: z.string().regex(/^\d{4}-\d{2}$/), end: z.string().regex(/^\d{4}-\d{2}$/).nullable().optional().default(null), bullets: z.array(str(400)).max(12).default([]) });
 const education = z.object({ degree: str(40), field: str(120), school: str(160), start: str(10), end: str(10), cgpa: str(20).optional().default('') });
-const profilePatch = z.object({
+export const profilePatch = z.object({
   name: str(100).min(2).optional(), headline: str(160).optional(), summary: str(1200).optional(), location: str(100).optional(), phone: str(40).optional(),
   relocate: z.boolean().optional(), skills: z.array(str(60)).max(100).optional(), focus: z.array(str(40)).max(10).optional(),
   experience: z.array(experience).max(20).optional(), education: z.array(education).max(10).optional(),
@@ -44,20 +44,25 @@ router.get('/profile', authorize('profile.manage'), asyncHandler(async (req, res
   res.json({ profile: toCandidate(profile, req.user) });
 }));
 
-router.patch('/profile', authorize('profile.manage'), validate({ body: profilePatch }), asyncHandler(async (req, res) => {
-  const profile = await StudentProfile.findOne({ userId: req.user._id });
+// Applies a validated profile patch (used by PATCH /me/profile and by confirming a parsed resume).
+export async function applyProfilePatch(user, body, requestId) {
+  const profile = await StudentProfile.findOne({ userId: user._id });
   if (!profile) throw notFound('Profile not found');
-  const { name, ...rest } = req.body;
+  const { name, ...rest } = body;
   let normalization = null;
   if (rest.skills) {
-    normalization = await normalizeSkills(rest.skills, req.id);
+    normalization = await normalizeSkills(rest.skills, requestId);
     rest.skills = normalization.skills;
   }
   Object.assign(profile, rest);
   profile.profileVersion += 1; // invalidates cached match scores (Phase 5)
   await profile.save();
-  if (name && name !== req.user.name) { req.user.name = name; await req.user.save(); }
-  res.json({ profile: toCandidate(profile, req.user), normalization: normalization && { available: normalization.available, results: normalization.results } });
+  if (name && name !== user.name) { user.name = name; await user.save(); }
+  return { profile: toCandidate(profile, user), normalization: normalization && { available: normalization.available, results: normalization.results } };
+}
+
+router.patch('/profile', authorize('profile.manage'), validate({ body: profilePatch }), asyncHandler(async (req, res) => {
+  res.json(await applyProfilePatch(req.user, req.body, req.id));
 }));
 
 router.patch('/settings', validate({ body: z.object({

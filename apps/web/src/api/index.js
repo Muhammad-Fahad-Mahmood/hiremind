@@ -30,6 +30,9 @@ export const api = {
     if (role === 'student' && isLive('applications')) {
       tasks.push(live.applications.mine().then((r) => { data.liveApplications = r.applications; data.applicationJobs = r.jobs; }));
     }
+    if (role === 'student' && isLive('resumes')) {
+      tasks.push(live.resumes.list().then(({ resumes }) => { data.resumes = resumes; }));
+    }
     if (role === 'recruiter' && isLive('jobs')) {
       tasks.push(live.jobs.mine().then(({ jobs }) => { data.liveJobs = jobs; }));
     }

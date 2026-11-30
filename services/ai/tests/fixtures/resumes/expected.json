@@ -1,0 +1,296 @@
+{
+  "01_single_column.pdf": {
+    "name": "Ayesha Khan",
+    "email": "ayesha.khan@mail.example.com",
+    "phone": "+92 300 1234567",
+    "skills": [
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Docker",
+      "Git",
+      "Redis"
+    ],
+    "companies": [
+      "Softbridge Solutions",
+      "Nexgen Labs"
+    ],
+    "titles": [
+      "Software Engineer",
+      "Backend Intern"
+    ],
+    "starts": [
+      "2025-07",
+      "2025-01"
+    ],
+    "ends": [
+      null,
+      "2025-06"
+    ],
+    "school": "FAST NUCES",
+    "degree": "BS",
+    "cgpa": "3.42",
+    "links": [
+      "github.com/ayeshak",
+      "linkedin.com/in/ayesha-khan-dev"
+    ]
+  },
+  "02_two_column.pdf": {
+    "name": "Zainab Ali",
+    "email": "zainab.ali@mail.example.com",
+    "phone": "+92 301 9876543",
+    "skills": [
+      "React",
+      "Node.js",
+      "MongoDB",
+      "Express.js",
+      "AWS",
+      "Docker"
+    ],
+    "companies": [
+      "Cloudline Systems",
+      "AppNest"
+    ],
+    "titles": [
+      "Full Stack Developer",
+      "Junior Developer"
+    ],
+    "starts": [
+      "2023-08",
+      "2022-10"
+    ],
+    "ends": [
+      null,
+      "2023-07"
+    ],
+    "school": "University of the Punjab",
+    "degree": "BS",
+    "columns": 2
+  },
+  "03_basic.docx": {
+    "name": "Mehwish Anwar",
+    "email": "mehwish.anwar@mail.example.com",
+    "phone": "+92 322 8887766",
+    "skills": [
+      "Excel",
+      "Communication",
+      "Negotiation"
+    ],
+    "companies": [
+      "Nexora Technologies",
+      "Finlytic"
+    ],
+    "titles": [
+      "Senior Recruiter",
+      "HR Officer"
+    ],
+    "starts": [
+      "2022-02",
+      "2019-07"
+    ],
+    "ends": [
+      null,
+      "2022-01"
+    ],
+    "school": "Lahore School of Economics",
+    "degree": "MBA"
+  },
+  "04_tables.docx": {
+    "name": "Talha Butt",
+    "email": "talha.butt@mail.example.com",
+    "phone": "+92 333 1212121",
+    "skills": [
+      "Go",
+      "Kubernetes",
+      "PostgreSQL",
+      "Docker",
+      "gRPC"
+    ],
+    "companies": [
+      "Nexora Technologies",
+      "Datavine"
+    ],
+    "titles": [
+      "Senior Software Engineer",
+      "Software Engineer"
+    ],
+    "starts": [
+      "2021-01",
+      "2018-06"
+    ],
+    "ends": [
+      null,
+      "2020-12"
+    ],
+    "school": "NUST",
+    "degree": "BS"
+  },
+  "05_scanned.pdf": {
+    "name": "Kamran Yousaf",
+    "email": "kamran.yousaf@mail.example.com",
+    "phone": "+92 312 3334455",
+    "skills": [
+      "PHP",
+      "Laravel",
+      "MySQL",
+      "JavaScript",
+      "Git"
+    ],
+    "companies": [
+      "WebCrest"
+    ],
+    "titles": [
+      "PHP Developer"
+    ],
+    "starts": [
+      "2022-05"
+    ],
+    "ends": [
+      null
+    ],
+    "school": "Bahauddin Zakariya University",
+    "degree": "BS",
+    "ocr": true
+  },
+  "06_fresh_graduate.pdf": {
+    "name": "Bilal Hussain",
+    "email": "bilal.hussain@mail.example.com",
+    "phone": "0300-1112233",
+    "skills": [
+      "Python",
+      "Django",
+      "Flask",
+      "TensorFlow",
+      "PostgreSQL",
+      "Git"
+    ],
+    "companies": [],
+    "titles": [],
+    "school": "University of Agriculture Faisalabad",
+    "degree": "BS",
+    "cgpa": "3.71",
+    "projects": 2,
+    "certifications": 1
+  },
+  "07_multi_page.pdf": {
+    "name": "Imran Shah",
+    "email": "imran.shah@mail.example.com",
+    "phone": "+92 302 4445566",
+    "skills": [
+      "Kubernetes",
+      "Docker",
+      "AWS",
+      "Terraform",
+      "Linux",
+      "Prometheus",
+      "Python"
+    ],
+    "companies": [
+      "Tradewise",
+      "Cloudline Systems",
+      "Datavine",
+      "WebCrest"
+    ],
+    "titles": [
+      "Senior DevOps Engineer",
+      "DevOps Engineer",
+      "System Administrator",
+      "IT Support Engineer"
+    ],
+    "starts": [
+      "2022-01",
+      "2019-06",
+      "2016-08",
+      "2014-07"
+    ],
+    "ends": [
+      null,
+      "2021-12",
+      "2019-05",
+      "2016-07"
+    ],
+    "school": "UET Lahore",
+    "degree": "BE",
+    "certifications": 2,
+    "pages": 2
+  },
+  "08_unusual_headings.pdf": {
+    "name": "Omar Farooq",
+    "email": "omar.farooq@mail.example.com",
+    "phone": "0321-5558899",
+    "skills": [
+      "SQL",
+      "Python",
+      "Power BI",
+      "Excel",
+      "Pandas",
+      "Tableau"
+    ],
+    "companies": [
+      "Finlytic",
+      "Tradewise"
+    ],
+    "titles": [
+      "Data Analyst",
+      "Junior Analyst"
+    ],
+    "starts": [
+      "2023-03",
+      "2021-06"
+    ],
+    "ends": [
+      null,
+      "2023-02"
+    ],
+    "school": "University of Karachi",
+    "degree": "Bachelor"
+  },
+  "09_dates_variety.pdf": {
+    "name": "Hira Javed",
+    "email": "hira.javed@mail.example.com",
+    "phone": "+92 333 7654321",
+    "skills": [
+      "React",
+      "TypeScript",
+      "Next.js",
+      "Tailwind CSS",
+      "Jest",
+      "Git"
+    ],
+    "companies": [
+      "Orbit Labs",
+      "Zenpay"
+    ],
+    "titles": [
+      "Frontend Developer",
+      "Web Developer",
+      "Freelance Developer"
+    ],
+    "starts": [
+      "2022-03",
+      "2020-09",
+      "2019"
+    ],
+    "ends": [
+      "2024-08",
+      "2022-02",
+      "2020"
+    ],
+    "school": "NUST",
+    "degree": "MS",
+    "education_count": 2
+  },
+  "10_plain_unstructured.pdf": {
+    "name": "Sana Iqbal",
+    "email": "sana.iqbal@mail.example.com",
+    "phone": "+92-345-2223344",
+    "skills": [
+      "Selenium",
+      "Cypress",
+      "Postman",
+      "Jira",
+      "SQL",
+      "Java"
+    ]
+  }
+}

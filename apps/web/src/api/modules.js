@@ -90,6 +90,7 @@ export const applications = {
   get: (id) => http(`/applications/${encodeURIComponent(id)}`),
   apply: (jobId, resumeName, answers) => http('/applications', { method: 'POST', body: { jobId, resumeName, answers } }),
   withdraw: (id) => http(`/applications/${encodeURIComponent(id)}/withdraw`, { method: 'POST' }),
+  resume: (id) => http(`/applications/${encodeURIComponent(id)}/resume`),
   move: (id, stage, rejectionReason) => http(`/applications/${encodeURIComponent(id)}/stage`, { method: 'PATCH', body: { stage, rejectionReason } }),
 };
 
@@ -103,4 +104,19 @@ export const notifications = {
   list: () => http('/notifications'),
   read: (id) => http(`/notifications/${encodeURIComponent(id)}/read`, { method: 'POST' }),
   readAll: () => http('/notifications/read-all', { method: 'POST' }),
+};
+
+export const resumes = {
+  list: () => http('/resumes'),
+  get: (id) => http(`/resumes/${encodeURIComponent(id)}`),
+  upload(file) {
+    const fd = new FormData();
+    fd.append('file', file);
+    return http('/resumes', { method: 'POST', body: fd });
+  },
+  setDefault: (id) => http(`/resumes/${encodeURIComponent(id)}/default`, { method: 'PATCH' }),
+  remove: (id) => http(`/resumes/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  fileUrl: (id) => http(`/resumes/${encodeURIComponent(id)}/file`),
+  reparse: (id) => http(`/resumes/${encodeURIComponent(id)}/reparse`, { method: 'POST' }),
+  confirm: (id, patch) => http(`/resumes/${encodeURIComponent(id)}/confirm`, { method: 'POST', body: patch }),
 };
