@@ -11,5 +11,6 @@ export default defineConfig(({ mode }) => ({
   },
   preview: { proxy: { '/api': { target: process.env.API_URL || 'http://localhost:4000', changeOrigin: true } } },
   build: { outDir: mode === 'single' ? 'dist-single' : 'dist', chunkSizeWarningLimit: 2000 },
-  test: { environment: 'jsdom', include: ['src/**/*.test.{js,jsx}'] },
+  // Default to Node; component tests opt into a browser DOM with a `// @vitest-environment jsdom` comment.
+  test: { environment: 'node', include: ['src/**/*.test.{js,jsx}'] },
 }));
