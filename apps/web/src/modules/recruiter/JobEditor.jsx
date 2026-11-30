@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Wand2, Plus, X, AlertTriangle, CheckCircle2, Sparkles, ArrowLeftRight, Trash2 } from 'lucide-react';
+import { ArrowLeft, Wand2, Plus, X, AlertTriangle, CheckCircle2, Sparkles, ArrowLeftRight, Trash2, ClipboardPaste, Ban } from 'lucide-react';
+import { api, isLive } from '../../api';
 import { useApp } from '../../store/AppStore';
 import { Card, CardHeader, Button, Badge, AIPanel, AITag, Field, Select, Modal, ScoreRing, useAIJob, AIProgress } from '../../components/ui';
 import { matchCandidateToJob } from '../../lib/matching';
@@ -38,7 +39,14 @@ export default function JobEditor() {
   const [analysis, setAnalysis] = useState(existing ? 'done' : null);
   const [newSkill, setNewSkill] = useState('');
   const set = (patch) => setJob((j) => ({ ...j, ...patch }));
-  const setReq = (patch) => setJob((j) => ({ ...j, requirements: { ...j.requirements, ...patch } }));
+  // Requirements drive matching, so the recruiter confirms them before publishing; any change needs confirming again.
+  const [confirmed, setConfirmed] = useState(existing?.requirementsConfirmed ?? !isLive('jobs'));
+  const setReq = (patch) => { setJob((j) => ({ ...j, requirements: { ...j.requirements, ...patch } })); setConfirmed(false); };
+  const live = isLive('jobs');
+  const [aiNote, setAiNote] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importText, setImportText] = useState('');
   const fullText = `${job.title} ${job.summary} ${job.responsibilities.join(' ')}`.toLowerCase();
 
   const checks = useMemo(() => {
@@ -53,11 +61,34 @@ export default function JobEditor() {
     return { list, bias, score: Math.round((list.filter((c) => c.ok).length / list.length) * 100) };
   }, [job, fullText]);
 
-  const pool = useMemo(() => {
+  // Live: quality and bias checks from the AI service (larger lexicon; "block" wording can't be published).
+  const [serverChecks, setServerChecks] = useState(null);
+  const checkKey = JSON.stringify([job.title, job.summary, job.responsibilities, job.requirements.mustHave, job.salary.min]);
+  useEffect(() => {
+    if (!live) return undefined;
+    const t = setTimeout(() => api.ai.checkJd({ title: job.title, summary: job.summary, responsibilities: job.responsibilities.filter(Boolean), mustHave: job.requirements.mustHave, salaryMin: +job.salary.min || 0 })
+      .then((r) => setServerChecks({ list: r.checks, bias: r.bias, score: r.score, blocked: r.blocked })).catch(() => setServerChecks(null)), 500);
+    return () => clearTimeout(t);
+   
+  }, [checkKey, live]);
+  const shownChecks = serverChecks || checks;
+
+  // Live: counts over students who opted into the talent pool, scored by the AI service. Otherwise: the local estimate.
+  const [serverPool, setServerPool] = useState(null);
+  const poolKey = JSON.stringify([job.requirements, job.weights, job.focus, job.type, job.seniority, job.workMode, job.location]);
+  useEffect(() => {
+    if (!live || !job.requirements.mustHave.length) { setServerPool(null); return undefined; }
+    const t = setTimeout(() => api.ai.pool({ requirements: { mustHave: job.requirements.mustHave, niceToHave: job.requirements.niceToHave, minYears: +job.requirements.minYears || 0, educationLevel: job.requirements.educationLevel, educationFields: job.requirements.educationFields || [] },
+      weights: job.weights, focus: job.focus, type: job.type, seniority: job.seniority, workMode: job.workMode, location: job.location }).then(setServerPool).catch(() => setServerPool(null)), 600);
+    return () => clearTimeout(t);
+   
+  }, [poolKey, live]);
+  const localPool = useMemo(() => {
     if (!job.requirements.mustHave.length) return null;
     const scored = candidates.map((c) => matchCandidateToJob(c, job).total);
     return { strong: scored.filter((s) => s >= 80).length, possible: scored.filter((s) => s >= 65 && s < 80).length, total: candidates.length };
   }, [job, candidates]);
+  const pool = serverPool || localPool;
 
   const related = useMemo(() => {
     const t = TEMPLATES[pickTemplate(job.title)];
@@ -65,14 +96,42 @@ export default function JobEditor() {
     return [...new Set([...Object.entries(co).sort((a, b) => b[1] - a[1]).map(([s]) => s), ...t.nice])].filter((s) => !job.requirements.mustHave.includes(s) && !job.requirements.niceToHave.includes(s)).slice(0, 6);
   }, [job, jobs]);
 
-  const generate = () => {
+  const SENIORITY = ['Intern', 'Junior', 'Mid-level', 'Senior', 'Lead'];
+  const generate = async () => {
     setGenOpen(false);
+    if (live) {
+      setBusy({ running: true, steps: ['Reading your notes', 'Drafting summary and responsibilities', 'Choosing requirements', 'Checking for biased wording'], step: 1 });
+      try {
+        const r = await api.ai.generateJd({ title: gen.title, seniority: gen.seniority, notes: gen.notes });
+        set({ title: r.title, seniority: SENIORITY.includes(r.seniority) ? r.seniority : job.seniority, summary: r.summary, responsibilities: r.responsibilities, focus: r.focus?.length ? r.focus : job.focus });
+        setReq({ mustHave: r.requirements.mustHave, niceToHave: r.requirements.niceToHave, minYears: r.requirements.minYears });
+        setAiNote(r.meta.method === 'llm' ? `Drafted by AI (${r.meta.provider}). Review every line before publishing.` : 'Template draft (no AI provider configured). Edit the wording and requirements before publishing.');
+        setAnalysis('done');
+      } catch (e) { toast(e.message, 'bad'); } finally { setBusy(null); }
+      return;
+    }
     runAI(['Reading your notes', 'Matching to similar roles on the platform', 'Drafting summary and responsibilities', 'Extracting requirements', 'Checking for biased wording'], () => {
       const t = TEMPLATES[pickTemplate(gen.title)];
       const notes = gen.notes.split('\n').filter(Boolean);
       set({ title: gen.title, seniority: gen.seniority, summary: `Join Nexora’s engineering team to ${notes[0]?.toLowerCase() || 'build reliable services'} for a platform that handles 80,000+ deliveries a day. You’ll ${notes[1] ? notes[1].toLowerCase() : 'work closely with product and operations'} and own your work from design to production.`, responsibilities: [...notes.slice(0, 2), ...t.resp].slice(0, 5), requirements: { ...job.requirements, mustHave: [...new Set([...t.must, ...(/postgres/i.test(gen.notes) ? ['PostgreSQL'] : [])])].slice(0, 6), niceToHave: t.nice, minYears: gen.seniority === 'Senior' ? 4 : gen.seniority === 'Junior' ? 0 : 2 } });
       setAnalysis('done');
     }, 550);
+  };
+
+  // Paste a job description: the AI service extracts requirements (C2) for the recruiter to review and confirm.
+  const importJd = async () => {
+    setImportOpen(false);
+    setBusy({ running: true, steps: ['Finding sections', 'Extracting skills, experience and education', 'Checking wording'], step: 1 });
+    try {
+      const r = await api.ai.parseJd(importText, job.title || undefined);
+      set({ ...(r.title && !job.title ? { title: r.title } : {}), ...(r.summary ? { summary: r.summary } : {}), ...(r.responsibilities.length ? { responsibilities: r.responsibilities } : {}),
+        ...(SENIORITY.includes(r.seniority) ? { seniority: r.seniority } : {}), ...(r.workMode ? { workMode: r.workMode } : {}),
+        ...(['Lahore', 'Karachi', 'Islamabad'].includes(r.location) ? { location: r.location } : {}), ...(r.focus?.length ? { focus: r.focus } : {}) });
+      setReq({ mustHave: r.requirements.mustHave, niceToHave: r.requirements.niceToHave, minYears: r.requirements.minYears, ...(r.requirements.educationLevel ? { educationLevel: r.requirements.educationLevel } : {}), ...(r.requirements.educationFields?.length ? { educationFields: r.requirements.educationFields } : {}) });
+      setAiNote(`${r.meta.method === 'llm' ? `Extracted by AI (${r.meta.provider})` : 'Extracted by rules (no AI provider configured)'}: ${r.requirements.mustHave.length} must-have and ${r.requirements.niceToHave.length} nice-to-have skills. Check them, then confirm below.${r.quality?.bias?.length ? ` ${r.quality.bias.length} wording issue(s) in the pasted text.` : ''}`);
+      setAnalysis('done');
+      setImportText('');
+    } catch (e) { toast(e.message, 'bad'); } finally { setBusy(null); }
   };
 
   const moveSkill = (s, from) => {
@@ -85,7 +144,7 @@ export default function JobEditor() {
   const save = async (status) => {
     setSaving(true);
     try {
-      await saveJob({ ...job, status: existing && status === 'Draft' ? job.status : status, posted: status === 'Open' ? job.posted || new Date().toISOString().slice(0, 10) : job.posted });
+      await saveJob({ ...job, requirementsConfirmed: confirmed, status: existing && status === 'Draft' ? job.status : status, posted: status === 'Open' ? job.posted || new Date().toISOString().slice(0, 10) : job.posted });
       toast(status === 'Open' ? (existing?.status === 'Open' ? 'Changes saved' : 'Job published · AI is ranking applicants as they arrive') : existing ? 'Changes saved' : 'Draft saved');
       nav('/recruiter/jobs');
     } catch { /* the store already showed the server's message */ } finally { setSaving(false); }
@@ -96,9 +155,10 @@ export default function JobEditor() {
       <button onClick={() => nav(-1)} className="flex items-center gap-1 text-sm text-ink-500 hover:text-ink-800"><ArrowLeft className="h-4 w-4" />Back</button>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="h-page">{existing ? 'Edit job' : 'Create job'}</h1>
-        <div className="flex gap-2"><Button variant="ai" icon={Wand2} onClick={() => setGenOpen(true)}>Generate with AI</Button><Button disabled={saving} onClick={() => save('Draft')}>{existing && existing.status !== 'Draft' ? 'Save changes' : 'Save draft'}</Button>{existing?.status !== 'Open' && <Button variant="primary" disabled={saving || !job.title || !job.requirements.mustHave.length} onClick={() => save('Open')}>Publish</Button>}</div>
+        <div className="flex flex-wrap gap-2">{live && <Button icon={ClipboardPaste} onClick={() => setImportOpen(true)}>Paste a job description</Button>}<Button variant="ai" icon={Wand2} onClick={() => setGenOpen(true)}>Generate with AI</Button><Button disabled={saving} onClick={() => save('Draft')}>{existing && existing.status !== 'Draft' ? 'Save changes' : 'Save draft'}</Button>{existing?.status !== 'Open' && <Button variant="primary" disabled={saving || !job.title || !job.requirements.mustHave.length || !confirmed || shownChecks.blocked} title={!confirmed ? 'Confirm the requirements first' : shownChecks.blocked ? 'Remove the wording that isn’t allowed first' : undefined} onClick={() => save('Open')}>Publish</Button>}</div>
       </div>
-      <AIProgress state={ai} />
+      <AIProgress state={busy || ai} />
+      {aiNote && <div className="flex items-start justify-between gap-3 rounded-lg bg-ai-50 px-4 py-3 text-sm text-ai-800 ring-1 ring-ai-200"><span className="flex gap-2"><Sparkles className="mt-0.5 h-4 w-4 shrink-0" />{aiNote}</span><button aria-label="Dismiss" onClick={() => setAiNote(null)}><X className="h-4 w-4" /></button></div>}
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
@@ -144,6 +204,10 @@ export default function JobEditor() {
                 <Field label="Minimum years of experience"><input type="number" className="input" value={job.requirements.minYears} onChange={(e) => setReq({ minYears: +e.target.value })} /></Field>
                 <Field label="Education"><Select value={job.requirements.educationLevel} onChange={(v) => setReq({ educationLevel: v })} options={['None', 'Bachelor', 'Master']} /></Field>
               </div>
+              <label className={cx('flex items-start gap-2 rounded-lg p-3 text-sm ring-1', confirmed ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-amber-50 text-amber-900 ring-amber-200')}>
+                <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brand-600" />
+                <span>I’ve reviewed these requirements and they’re what this job needs. <span className="text-xs opacity-80">Candidates are matched against them, so they must be confirmed before publishing; changing them needs confirming again.</span></span>
+              </label>
             </div>
           </Card>
 
@@ -159,12 +223,12 @@ export default function JobEditor() {
 
         <div className="space-y-6">
           <AIPanel title="JD quality check" subtitle="Updates as you type">
-            <div className="flex items-center gap-4"><ScoreRing value={checks.score} size={72} label="clarity" /><p className="text-sm text-ink-600">{checks.score >= 80 ? 'This description is clear and inclusive.' : 'A few changes will attract more qualified applicants.'}</p></div>
-            <ul className="mt-4 space-y-2">{checks.list.map((c) => <li key={c.text} className="flex gap-2 text-sm">{c.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />}{c.text}</li>)}</ul>
-            {checks.bias.map((b) => (
-              <div key={b.word} className="mt-3 rounded-lg bg-white p-3 ring-1 ring-amber-200">
-                <p className="text-sm"><span className="rounded bg-amber-100 px-1 font-medium">“{b.word}”</span> {b.why}</p>
-                <Button size="sm" variant="aiSoft" className="mt-2" onClick={() => { const rx = new RegExp(b.word, 'gi'); set({ title: job.title.replace(rx, b.fix), summary: job.summary.replace(rx, b.fix), responsibilities: job.responsibilities.map((r) => r.replace(rx, b.fix)) }); toast('Wording fixed', 'ai'); }}>{b.fix ? `Replace with “${b.fix}”` : 'Remove'}</Button>
+            <div className="flex items-center gap-4"><ScoreRing value={shownChecks.score} size={72} label="clarity" /><p className="text-sm text-ink-600">{shownChecks.blocked ? 'This description contains wording that isn’t allowed on HireMind.' : shownChecks.score >= 80 ? 'This description is clear and inclusive.' : 'A few changes will attract more qualified applicants.'}</p></div>
+            <ul className="mt-4 space-y-2">{shownChecks.list.map((c) => <li key={c.text} className="flex gap-2 text-sm">{c.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />}{c.text}</li>)}</ul>
+            {shownChecks.bias.map((b) => (
+              <div key={b.word} className={cx('mt-3 rounded-lg bg-white p-3 ring-1', b.severity === 'block' ? 'ring-rose-300' : 'ring-amber-200')}>
+                <p className="text-sm">{b.severity === 'block' && <span className="mr-1 inline-flex items-center gap-1 rounded bg-rose-100 px-1 text-xs font-semibold text-rose-700"><Ban className="h-3 w-3" />Not allowed</span>}<span className={cx('rounded px-1 font-medium', b.severity === 'block' ? 'bg-rose-50' : 'bg-amber-100')}>“{b.word}”</span> {b.why}</p>
+                <Button size="sm" variant="aiSoft" className="mt-2" onClick={() => { const rx = new RegExp(b.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); set({ title: job.title.replace(rx, b.fix), summary: job.summary.replace(rx, b.fix), responsibilities: job.responsibilities.map((r) => r.replace(rx, b.fix)) }); toast('Wording fixed', 'ai'); }}>{b.fix ? `Replace with “${b.fix}”` : 'Remove'}</Button>
               </div>
             ))}
             <p className="mt-3 text-[11px] text-ink-500">Try typing “rockstar” or “young” in the summary to see the bias checker.</p>
@@ -175,13 +239,18 @@ export default function JobEditor() {
           {pool && (
             <Card className="p-5">
               <p className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="h-4 w-4 text-ai-600" />Talent pool preview</p>
-              <p className="mt-1 text-xs text-ink-500">Candidates already on HireMind who would match these requirements</p>
+              <p className="mt-1 text-xs text-ink-500">{serverPool ? `Of ${serverPool.total} students who opted into the talent pool, how many match these requirements` : 'Candidates already on HireMind who would match these requirements'}</p>
               <div className="mt-3 grid grid-cols-2 gap-3 text-center"><div className="rounded-lg bg-emerald-50 p-3"><p className="text-xl font-semibold text-emerald-700">{pool.strong}</p><p className="text-xs text-emerald-800">Strong (80%+)</p></div><div className="rounded-lg bg-amber-50 p-3"><p className="text-xl font-semibold text-amber-700">{pool.possible}</p><p className="text-xs text-amber-800">Possible (65–79%)</p></div></div>
               <p className="mt-2 text-xs text-ink-500">Move a skill to nice-to-have and watch these numbers change.</p>
             </Card>
           )}
         </div>
       </div>
+
+      <Modal open={importOpen} onClose={() => setImportOpen(false)} size="lg" title="Paste a job description" subtitle="The AI pulls out the requirements, responsibilities and details. You review them before anything is published."
+        footer={<><Button onClick={() => setImportOpen(false)}>Cancel</Button><Button variant="ai" icon={Sparkles} disabled={importText.trim().length < 20} onClick={importJd}>Extract requirements</Button></>}>
+        <textarea aria-label="Job description text" rows={14} className="input font-mono text-xs" value={importText} onChange={(e) => setImportText(e.target.value)} placeholder="Paste the full job description here (from a document, an email, or another job board)…" />
+      </Modal>
 
       <Modal open={genOpen} onClose={() => setGenOpen(false)} title="Generate a job description" subtitle="Give the AI a few facts; it writes a draft you can edit."
         footer={<><Button onClick={() => setGenOpen(false)}>Cancel</Button><Button variant="ai" icon={Wand2} onClick={generate}>Generate draft</Button></>}>

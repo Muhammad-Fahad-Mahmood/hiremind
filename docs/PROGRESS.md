@@ -7,9 +7,9 @@ Source of truth between build sessions. Each session reads this first and update
 | 1 · Foundation and full UI port | Dec 1 (started Nov 30) | ✅ Complete | [PHASE-1](reports/PHASE-1.md) |
 | 2 · Auth, roles, profiles, companies, files | Dec 2 | ✅ Complete | [PHASE-2](reports/PHASE-2.md) |
 | 3 · Jobs, applications, notifications (M1) | Dec 3 | ✅ Complete | [PHASE-3](reports/PHASE-3.md) |
-| 4 · Resume parsing (C1) + LLM gateway | Dec 4 | ✅ Complete (PR open) | [PHASE-4](reports/PHASE-4.md) |
-| 5 · JD understanding (C2) + matching (C4) (M2) | Dec 5 | ⏳ Next | |
-| 6 · Recruiter AI (C5) + pipeline | Dec 6 | | |
+| 4 · Resume parsing (C1) + LLM gateway | Dec 4 | ✅ Complete (in `main` via PR #4) | [PHASE-4](reports/PHASE-4.md) |
+| 5 · JD understanding (C2) + matching (C4) (M2) | Dec 5 | ✅ Complete (PR open) | [PHASE-5](reports/PHASE-5.md) |
+| 6 · Recruiter AI (C5) + pipeline | Dec 6 | ⏳ Next | |
 | 7 · Student AI (C6, A4, C7) | Dec 7 | | |
 | 8 · NL search (C8), interviews (A1), messages (M3) | Dec 8 | | |
 | 9 · Trust and safety (A6, A7) | Dec 9 | | |
@@ -19,7 +19,7 @@ Source of truth between build sessions. Each session reads this first and update
 
 ## Live modules
 
-`DEFAULT_LIVE` in `apps/web/src/api/config.js`: **auth, profiles, companies, admin-users, audit, jobs, applications, notifications, resumes**
+`DEFAULT_LIVE` in `apps/web/src/api/config.js`: **auth, profiles, companies, admin-users, audit, jobs, applications, notifications, resumes, matching**
 (`VITE_LIVE_MODULES` overrides; `none` = fully mocked UI).
 
 Live pages: account pages (sign in, register, verify, forgot/reset, accept invite) · Student: profile, settings, resumes, find jobs,
@@ -40,8 +40,17 @@ job applicants, candidate stage moves, candidate resume tab, pipeline moves, com
 - API: `resumes` module, `parse-resume` queue (BullMQ with REDIS_URL, else in-process), live progress over Socket.IO (Redis
   pub/sub bridge when a separate worker runs), confirm → profile with stored corrections; applications keep the resume used.
 - The web app uses the real date (the prototype pinned it to 2026-11-30).
-- Contract: 57 paths in `packages/contracts/openapi.json` (v0.4.0).
-- Tests: API 151 (needs `MONGODB_URI_TEST`), web unit 6 (+2 todo), AI 42 (incl. the 10-resume fixture suite), Playwright 17.
+- Phase 5: matching (C4) runs in the AI service (`/v1/match/batch`, engine 2.0.0 = prototype formula + two caps) and is
+  cached in `matchresults` per (profile version, job version); a `rescore` queue recomputes after edits and emits
+  `matches.updated`. The browser keeps the identical formula as an offline fallback (`computeMatch`); server scores are
+  registered by profile/job version and override it. JD understanding (C2): `/v1/jd/parse`, `/v1/jd/generate`,
+  `/v1/jd/check` (bias lexicon; "block" wording can't be published, enforced on the server), talent pool preview over
+  students who opted in. Publishing needs confirmed requirements (`requirementsConfirmed`; changing requirements clears it).
+- Embeddings: `/v1/embed`, hashing embedder built in, optional fastembed (bge-small) via requirements-embeddings.txt;
+  in-memory `VectorIndex`. `SEMANTIC_MODE=focus` (default) keeps the explainable prototype semantic score;
+  `embedding` mode exists but its 0–100 mapping is uncalibrated until the Phase 11 evaluation.
+- Contract: 62 paths in `packages/contracts/openapi.json` (v0.5.0).
+- Tests: API 159 (needs `MONGODB_URI_TEST`), web unit 9, AI 60 (resume fixtures, matching parity on 195 pairs, 16 JDs), Playwright 21.
 - Dev: `npm run dev:ai` starts the AI service with the venv Python on 127.0.0.1 (scripts/dev-ai.mjs); AI `/health` reports parsing capabilities (pdf, docx, ocr). Dates shown to users use APP_TIMEZONE (Asia/Karachi).
 - Demo password for every seeded account: `Demo@12345`.
 
@@ -54,14 +63,15 @@ job applicants, candidate stage moves, candidate resume tab, pipeline moves, com
 - Live student profile ids reuse the seed key (`cand-001`) so mock applications still link until Phase 3 moves them.
 - Public ids: seeded records keep their prototype id (`job-101`, `app-1004`, `comp-001`) as `id`; records created in the app use
   their ObjectId (`apps/api/src/lib/ids.js`). Routes accept either.
-- Find jobs: keyword search runs on the server; match-based sorting and filters stay in the browser until matching moves to
-  the AI service (Phase 5).
+- Find jobs: keyword search runs on the server; scores come from the AI service; sorting and filtering by match happen in
+  the browser over those scores (all open jobs are loaded).
 - Claude's sandbox tests against FerretDB (MongoDB-compatible). It lacks `findAndModify` with `select:false`
   projections, so code updates users via `findById` + `save`. CI uses real MongoDB 7.
 
 ## Known issues / tech debt (carry forward)
 
-1. Matching formula weaknesses (Phase 5; `it.todo` in `apps/web/src/lib/matching.test.js`).
+1. Semantic fit still uses focus-area overlap by default; embedding-based semantic scoring needs calibration data (Phase 11).
+   The fastembed model download is untested here (blocked in Claude's sandbox); the built-in embedder is tested.
 2. Some pages still use prototype lookup helpers from `src/data/*` for not-yet-live data; `lib/lookup.js` (`companyOf`) covers jobs.
 3. ~30 ESLint warnings from the prototype (0 errors).
 4. Real LLM providers are implemented and tested against fake HTTP servers only; no live key has been used in CI or Claude's
@@ -82,8 +92,8 @@ job applicants, candidate stage moves, candidate resume tab, pipeline moves, com
 Push branch `phase-<n>` → open PR → CI green → update plan statuses → send the phase report **and a zip backup of the
 whole code (`git archive`, named `hiremind-phase-<n>.zip`)** to the PM.
 
-## Next session (Phase 5) starts with
+## Next session (Phase 6) starts with
 
-1. Read this file and `docs/reports/PHASE-4.md`; merge open phase PRs if not merged.
-2. JD understanding (C2) and matching (C4) move to the AI service; fix the two matching weaknesses (`it.todo`).
-3. Server-side match scores replace the browser's; sort Find jobs and applicants by match on the server.
+1. Read this file and `docs/reports/PHASE-5.md`; merge open PRs (#4 Phase 4 into main, then Phase 5).
+2. Recruiter AI (C5): ranked applicants with AI summaries, pipeline board live, compare page live.
+3. Applicant ranking now has server scores (`matches` in `/jobs/:id/applicants`); sort and tier filters can move server-side.

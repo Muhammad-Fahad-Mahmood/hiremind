@@ -1,6 +1,7 @@
-// Explainable hybrid matching engine (blueprint feature C4) — frontend simulation.
-// The real system runs this in the Python AI service; the formula and outputs are the same,
-// so every score in the prototype is computed from data, never hard-coded.
+// Explainable hybrid matching engine (blueprint feature C4).
+// The authoritative copy runs in the AI service (services/ai/app/matching/score.py); scores from the server are
+// registered here and returned as-is. This copy is the offline fallback and must stay identical: a parity test
+// (services/ai/tests/test_matching.py) compares both on every seeded candidate × job pair.
 import { TODAY } from './format.js';
 
 // Related-skill pairs earn partial credit (0.5). In production these come from the skill taxonomy (C3).
@@ -50,7 +51,21 @@ export function findEvidence(cand, skill) {
 
 const EDU_RELATED = ['Computer Science', 'Software Engineering', 'Information Technology', 'Computer Engineering', 'Data Science'];
 
+// Scores computed by the AI service, keyed by candidate + profile version and job + job version.
+const serverMatches = new Map();
+const matchKey = (cand, job) => `${cand.id}@${cand.profileVersion ?? ''}|${job.id}@${job.version ?? ''}`;
+export function registerServerMatches(list) {
+  for (const { cand, job, match } of list) if (match) serverMatches.set(matchKey(cand, job), match);
+}
+export const clearServerMatches = () => serverMatches.clear();
+
 export function matchCandidateToJob(cand, job) {
+  const server = serverMatches.get(matchKey(cand, job));
+  if (server) return server;
+  return computeMatch(cand, job);
+}
+
+export function computeMatch(cand, job) {
   const req = job.requirements;
   const w = job.weights;
   const must = req.mustHave.map((s) => ({ skill: s, ...skillStatus(s, cand.skills), must: true }));
@@ -87,8 +102,10 @@ export function matchCandidateToJob(cand, job) {
 
   const missingMust = must.filter((m) => m.status === 'missing');
   let cap = null;
-  if (missingMust.length >= 2 && total > 69) { total = 69; cap = `Capped at 69: missing ${missingMust.length} must-have skills`; }
+  if (must.length && missingMust.length * 2 >= must.length && total > 64) { total = 64; cap = `Capped at 64: missing ${missingMust.length} of ${must.length} must-have skills`; }
+  else if (missingMust.length >= 2 && total > 69) { total = 69; cap = `Capped at 69: missing ${missingMust.length} must-have skills`; }
   else if (missingMust.length === 1 && total > 84) { total = 84; cap = 'Capped at 84: missing 1 must-have skill'; }
+  if (overqualified && total > 79) { total = 79; cap = 'Capped at 79: likely overqualified for this role'; }
 
   const tier = total >= 80 ? 'Strong' : total >= 65 ? 'Possible' : 'Weak';
   const skillRows = [...must, ...nice].map((s) => ({ ...s, evidence: s.status !== 'missing' ? findEvidence(cand, s.via) : null }));

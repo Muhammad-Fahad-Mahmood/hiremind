@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HireMind AI API",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "description": "Public REST API used by the HireMind web app. Every error has the shape { error: { code, message, details?, requestId } }. Each phase adds its module's paths here before implementing them."
   },
   "servers": [
@@ -1632,7 +1632,7 @@
         "tags": [
           "Jobs"
         ],
-        "summary": "Publish, pause or close (permission: job.publish). Publishing needs a verified company and at least one must-have skill.",
+        "summary": "Publish, pause or close (permission: job.publish). Publishing needs a verified company, at least one must-have skill, requirements confirmed by the recruiter (requirementsConfirmed: true on create/update; changing requirements clears it) and no discriminatory wording.",
         "responses": {
           "200": {
             "description": "OK"
@@ -2784,6 +2784,299 @@
           }
         ]
       }
+    },
+    "/me/matches": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "summary": "Your match scores for every open job and every job you applied to (or the given jobIds). Cached per profile and job version; null when the AI service is unavailable (the web app then scores locally with the same formula). Recomputed in the background after edits; open tabs get a 'matches.updated' socket event.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jobIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 500
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/jd/parse": {
+      "post": {
+        "tags": [
+          "Job AI"
+        ],
+        "summary": "Extract structured requirements (C2) from a pasted job description, with quality and bias checks (permission: job.create)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "503": {
+            "description": "AI service unavailable (the job can still be written by hand)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 20
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/jd/generate": {
+      "post": {
+        "tags": [
+          "Job AI"
+        ],
+        "summary": "Draft a job description from a title, seniority and notes (LLM, or a template without a provider)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "503": {
+            "description": "AI service unavailable (the job can still be written by hand)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "seniority": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/jd/check": {
+      "post": {
+        "tags": [
+          "Job AI"
+        ],
+        "summary": "Quality score and bias findings for a job description; severity 'block' wording cannot be published",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "503": {
+            "description": "AI service unavailable (the job can still be written by hand)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "responsibilities": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "mustHave": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "salaryMin": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/jd/pool": {
+      "post": {
+        "tags": [
+          "Job AI"
+        ],
+        "summary": "Talent pool preview: how many students who opted into the talent pool would score Strong / Possible for these requirements (counts only)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "503": {
+            "description": "AI service unavailable (the job can still be written by hand)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "requirements"
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3117,6 +3410,10 @@
             "nullable": true
           }
         }
+      },
+      "Match": {
+        "type": "object",
+        "description": "Explainable match (C4): total 0\u2013100, tier Strong/Possible/Weak, optional cap reason, components [{key,label,score,weight,evidence}], skills [{skill,status: match|related|missing,via,must,evidence}], matched, missing, missingMust, years, locationOk, overqualified, engineVersion."
       }
     },
     "securitySchemes": {

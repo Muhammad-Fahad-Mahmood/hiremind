@@ -344,3 +344,14 @@ def extract_rules(lines: list[str], name_hint: str | None = None) -> dict:
         "certifications": parse_certifications(sections.get("certifications", [])),
         "sections": [s for s in sections if s != "header" and sections[s]],
     }
+
+
+def normalize_skills_list(skills: list[str]) -> list[str]:
+    """Canonical taxonomy names, de-duplicated, order kept; unknown skills kept as written."""
+    out: list[str] = []
+    for s in skills:
+        r = taxonomy.normalize(s)
+        name = r["canonical"] or s.strip()
+        if name and name not in out:
+            out.append(name)
+    return out

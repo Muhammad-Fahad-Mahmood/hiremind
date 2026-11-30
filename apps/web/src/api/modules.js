@@ -120,3 +120,14 @@ export const resumes = {
   reparse: (id) => http(`/resumes/${encodeURIComponent(id)}/reparse`, { method: 'POST' }),
   confirm: (id, patch) => http(`/resumes/${encodeURIComponent(id)}/confirm`, { method: 'POST', body: patch }),
 };
+
+export const matching = {
+  mine: (jobIds) => http('/me/matches', { method: 'POST', body: jobIds ? { jobIds } : {} }),
+};
+
+export const ai = {
+  parseJd: (text, title) => http('/ai/jd/parse', { method: 'POST', body: { text, ...(title ? { title } : {}) } }),
+  generateJd: (body) => http('/ai/jd/generate', { method: 'POST', body }),
+  checkJd: (body) => http('/ai/jd/check', { method: 'POST', body }),
+  pool: (body) => http('/ai/jd/pool', { method: 'POST', body }),
+};

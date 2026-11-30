@@ -8,6 +8,7 @@ import { normalizeSkills } from '../../lib/skillsClient.js';
 import { audit } from '../../lib/audit.js';
 import { notFound, badRequest } from '../../lib/errors.js';
 import { publicUser } from '../auth/auth.service.js';
+import { enqueueRescore } from '../matching/matching.service.js';
 
 const router = Router();
 router.use(authenticate);
@@ -58,6 +59,7 @@ export async function applyProfilePatch(user, body, requestId) {
   profile.profileVersion += 1; // invalidates cached match scores (Phase 5)
   await profile.save();
   if (name && name !== user.name) { user.name = name; await user.save(); }
+  await enqueueRescore({ userId: String(user._id) });
   return { profile: toCandidate(profile, user), normalization: normalization && { available: normalization.available, results: normalization.results } };
 }
 

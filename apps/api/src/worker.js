@@ -4,6 +4,7 @@ import { config } from './config.js';
 import { connectDb, disconnectDb } from './db.js';
 import { logger } from './lib/logger.js';
 import { startResumeWorker } from './modules/resumes/resumes.service.js';
+import { startRescoreWorker } from './modules/matching/matching.service.js';
 import { closeQueues } from './lib/queue.js';
 
 if (!config.REDIS_URL) {
@@ -12,7 +13,8 @@ if (!config.REDIS_URL) {
 }
 await connectDb();
 await startResumeWorker();
-logger.info('Worker running: parse-resume');
+await startRescoreWorker();
+logger.info('Worker running: parse-resume, rescore');
 
 const shutdown = async () => { await closeQueues().catch(() => {}); await disconnectDb().catch(() => {}); process.exit(0); };
 process.on('SIGTERM', shutdown);

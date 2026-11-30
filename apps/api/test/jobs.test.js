@@ -5,7 +5,7 @@ import { Company, Job, AuditLog } from '../src/models/index.js';
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
 const draft = { title: 'Platform Engineer (Go)', department: 'Platform', location: 'Lahore', workMode: 'Hybrid', type: 'Full-time', seniority: 'Mid-level',
   salary: { min: 250000, max: 350000 }, openings: 1, deadline: '2027-01-31', summary: 'Build the internal platform.', responsibilities: ['Build services'],
-  requirements: { mustHave: ['Go', 'Kubernetes'], niceToHave: [], minYears: 2, educationLevel: 'Bachelor', educationFields: ['Computer Science'] } };
+  requirements: { mustHave: ['Go', 'Kubernetes'], niceToHave: [], minYears: 2, educationLevel: 'Bachelor', educationFields: ['Computer Science'] }, requirementsConfirmed: true };
 
 describe.skipIf(!dbUri)('jobs', () => {
   useDatabase();
@@ -85,11 +85,15 @@ describe.skipIf(!dbUri)('jobs', () => {
   });
 
   it('a job needs must-have skills to publish; pause and close follow the lifecycle', async () => {
-    const created = await api().post('/api/jobs').set(auth(owner)).send({ ...draft, requirements: { ...draft.requirements, mustHave: [] } });
+    const created = await api().post('/api/jobs').set(auth(owner)).send({ ...draft, requirements: { ...draft.requirements, mustHave: [] }, requirementsConfirmed: false });
     const id = created.body.job.id;
     expect((await api().post(`/api/jobs/${id}/status`).set(auth(owner)).send({ status: 'Open' })).status).toBe(400);
     expect((await api().post(`/api/jobs/${id}/status`).set(auth(owner)).send({ status: 'Paused' })).status).toBe(400); // drafts can't pause
     await api().patch(`/api/jobs/${id}`).set(auth(owner)).send({ requirements: draft.requirements });
+    const unconfirmed = await api().post(`/api/jobs/${id}/status`).set(auth(owner)).send({ status: 'Open' });
+    expect(unconfirmed.status).toBe(400);
+    expect(unconfirmed.body.error.message).toMatch(/confirm the requirements/);
+    await api().patch(`/api/jobs/${id}`).set(auth(owner)).send({ requirementsConfirmed: true });
     expect((await api().post(`/api/jobs/${id}/status`).set(auth(owner)).send({ status: 'Open' })).status).toBe(200);
     expect((await api().post(`/api/jobs/${id}/status`).set(auth(owner)).send({ status: 'Paused' })).body.job.status).toBe('Paused');
     expect((await api().get(`/api/jobs/${id}`).set(auth(student))).status).toBe(404); // paused jobs leave search

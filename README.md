@@ -54,6 +54,11 @@ ANTHROPIC_API_KEY=...       # or OPENAI_API_KEY / GEMINI_API_KEY
 Restart the AI service. The review screen then says “Parsed with AI (anthropic)” instead of “Rule-based extraction”.
 If the provider fails, parsing falls back to the rules automatically.
 
+### Optional: better semantic embeddings
+
+`pip install -r services/ai/requirements-embeddings.txt` (into the venv) adds the bge-small model (about 130 MB, downloaded once).
+Without it, the AI service uses a built-in embedder; everything still works.
+
 ### Demo accounts
 
 Every seeded account uses the password **`Demo@12345`** (the seed prints it too).
@@ -100,3 +105,4 @@ can override the default. Each phase switches more modules to live.
 | Phase 2 | sign-in & accounts, student profile & settings, company & team, admin users, audit log |
 | Phase 3 | jobs (search, detail, create/publish), applications (apply, withdraw, stage moves), saved jobs, live notifications |
 | Phase 4 | resumes: upload, live parsing progress, review and confirm into the profile, download; recruiter resume tab |
+| Phase 5 | match scores from the AI service (cached, re-scored on edits); job editor AI: paste-a-JD extraction, Generate with AI, bias check, talent pool preview |

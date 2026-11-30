@@ -1,0 +1,17 @@
+{
+  "pk_style_no_headings.txt": {
+    "title": "PHP Developer",
+    "text": "URGENT HIRING!! PHP Developer required for a software house in Faisalabad.\nRequired Skills: PHP, Laravel, MySQL, JavaScript, jQuery\nExperience: 1-2 years\nGood communication skills.\nJob type: On-site, full time. Salary: market competitive.",
+    "expect": {"mustHave": ["PHP", "Laravel", "MySQL", "JavaScript", "jQuery"], "niceToHave": [], "minYears": 1, "workMode": "On-site", "location": "Faisalabad", "seniority": "Mid-level"}
+  },
+  "inline_paragraph.txt": {
+    "title": "Junior Data Analyst",
+    "text": "Datavine is looking for a Junior Data Analyst to join our Islamabad analytics team.\n\nWhat we're looking for\nYou are comfortable writing SQL and building dashboards in Power BI, and you use Excel every day. Some Python (Pandas) is required.\n\nBonus points\nTableau or Looker experience; a degree in Statistics or Computer Science.\n\nThis is a hybrid role.",
+    "expect": {"mustHave": ["SQL", "Power BI", "Excel", "Python", "Pandas"], "niceToHave": ["Tableau", "Looker"], "minYears": 0, "workMode": "Hybrid", "location": "Islamabad", "seniority": "Junior"}
+  },
+  "remote_senior_mixed_bullets.txt": {
+    "title": "Senior Flutter Engineer",
+    "text": "Senior Flutter Engineer (Remote)\nKestrel Health builds telehealth apps used across Pakistan.\n\nKey responsibilities:\n* Ship features in our Flutter apps for Android and iOS\n* Own the release process and crash monitoring\n\nRequirements:\n• 5+ years of mobile development, 3+ with Flutter and Dart\n• Experience with Firebase and REST APIs\n• Git\n\nNice-to-have:\n– Kotlin or Swift\n– CI/CD for mobile (Codemagic, GitHub Actions)",
+    "expect": {"mustHave": ["Flutter", "Dart", "Firebase", "REST APIs", "Git"], "niceToHave": ["Kotlin", "Swift", "CI/CD", "GitHub Actions"], "minYears": 5, "workMode": "Remote", "location": null, "seniority": "Senior"}
+  }
+}
