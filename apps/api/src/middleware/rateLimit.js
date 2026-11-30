@@ -1,0 +1,9 @@
+import rateLimit from 'express-rate-limit';
+import { isTest } from '../config.js';
+
+const handler = (req, res) => res.status(429).json({ error: { code: 'RATE_LIMITED', message: 'Too many attempts. Please wait a few minutes and try again.', requestId: req.id } });
+
+// Sign-in, registration and password-reset endpoints: 20 attempts per 15 minutes per IP.
+export const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: isTest ? 1000 : Number(process.env.AUTH_RATE_LIMIT || 20), standardHeaders: true, legacyHeaders: false, handler });
+// Everything else: 300 requests per minute per IP.
+export const apiLimiter = rateLimit({ windowMs: 60 * 1000, limit: isTest ? 100000 : 300, standardHeaders: true, legacyHeaders: false, handler });

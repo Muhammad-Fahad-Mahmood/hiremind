@@ -4,6 +4,7 @@ import { useApp } from '../../store/AppStore';
 import { Card, CardHeader, Button, Avatar, Tabs, Modal, Field, Badge, AITag, Toggle, SkillChip } from '../../components/ui';
 import { fmtMonth } from '../../lib/format';
 import { yearsOfExperience } from '../../lib/matching';
+import { api, isLive } from '../../api';
 
 // Canonical skill list the AI normalizer maps to (subset of the taxonomy, C3).
 const TAXONOMY = { reactjs: 'React', 'react.js': 'React', nodejs: 'Node.js', node: 'Node.js', express: 'Express.js', mongo: 'MongoDB', mongodb: 'MongoDB', docker: 'Docker', redis: 'Redis', aws: 'AWS', ts: 'TypeScript', typescript: 'TypeScript', jest: 'Jest', k8s: 'Kubernetes', kubernetes: 'Kubernetes', postgres: 'PostgreSQL', postgresql: 'PostgreSQL', microservices: 'Microservices', graphql: 'GraphQL' };
@@ -19,12 +20,24 @@ export default function Profile() {
   const [basics, setBasics] = useState({ name: me.name, headline: me.headline, location: me.location, summary: me.summary, phone: me.phone });
   const [exp, setExp] = useState({ title: '', company: '', location: 'Lahore', start: '2026-01', end: '', bullets: '' });
 
-  const addSkill = () => {
-    if (!skillInput.trim()) return;
-    const n = normalize(skillInput);
-    if (!me.skills.includes(n)) updateCandidate(me.id, { skills: [...me.skills, n] });
-    setLastNorm(skillInput.trim() !== n ? `“${skillInput.trim()}” → ${n}` : null);
+  const addSkill = async () => {
+    const typed = skillInput.trim();
+    if (!typed) return;
     setSkillInput('');
+    if (isLive('profiles')) {
+      // The API normalizes skills through the AI taxonomy and returns what each input mapped to.
+      try {
+        const r = await updateCandidate(me.id, { skills: [...me.skills, typed] });
+        const hit = r?.normalization?.results?.find((x) => x.input.trim() === typed);
+        const name = hit?.canonical || typed;
+        setLastNorm(hit?.status === 'unmapped' ? `“${typed}” isn’t in the skill taxonomy yet — saved as typed and sent for review` : hit?.status === 'unavailable' ? 'AI service offline — saved as typed' : typed !== name ? `“${typed}” → ${name}` : null);
+        toast(`${name} added · match scores will update`, 'ai');
+      } catch { /* toast shown by the store */ }
+      return;
+    }
+    const n = normalize(typed);
+    if (!me.skills.includes(n)) updateCandidate(me.id, { skills: [...me.skills, n] });
+    setLastNorm(typed !== n ? `“${typed}” → ${n}` : null);
     toast(`${n} added · match scores updated`, 'ai');
   };
 
@@ -49,7 +62,7 @@ export default function Profile() {
             </div>
             <p className="mt-3 max-w-3xl text-sm text-ink-700">{me.summary}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-500">
-              <AITag>Auto-filled from resume v3</AITag><span>31 fields extracted · 94% parse confidence · {yearsOfExperience(me)} yrs experience computed</span>
+              {isLive('resumes') || me.id === 'cand-001' ? <><AITag>Auto-filled from resume v3</AITag><span>31 fields extracted · 94% parse confidence · {yearsOfExperience(me)} yrs experience computed</span></> : <span>{me.experience.length ? `${yearsOfExperience(me)} yrs experience computed from your roles` : 'Add your experience, or upload a resume to fill your profile automatically (coming in Phase 4).'}</span>}
             </div>
           </div>
         </div>
@@ -129,7 +142,7 @@ export default function Profile() {
       {tab === 'prefs' && <Preferences />}
 
       <Modal open={editBasics} onClose={() => setEditBasics(false)} title="Edit profile"
-        footer={<><Button onClick={() => setEditBasics(false)}>Cancel</Button><Button variant="primary" onClick={() => { updateCandidate(me.id, basics); setEditBasics(false); toast('Profile updated'); }}>Save changes</Button></>}>
+        footer={<><Button onClick={() => setEditBasics(false)}>Cancel</Button><Button variant="primary" onClick={async () => { try { await updateCandidate(me.id, basics); setEditBasics(false); toast('Profile updated'); } catch { /* error toast shown */ } }}>Save changes</Button></>}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Full name"><input className="input" value={basics.name} onChange={(e) => setBasics({ ...basics, name: e.target.value })} /></Field>
           <Field label="Location"><input className="input" value={basics.location} onChange={(e) => setBasics({ ...basics, location: e.target.value })} /></Field>
@@ -140,9 +153,11 @@ export default function Profile() {
       </Modal>
 
       <Modal open={addExp} onClose={() => setAddExp(false)} title="Add experience"
-        footer={<><Button onClick={() => setAddExp(false)}>Cancel</Button><Button variant="primary" disabled={!exp.title || !exp.company} onClick={() => {
-          updateCandidate(me.id, { experience: [{ ...exp, end: exp.end || null, bullets: exp.bullets.split('\n').filter(Boolean) }, ...me.experience] });
-          setAddExp(false); toast('Experience added');
+        footer={<><Button onClick={() => setAddExp(false)}>Cancel</Button><Button variant="primary" disabled={!exp.title || !exp.company || !/^\d{4}-\d{2}$/.test(exp.start) || (exp.end && !/^\d{4}-\d{2}$/.test(exp.end))} onClick={async () => {
+          try {
+            await updateCandidate(me.id, { experience: [{ ...exp, end: exp.end || null, bullets: exp.bullets.split('\n').filter(Boolean) }, ...me.experience] });
+            setAddExp(false); toast('Experience added');
+          } catch { /* error toast shown */ }
         }}>Add experience</Button></>}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Job title"><input className="input" value={exp.title} onChange={(e) => setExp({ ...exp, title: e.target.value })} /></Field>
@@ -157,16 +172,29 @@ export default function Profile() {
 }
 
 function Preferences() {
-  const { toast } = useApp();
-  const [p, setP] = useState({ remote: true, hybrid: true, onsite: false, relocate: false, pool: true });
+  const { toast, me, updateCandidate, user } = useApp();
+  const prefs = me.preferences || {};
+  const modes = prefs.workModes || ['Remote', 'Hybrid'];
+  const [p, setP] = useState({ remote: modes.includes('Remote'), hybrid: modes.includes('Hybrid'), onsite: modes.includes('On-site'), relocate: !!me.relocate, pool: user?.consent?.talentPool ?? me.talentPool });
+  const [cities, setCities] = useState((prefs.cities || [me.location || 'Lahore']).join(', '));
+  const [minSalary, setMinSalary] = useState(String(prefs.minSalary || 230000));
+  const save = async () => {
+    if (isLive('profiles')) {
+      try {
+        await updateCandidate(me.id, { relocate: p.relocate, preferences: { workModes: [p.remote && 'Remote', p.hybrid && 'Hybrid', p.onsite && 'On-site'].filter(Boolean), cities: cities.split(',').map((c) => c.trim()).filter(Boolean), minSalary: Number(minSalary.replace(/\D/g, '')) || 0 } });
+        await api.profiles.settings({ consent: { talentPool: p.pool } });
+      } catch { return; }
+    }
+    toast('Preferences saved · recommendations refreshed', 'ai');
+  };
   return (
     <Card className="max-w-2xl p-5">
       <h3 className="text-sm font-semibold">Job preferences</h3>
       <p className="text-xs text-ink-500">Used to filter and rank recommendations.</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <Field label="Target roles"><input className="input" defaultValue="Backend Engineer, Full Stack Developer" /></Field>
-        <Field label="Preferred cities"><input className="input" defaultValue="Lahore" /></Field>
-        <Field label="Minimum salary (PKR/month)"><input className="input" defaultValue="230,000" /></Field>
+        <Field label="Preferred cities"><input className="input" value={cities} onChange={(e) => setCities(e.target.value)} /></Field>
+        <Field label="Minimum salary (PKR/month)"><input className="input" inputMode="numeric" value={minSalary} onChange={(e) => setMinSalary(e.target.value)} /></Field>
         <Field label="Available from"><input className="input" defaultValue="January 2027 (1 month notice)" /></Field>
       </div>
       <div className="mt-4 divide-y divide-ink-100">
@@ -176,7 +204,7 @@ function Preferences() {
         <Toggle label="Open to relocation" checked={p.relocate} onChange={(v) => setP({ ...p, relocate: v })} />
         <Toggle label="Join the talent pool" desc="Recruiters can find you for roles you didn’t apply to. You can leave at any time." checked={p.pool} onChange={(v) => setP({ ...p, pool: v })} />
       </div>
-      <Button variant="primary" className="mt-4" onClick={() => toast('Preferences saved · recommendations refreshed', 'ai')}>Save preferences</Button>
+      <Button variant="primary" className="mt-4" onClick={save}>Save preferences</Button>
     </Card>
   );
 }

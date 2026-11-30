@@ -1,12 +1,145 @@
 import { useState } from 'react';
-import { UserPlus, MoreHorizontal, FileText, Download, Clock, Plus, GripVertical, Trash2, Mail, CheckCircle2 } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, isLive } from '../../api';
+import { useAuth } from '../../auth/AuthProvider';
+import { fmtDate, daysAgo } from '../../lib/format';
+import { UserPlus, MoreHorizontal, FileText, Download, Clock, Plus, GripVertical, Trash2, Mail, CheckCircle2, Upload } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
-import { Card, CardHeader, Button, Badge, Avatar, Field, Select, Modal, Toggle, Tabs, PageHeader, Table, Th, Td, Menu, CompanyLogo, AITag } from '../../components/ui';
+import { Card, CardHeader, Button, Badge, Avatar, Field, Select, Modal, Toggle, Tabs, PageHeader, Table, Th, Td, Menu, CompanyLogo, AITag, Skeleton, EmptyState } from '../../components/ui';
 import { team as seedTeam, emailTemplates, STAGES } from '../../data/activity';
 import { companyById } from '../../data/companies';
 import { ROLES } from '../../data/admin';
 
 export function CompanyPage() {
+  return isLive('companies') ? <LiveCompanyPage /> : <MockCompanyPage />;
+}
+
+function LiveCompanyPage() {
+  const { toast } = useApp();
+  const qc = useQueryClient();
+  const { can } = useAuth();
+  const { data, isLoading, error } = useQuery({ queryKey: ['company', 'me'], queryFn: api.companies.mine });
+  const [f, setF] = useState(null);
+  const [docs, setDocs] = useState([]);
+  const [uploading, setUploading] = useState(false);
+  const c = data?.company;
+  if (isLoading) return <div className="max-w-4xl space-y-4"><Skeleton className="h-8 w-48" /><Skeleton className="h-64 w-full" /></div>;
+  if (error) return <Card><EmptyState title="Couldn’t load your company" body={error.message} /></Card>;
+  const form = f || { name: c.name || '', website: c.website || '', industry: c.industry || '', size: c.size || '', location: c.location || '', founded: c.founded || '', about: c.about || '', benefits: (c.benefits || []).join('\n'), techStack: (c.techStack || []).join(', ') };
+  const set = (k, v) => setF({ ...form, [k]: v });
+  const editable = can('company.manage');
+  const save = async () => {
+    try {
+      await api.companies.update({ name: form.name, website: form.website, industry: form.industry, size: form.size, location: form.location, about: form.about, ...(form.founded ? { founded: Number(form.founded) } : {}), benefits: form.benefits.split('\n').map((x) => x.trim()).filter(Boolean), techStack: form.techStack.split(',').map((x) => x.trim()).filter(Boolean) });
+      await qc.invalidateQueries({ queryKey: ['company', 'me'] }); setF(null); toast('Company profile saved');
+    } catch (e) { toast(e.message, 'bad'); }
+  };
+  const upload = async (file) => {
+    if (!file) return;
+    setUploading(true);
+    try { const r = await api.files.upload(file, 'verification-document'); setDocs((d) => [...d, r.file]); } catch (e) { toast(e.message, 'bad'); } finally { setUploading(false); }
+  };
+  const submit = async () => {
+    try { await api.companies.submitVerification(docs.map((d) => d.id)); setDocs([]); await qc.invalidateQueries({ queryKey: ['company', 'me'] }); toast('Submitted for verification · usually reviewed within 1 business day'); } catch (e) { toast(e.message, 'bad'); }
+  };
+  const status = c.verification?.status || c.verificationStatus;
+  const STATUS = { verified: ['good', 'Verified'], pending: ['warn', 'Under review'], unverified: ['default', 'Not verified'], rejected: ['bad', 'Rejected'] }[status] || ['default', status];
+  return (
+    <div className="max-w-4xl space-y-6">
+      <PageHeader title="Company profile" subtitle="Shown to candidates on every job and on your public company page." actions={editable && <Button variant="primary" disabled={!f} onClick={save}>Save changes</Button>} />
+      <Card className="p-5">
+        <div className="flex items-center gap-4"><CompanyLogo company={{ initials: c.initials || '?', color: c.color || 'bg-ink-500' }} size="lg" /><div><p className="font-semibold">{c.name}</p><Badge tone={STATUS[0]}>{STATUS[1]}</Badge></div></div>
+        <fieldset disabled={!editable} className="mt-5 grid gap-4 sm:grid-cols-2">
+          <Field label="Company name"><input className="input" value={form.name} onChange={(e) => set('name', e.target.value)} /></Field>
+          <Field label="Website"><input className="input" value={form.website} onChange={(e) => set('website', e.target.value)} /></Field>
+          <Field label="Industry"><input className="input" value={form.industry} onChange={(e) => set('industry', e.target.value)} /></Field>
+          <Field label="Company size"><Select value={form.size} onChange={(v) => set('size', v)} options={['', '1–10 employees', '20–50 employees', '50–100 employees', '120–200 employees', '200–500 employees', '500+ employees']} /></Field>
+          <Field label="Headquarters"><input className="input" value={form.location} onChange={(e) => set('location', e.target.value)} /></Field>
+          <Field label="Founded"><input className="input" inputMode="numeric" value={form.founded} onChange={(e) => set('founded', e.target.value.replace(/\D/g, '').slice(0, 4))} /></Field>
+          <div className="sm:col-span-2"><Field label="About"><textarea rows={4} className="input" value={form.about} onChange={(e) => set('about', e.target.value)} /></Field></div>
+          <div className="sm:col-span-2"><Field label="Benefits (one per line)"><textarea rows={4} className="input" value={form.benefits} onChange={(e) => set('benefits', e.target.value)} /></Field></div>
+          <div className="sm:col-span-2"><Field label="Tech stack (comma-separated)"><input className="input" value={form.techStack} onChange={(e) => set('techStack', e.target.value)} /></Field></div>
+        </fieldset>
+        {!editable && <p className="mt-3 text-xs text-ink-500">Only the company owner can edit this profile.</p>}
+      </Card>
+      <Card className="p-5">
+        <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Verification</h3><Badge tone={STATUS[0]}>{STATUS[1]}</Badge></div>
+        <p className="mt-1 text-sm text-ink-600">{status === 'verified' ? 'Your company is verified. Candidates see a verified badge on your jobs.' : status === 'pending' ? 'Your documents are with the HireMind team for review.' : 'Upload your SECP incorporation certificate, NTN certificate or a utility bill for your office (PDF, PNG or JPG, up to 5 MB each). Jobs can be published once you’re verified.'}</p>
+        {c.verification?.documents?.length > 0 && <ul className="mt-3 space-y-1 text-sm">{c.verification.documents.map((d) => <li key={d.id} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600" />{d.name}</li>)}</ul>}
+        {editable && status !== 'verified' && status !== 'pending' && (
+          <div className="mt-4 space-y-3">
+            {docs.map((d) => <p key={d.id} className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-emerald-600" />{d.name} <span className="text-xs text-ink-400">({Math.round(d.size / 1024)} KB)</span></p>)}
+            <div className="flex flex-wrap gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-ink-200 px-3 py-2 text-sm font-medium hover:bg-ink-50"><Upload className="h-4 w-4" />{uploading ? 'Uploading…' : 'Upload document'}<input type="file" accept=".pdf,.png,.jpg,.jpeg" className="hidden" disabled={uploading} onChange={(e) => { upload(e.target.files[0]); e.target.value = ''; }} /></label>
+              <Button variant="primary" disabled={!docs.length} onClick={submit}>Submit for verification</Button>
+            </div>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+const ROLE_OPTIONS = [{ value: 'owner', label: 'Company Owner' }, { value: 'recruiter', label: 'Recruiter' }, { value: 'hiringManager', label: 'Hiring Manager' }, { value: 'interviewer', label: 'Interviewer' }];
+
+export function TeamPage() {
+  return isLive('companies') ? <LiveTeamPage /> : <MockTeamPage />;
+}
+
+function LiveTeamPage() {
+  const { toast } = useApp();
+  const { can } = useAuth();
+  const qc = useQueryClient();
+  const { data, isLoading, error } = useQuery({ queryKey: ['company', 'members'], queryFn: api.companies.members });
+  const [invite, setInvite] = useState(false);
+  const [form, setForm] = useState({ email: '', companyRole: 'interviewer' });
+  const [remove, setRemove] = useState(null);
+  const manage = can('team.manage');
+  const refresh = () => qc.invalidateQueries({ queryKey: ['company', 'members'] });
+  const run = async (fn, msg) => { try { await fn(); await refresh(); toast(msg); return true; } catch (e) { toast(e.message, 'bad'); return false; } };
+  const ago = (d) => (d ? daysAgo(d.slice(0, 10)) : 'Never signed in');
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Team" subtitle="Invite colleagues and control what they can do." actions={manage && <Button variant="primary" icon={UserPlus} onClick={() => setInvite(true)}>Invite member</Button>} />
+      <Card>
+        {isLoading ? <div className="space-y-2 p-5">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-10 w-full" />)}</div> : error ? <EmptyState title="Couldn’t load your team" body={error.message} /> : (
+          <Table head={<><Th>Member</Th><Th>Role</Th><Th>Assigned jobs</Th><Th>Last active</Th><Th /></>}>
+            {data.members.map((m) => (
+              <tr key={m.id}>
+                <Td><div className="flex items-center gap-3"><Avatar name={m.name} size="sm" /><div><p className="font-medium">{m.name}{m.isYou && <span className="ml-1 text-xs text-ink-400">(you)</span>}</p><p className="text-xs text-ink-500">{m.title ? `${m.title} · ` : ''}{m.email}</p></div></div></Td>
+                <Td>{manage && !m.isYou ? <Select value={m.companyRole} onChange={(v) => run(() => api.companies.setRole(m.id, v), `${m.name} is now ${ROLE_OPTIONS.find((r) => r.value === v).label}`)} options={ROLE_OPTIONS} className="w-44" /> : m.role}</Td>
+                <Td>{m.jobs}</Td>
+                <Td className="text-ink-600">{ago(m.lastActive)}</Td>
+                <Td>{manage && !m.isYou && <Button size="sm" variant="ghost" icon={Trash2} onClick={() => setRemove(m)}>Remove</Button>}</Td>
+              </tr>
+            ))}
+            {data.invitations.map((i) => (
+              <tr key={i.id} className="bg-ink-50/50">
+                <Td><div className="flex items-center gap-3"><div className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-100"><Mail className="h-4 w-4 text-ink-500" /></div><div><p className="font-medium">{i.email}</p><p className="text-xs text-ink-500">Invitation pending · expires {fmtDate(i.expiresAt.slice(0, 10))}</p></div></div></Td>
+                <Td>{i.role}</Td><Td>—</Td><Td className="text-ink-600">Invited</Td>
+                <Td>{manage && <Button size="sm" variant="ghost" onClick={() => run(() => api.companies.revokeInvite(i.id), 'Invitation revoked')}>Revoke</Button>}</Td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Card>
+      <Card>
+        <CardHeader title="What each role can do" />
+        <div className="grid gap-3 px-5 pb-5 md:grid-cols-4">
+          {['Company Owner', 'Recruiter', 'Hiring Manager', 'Interviewer'].map((r) => <div key={r} className="rounded-lg border border-ink-200 p-3"><p className="text-sm font-semibold">{r}</p><ul className="mt-2 space-y-1 text-xs text-ink-600">{ROLES[r].map((p) => <li key={p}>· {p.replace('.', ': ')}</li>)}</ul></div>)}
+        </div>
+      </Card>
+      <Modal open={invite} onClose={() => setInvite(false)} size="sm" title="Invite a team member" footer={<><Button onClick={() => setInvite(false)}>Cancel</Button><Button variant="primary" disabled={!/^\S+@\S+\.\S+$/.test(form.email)} onClick={async () => { if (await run(() => api.companies.invite(form.email.trim(), form.companyRole), `Invitation sent to ${form.email}`)) { setInvite(false); setForm({ email: '', companyRole: 'interviewer' }); } }}>Send invite</Button></>}>
+        <div className="space-y-4"><Field label="Work email"><input className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@company.com" /></Field><Field label="Role"><Select value={form.companyRole} onChange={(v) => setForm({ ...form, companyRole: v })} options={ROLE_OPTIONS.slice(1)} /></Field><p className="text-xs text-ink-500">They get an email link valid for 7 days to create their account and join your team.</p></div>
+      </Modal>
+      <Modal open={!!remove} onClose={() => setRemove(null)} size="sm" title={`Remove ${remove?.name}?`} footer={<><Button onClick={() => setRemove(null)}>Cancel</Button><Button variant="danger" onClick={async () => { if (await run(() => api.companies.remove(remove.id), `${remove.name} removed from the team`)) setRemove(null); }}>Remove</Button></>}>
+        <p className="text-sm text-ink-600">They’ll be signed out and lose access to your company’s jobs and candidates. Their past notes and scorecards stay.</p>
+      </Modal>
+    </div>
+  );
+}
+
+function MockCompanyPage() {
   const { toast } = useApp();
   const c = companyById('comp-001');
   return (
@@ -30,7 +163,7 @@ export function CompanyPage() {
   );
 }
 
-export function TeamPage() {
+function MockTeamPage() {
   const { toast } = useApp();
   const [team, setTeam] = useState(seedTeam);
   const [invite, setInvite] = useState(false);

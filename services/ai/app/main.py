@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
+from app.routes_skills import router as skills_router
 
 settings = get_settings()
 app = FastAPI(title="HireMind AI service", version=settings.version, docs_url="/docs")
@@ -20,6 +21,9 @@ async def internal_auth_and_request_id(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Request-Id"] = request_id
     return response
+
+
+app.include_router(skills_router)
 
 
 @app.get("/health")

@@ -7,7 +7,7 @@ const list = (arr) => (arr.length <= 1 ? arr.join('') : `${arr.slice(0, -1).join
 
 export function evaluate(cand, job) {
   const m = matchCandidateToJob(cand, job);
-  const cur = cand.experience[0];
+  const cur = cand.experience[0] || { title: 'No work experience listed', company: 'no employer yet', start: '', end: null };
   const strengths = [];
   const mustMatched = m.skills.filter((s) => s.must && s.status === 'match');
   if (mustMatched.length) {
@@ -17,7 +17,7 @@ export function evaluate(cand, job) {
   const firstCite = strengths[0]?.cite;
   const quantified = cand.experience.flatMap((e) => e.bullets).find((b) => /\d/.test(b) && b !== firstCite) || cand.experience.flatMap((e) => e.bullets).find((b) => /\d/.test(b));
   if (quantified) strengths.push({ text: 'Shows measurable impact in recent work.', cite: quantified });
-  if (m.years >= job.requirements.minYears) strengths.push({ text: `${m.years} years of relevant experience against a ${job.requirements.minYears}-year minimum.`, cite: `${cur.title}, ${cur.company} (${cur.start.slice(0, 4)}–${cur.end ? cur.end.slice(0, 4) : 'present'})` });
+  if (m.years >= job.requirements.minYears) strengths.push({ text: `${m.years} years of relevant experience against a ${job.requirements.minYears}-year minimum.`, cite: cur.start ? `${cur.title}, ${cur.company} (${cur.start.slice(0, 4)}–${cur.end ? cur.end.slice(0, 4) : 'present'})` : 'Computed from employment dates' });
   const niceMatched = m.skills.filter((s) => !s.must && s.status === 'match');
   if (niceMatched.length >= 2) strengths.push({ text: `Brings nice-to-have skills: ${list(niceMatched.map((s) => s.skill))}.`, cite: findEvidence(cand, niceMatched[0].skill).text });
   if (cand.certifications.length) strengths.push({ text: `Holds ${cand.certifications[0].name}.`, cite: `${cand.certifications[0].issuer}, ${cand.certifications[0].year}` });
@@ -45,7 +45,7 @@ export function evaluate(cand, job) {
 
 export function interviewKit(cand, job) {
   const m = matchCandidateToJob(cand, job);
-  const cur = cand.experience[0];
+  const cur = cand.experience[0] || { title: 'No work experience listed', company: 'no employer yet', start: '', end: null };
   const technical = [];
   m.missingMust.forEach((s) => technical.push({ q: `${s} is a core requirement but isn't on your resume. How would you approach learning it in your first month, and have you used anything similar?`, why: `Gap: ${s} (must-have)`, rubric: 'Strong: names a concrete related experience and a realistic plan. Weak: generic answer.' }));
   m.skills.filter((s) => s.must && s.status === 'match').slice(0, 3).forEach((s) => {

@@ -3,19 +3,24 @@
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { connectDb, disconnectDb } from '../db.js';
-import { User, StudentProfile, Company, Job, Application, Interview } from '../models/index.js';
+import { User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File } from '../models/index.js';
+import { hashPassword } from '../lib/password.js';
 import { companies } from '../../../web/src/data/companies.js';
 import { jobs } from '../../../web/src/data/jobs.js';
 import { candidates } from '../../../web/src/data/candidates.js';
 import { applications, interviews, team } from '../../../web/src/data/activity.js';
-import { recruitersTable } from '../../../web/src/data/admin.js';
+import { recruitersTable, auditLogs } from '../../../web/src/data/admin.js';
+
+// Every seeded account signs in with this password (demo data only — never used in production).
+export const DEMO_PASSWORD = 'Demo@12345';
 
 const ROLE_MAP = { 'Company Owner': 'owner', Recruiter: 'recruiter', 'Hiring Manager': 'hiringManager', Interviewer: 'interviewer' };
 const VERIFY_MAP = { pending: 'pending' };
 const toDate = (d) => (d ? new Date(`${d}T09:00:00+05:00`) : undefined);
 
 export async function seed({ reset = true } = {}) {
-  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview].map((M) => M.deleteMany({})));
+  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File].map((M) => M.deleteMany({})));
+  const passwordHash = await hashPassword(DEMO_PASSWORD);
 
   // Companies
   const companyDocs = await Company.insertMany(companies.map((c) => ({
@@ -32,13 +37,13 @@ export async function seed({ reset = true } = {}) {
   ].filter((r) => r.companyKey);
   await User.insertMany(recruiterRows.map((r) => ({
     email: r.email, name: r.name, role: 'recruiter', status: r.status === 'Flagged' ? 'flagged' : r.status === 'Pending' ? 'pending' : 'active',
-    emailVerified: true, companyId: companyId[r.companyKey], companyRole: ROLE_MAP[r.role] || 'recruiter', title: r.title, seedKey: r.id,
+    emailVerified: true, companyId: companyId[r.companyKey], companyRole: ROLE_MAP[r.role] || 'recruiter', title: r.title, seedKey: r.id, passwordHash,
   })));
-  await User.create({ email: 'sana.mirza@hiremind.example.com', name: 'Sana Mirza', role: 'admin', emailVerified: true, twoFactorEnabled: true, seedKey: 'admin-1' });
+  await User.create({ email: 'sana.mirza@hiremind.example.com', name: 'Sana Mirza', role: 'admin', emailVerified: true, twoFactorEnabled: true, seedKey: 'admin-1', passwordHash });
 
   // Students and their profiles
   const studentUsers = await User.insertMany(candidates.map((c) => ({
-    email: c.email, name: c.name, role: 'student', emailVerified: true, consent: { talentPool: c.talentPool, aiProcessing: true, demographics: false }, seedKey: c.id,
+    email: c.email, name: c.name, role: 'student', emailVerified: true, passwordHash, consent: { talentPool: c.talentPool, aiProcessing: true, demographics: false }, seedKey: c.id,
   })));
   const userId = Object.fromEntries(studentUsers.map((u) => [u.seedKey, u._id]));
   const profiles = await StudentProfile.insertMany(candidates.map((c) => ({
@@ -72,8 +77,11 @@ export async function seed({ reset = true } = {}) {
     scorecards: (i.scorecards || []).map((s) => ({ ...s, ratings: Object.entries(s.ratings).map(([criterion, score]) => ({ criterion, score })), submittedAt: new Date(`${i.date}T18:00:00+05:00`) })), seedKey: i.id,
   })));
 
+  // Audit history from the prototype, so the admin audit page has realistic entries from day one
+  await AuditLog.insertMany(auditLogs.map((l) => ({ at: new Date(`${l.at.replace(' ', 'T')}:00+05:00`), actorName: l.actor, actorRole: l.role, action: l.action, target: l.target, ip: l.ip === '—' ? undefined : l.ip, meta: { seeded: true } })));
+
   const counts = {};
-  for (const M of [Company, User, StudentProfile, Job, Application, Interview]) counts[M.collection.name] = await M.countDocuments();
+  for (const M of [Company, User, StudentProfile, Job, Application, Interview, AuditLog]) counts[M.collection.name] = await M.countDocuments();
   return counts;
 }
 
@@ -81,6 +89,6 @@ export async function seed({ reset = true } = {}) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   connectDb()
     .then(() => seed({ reset: true }))
-    .then((counts) => { console.log('Seed complete:', counts); return disconnectDb(); })
+    .then((counts) => { console.log('Seed complete:', counts, `\nDemo password for every account: ${DEMO_PASSWORD}`); return disconnectDb(); })
     .catch(async (err) => { console.error('Seed failed:', err.message); await mongoose.disconnect(); process.exit(1); });
 }

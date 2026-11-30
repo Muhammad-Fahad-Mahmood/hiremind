@@ -1,16 +1,26 @@
 import { test, expect } from '@playwright/test';
-import { allRoutes } from './routes';
+import { routes } from './routes';
+import { signInAs, go } from './helpers';
 
-// Loads every page and fails on any uncaught error or empty render.
-for (const route of allRoutes) {
-  test(`renders ${route}`, async ({ page }) => {
+// Signs in once per panel, then opens every page of that panel and fails on any uncaught error or empty render.
+for (const panel of ['student', 'recruiter', 'admin']) {
+  test(`every ${panel} page renders`, async ({ page }) => {
     const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(`/#${route}`);
-    await page.waitForSelector(route.startsWith('/student') || route.startsWith('/recruiter') || route.startsWith('/admin') ? 'main' : 'body');
-    await page.waitForTimeout(300);
-    const text = await page.locator(route.startsWith('/student') || route.startsWith('/recruiter') || route.startsWith('/admin') ? 'main' : 'body').innerText();
+    page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
+    await signInAs(page, panel);
+    for (const r of routes[panel]) {
+      await go(page, `/${panel}${r}`);
+      await page.waitForTimeout(350);
+      const text = await page.locator('main').innerText();
+      expect(text.trim().length, `/${panel}${r} rendered almost nothing`).toBeGreaterThan(40);
+    }
     expect(errors, errors.join('\n')).toEqual([]);
-    expect(text.trim().length).toBeGreaterThan(40);
   });
 }
+
+test('public pages render', async ({ page }) => {
+  for (const r of ['/', '/login', '/register', '/forgot-password']) {
+    await page.goto(`/#${r}`);
+    await expect(page.locator('body')).toContainText('HireMind');
+  }
+});

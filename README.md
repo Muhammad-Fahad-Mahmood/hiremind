@@ -30,6 +30,20 @@ On Windows, or if `python` isn't the venv's Python, run the AI service in a seco
 `cd services/ai && .venv\Scripts\python -m uvicorn app.main:app --reload --port 8000`.
 
 Open http://localhost:5173 — the status bar on the home page should show **API online · Database up · AI service up**.
+
+### Demo accounts
+
+Every seeded account uses the password **`Demo@12345`** (the seed prints it too).
+
+| Panel | Email | Role |
+| --- | --- | --- |
+| Student | `ayesha.khan@mail.example.com` | Student with a full profile |
+| Recruiter | `bilal.ahmed@nexora.example.com` | Company owner, Nexora Technologies |
+| Recruiter | `mehwish.anwar@nexora.example.com` | Recruiter, Nexora Technologies |
+| Super Admin | `sana.mirza@hiremind.example.com` | Platform admin |
+
+Emails (verification, password reset, team invites) are printed with their links in the **API console**
+while `MAIL_DRIVER=log` (the default). In Docker they go to Mailpit at http://localhost:8025.
 API docs: http://localhost:4000/api/docs
 
 ## With Docker
@@ -45,7 +59,10 @@ Web: http://localhost:8080 · Mail catcher: http://localhost:8025 · MinIO conso
 ```bash
 npm run test:all                                   # API + web unit tests + AI service tests
 MONGODB_URI_TEST=<uri> npm test -w @hiremind/api   # also runs database tests (seed)
-npm run test:e2e                                   # Playwright: every route + journeys
+npm run test:e2e                                   # Playwright: signs in, opens every page, runs journeys
+#   needs the full stack running with test settings, e.g. in apps/api/.env:
+#   ENABLE_DEV_ROUTES=true MAIL_DRIVER=memory AUTH_RATE_LIMIT=1000, then npm run seed && npm run dev:all
+#   or let Playwright start the API + AI service itself: E2E_BACKEND=start E2E_MONGODB_URI=<uri> npm run test:e2e
 #   no Playwright browsers? CHROME_PATH=/path/to/chrome npm run test:e2e
 ```
 
@@ -53,4 +70,8 @@ npm run test:e2e                                   # Playwright: every route + j
 
 Every page was built first as an interactive prototype on mock data. `apps/web/src/api` routes each
 module to either its **mock adapter** or the **live API**; `VITE_LIVE_MODULES` (in `apps/web/.env`)
-lists the live ones. Each phase switches more modules to live.
+can override the default. Each phase switches more modules to live.
+
+| Since | Live modules |
+| --- | --- |
+| Phase 2 | sign-in & accounts, student profile & settings, company & team, admin users, audit log |

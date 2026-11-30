@@ -82,9 +82,9 @@ export default function Resumes() {
         <div className="grid gap-3 sm:grid-cols-2">
           {[
             ['Name', me.name, 0.99], ['Email', me.email, 0.99], ['Phone', me.phone, 0.97], ['Location', me.location, 0.95],
-            ['Current title', me.experience[0].title, 0.96], ['Current company', me.experience[0].company, 0.95],
-            ['Start date', 'Jul 2025', 0.92], ['Degree', `${me.education[0].degree} ${me.education[0].field}`, 0.98],
-            ['University', me.education[0].school, 0.97], ['Graduation', me.education[0].end, 0.71],
+            ['Current title', me.experience[0]?.title || '', 0.96], ['Current company', me.experience[0]?.company || '', 0.95],
+            ['Start date', 'Jul 2025', 0.92], ['Degree', me.education[0] ? `${me.education[0].degree} ${me.education[0].field}` : '', 0.98],
+            ['University', me.education[0]?.school || '', 0.97], ['Graduation', me.education[0]?.end || '', 0.71],
           ].map(([k, v, c]) => (
             <div key={k} className={`rounded-lg border p-3 ${c < 0.8 ? 'border-amber-300 bg-amber-50' : 'border-ink-200'}`}>
               <div className="flex justify-between text-xs"><span className="text-ink-500">{k}</span><span className={c < 0.8 ? 'font-medium text-amber-700' : 'text-ink-400'}>{Math.round(c * 100)}%{c < 0.8 && ' · please check'}</span></div>

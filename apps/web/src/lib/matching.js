@@ -60,7 +60,7 @@ export function matchCandidateToJob(cand, job) {
 
   // Semantic fit: stand-in for embedding cosine similarity between experience text and JD (focus-area overlap).
   const overlap = job.focus.filter((f) => cand.focus.includes(f)).length;
-  const semantic = Math.round(Math.min(97, 48 + (46 * overlap) / job.focus.length + Math.min(cand.experience.length, 2) * 2));
+  const semantic = Math.round(Math.min(97, 48 + (46 * overlap) / Math.max(1, job.focus.length) + Math.min(cand.experience.length, 2) * 2));
 
   const years = yearsOfExperience(cand);
   const gap = req.minYears - years;
@@ -69,7 +69,7 @@ export function matchCandidateToJob(cand, job) {
   let overqualified = false;
   if ((job.type === 'Internship' && years >= 1) || (job.seniority === 'Entry-level' && years >= 3)) { experience = 45; overqualified = true; }
 
-  const ed = cand.education[0];
+  const ed = cand.education[0] || { degree: '', field: 'Not provided', school: '', end: '' };
   const education = req.educationFields.includes(ed.field) ? 100 : EDU_RELATED.includes(ed.field) ? 80 : 55;
 
   const locationOk = job.workMode === 'Remote' || cand.location === job.location || cand.relocate;

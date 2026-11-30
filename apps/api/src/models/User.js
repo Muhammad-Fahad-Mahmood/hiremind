@@ -6,7 +6,7 @@ const userSchema = new mongoose.Schema({
   passwordHash: { type: String, default: null, select: false },
   name: { type: String, required: true, trim: true },
   role: { type: String, enum: ['student', 'recruiter', 'admin'], required: true },
-  status: { type: String, enum: ['active', 'pending', 'flagged', 'suspended'], default: 'active' },
+  status: { type: String, enum: ['active', 'pending', 'flagged', 'suspended', 'deleted'], default: 'active' },
   emailVerified: { type: Boolean, default: false },
   // Recruiters only
   companyId: { type: mongoose.Schema.Types.ObjectId, ref: 'Company', default: null },
@@ -18,6 +18,17 @@ const userSchema = new mongoose.Schema({
     demographics: { type: Boolean, default: false },
   },
   twoFactorEnabled: { type: Boolean, default: false },
+  phone: String,
+  notificationPrefs: {
+    status: { type: Boolean, default: true },
+    interviews: { type: Boolean, default: true },
+    recommendations: { type: Boolean, default: true },
+    digest: { type: Boolean, default: true },
+    marketing: { type: Boolean, default: false },
+  },
+  statusReason: String,
+  deletionRequestedAt: Date,
+  passwordChangedAt: Date,
   lastLoginAt: Date,
   seedKey: { type: String, index: true, sparse: true }, // prototype id, used only by the seed script
 }, { timestamps: true });

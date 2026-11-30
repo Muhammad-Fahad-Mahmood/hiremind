@@ -1,0 +1,407 @@
+# HireMind skill taxonomy (C3). One skill per line: Canonical|alias|alias...
+# "## Category" starts a category. Aliases are matched case-insensitively after normalization.
+# Grows through the admin review queue (unmapped skills). Keep canonical names as employers write them.
+
+## Programming languages
+JavaScript|js|java script|ecmascript|es6|es2015
+TypeScript|ts|type script
+Python|python3|py
+Java|core java|java se|j2se
+C|c language|ansi c
+C++|cpp|c plus plus|cplusplus
+C#|csharp|c sharp
+Go|golang
+Rust|rustlang
+Kotlin
+Swift
+Objective-C|objc|objective c
+PHP|php7|php8
+Ruby
+Scala
+Dart
+R|r language|r programming
+MATLAB
+Perl
+Elixir
+Haskell
+Lua
+Bash|shell scripting|shell script|sh
+PowerShell
+SQL|structured query language
+PL/SQL|plsql
+T-SQL|tsql|transact-sql
+Solidity
+Assembly|asm|assembly language
+VB.NET|visual basic .net
+Groovy
+Julia
+Clojure
+F#|fsharp
+
+## Frontend
+HTML|html5
+CSS|css3
+React|reactjs|react.js|react js
+Next.js|nextjs|next js|next
+Vue.js|vue|vuejs|vue js
+Nuxt.js|nuxt|nuxtjs
+Angular|angularjs|angular.js|angular 2+
+Svelte|sveltejs
+SvelteKit
+Redux|redux toolkit|rtk
+Zustand
+MobX
+Tailwind CSS|tailwind|tailwindcss
+Bootstrap|bootstrap 5
+Sass|scss
+Less
+Material UI|mui|material-ui
+Chakra UI
+Ant Design|antd
+shadcn/ui|shadcn|shadcn ui
+jQuery
+Webpack
+Vite|vitejs
+Babel
+Storybook
+Three.js|threejs
+D3.js|d3|d3js
+Chart.js|chartjs
+Recharts
+React Query|tanstack query|react-query
+Framer Motion
+Web Accessibility|accessibility|a11y|wcag
+Responsive Design|responsive web design
+Figma
+Gatsby|gatsbyjs
+Astro
+Remix
+Alpine.js|alpinejs
+HTMX
+Web Components
+Progressive Web Apps|pwa|pwas
+
+## Backend
+Node.js|node|nodejs|node js
+Express.js|express|expressjs|express js
+NestJS|nest.js|nest js|nestjs framework
+Fastify
+Koa|koa.js
+Django|django framework
+Django REST Framework|drf|django rest
+Flask
+FastAPI|fast api
+Spring Boot|springboot|spring-boot
+Spring|spring framework|spring mvc
+Hibernate
+Laravel
+Symfony
+CodeIgniter
+Ruby on Rails|rails|ror
+ASP.NET|asp.net mvc|asp net
+ASP.NET Core|.net core api|asp.net core
+.NET|dotnet|.net framework|.net core|net core
+Entity Framework|ef core|entity framework core
+Gin|gin gonic
+Echo|go echo
+Fiber|gofiber
+Phoenix
+REST APIs|rest|restful|rest api|restful apis|restful api|api development
+GraphQL|graph ql
+gRPC|grpc
+WebSockets|websocket|socket programming
+Socket.IO|socketio|socket io
+Microservices|microservice architecture|micro services
+Serverless|serverless architecture
+Event-Driven Architecture|event driven|eda
+Message Queues|message queue|mq
+RabbitMQ|rabbit mq
+Apache Kafka|kafka
+BullMQ|bull|bull queue
+Celery
+Redis|redis cache
+Nginx
+Apache HTTP Server|apache server|httpd
+OAuth 2.0|oauth|oauth2
+JWT|json web token|json web tokens
+OpenAPI|swagger|openapi spec
+Postman|postman api
+Prisma|prisma orm
+Sequelize
+TypeORM
+Mongoose
+Drizzle ORM|drizzle
+Strapi
+Supabase
+Firebase|google firebase
+Appwrite
+Deno
+Bun
+
+## Databases
+MongoDB|mongo|mongo db|mongodb atlas|mongo atlas
+PostgreSQL|postgres|postgresql db|psql
+MySQL|my sql
+MariaDB
+SQLite
+Microsoft SQL Server|sql server|mssql|ms sql
+Oracle Database|oracle db|oracle
+Cassandra|apache cassandra
+DynamoDB|aws dynamodb
+Elasticsearch|elastic search|elk
+OpenSearch
+Neo4j
+Couchbase
+CouchDB
+Firestore|cloud firestore
+Snowflake
+BigQuery|google bigquery
+Amazon Redshift|redshift
+ClickHouse
+InfluxDB
+Pinecone
+Weaviate
+Milvus
+pgvector
+Vector Databases|vector db|vector database
+Database Design|data modeling|database modelling|schema design
+Query Optimization|query tuning|sql optimization
+Indexing|database indexing
+
+## Cloud and DevOps
+AWS|amazon web services|aws cloud
+Microsoft Azure|azure
+Google Cloud|gcp|google cloud platform
+AWS Lambda|lambda
+Amazon EC2|ec2
+Amazon S3|s3|aws s3
+Amazon ECS|ecs
+Amazon EKS|eks
+Amazon RDS|rds
+CloudFront|aws cloudfront
+CloudFormation|aws cloudformation
+Azure DevOps|ado
+Azure Functions
+Google Kubernetes Engine|gke
+Cloud Run|google cloud run
+Heroku
+Vercel
+Netlify
+DigitalOcean|digital ocean
+Docker|docker containers|containerization|dockerfile|docker compose|docker-compose
+Kubernetes|k8s|kube
+Helm|helm charts
+Terraform|hashicorp terraform
+Ansible
+Pulumi
+Jenkins
+GitHub Actions|gh actions
+GitLab CI|gitlab ci/cd|gitlab pipelines
+CircleCI
+Argo CD|argocd
+CI/CD|cicd|ci cd|continuous integration|continuous delivery|continuous deployment
+Linux|unix|ubuntu|centos|debian|rhel
+Prometheus
+Grafana
+Datadog
+New Relic
+ELK Stack|elastic stack
+Sentry
+OpenTelemetry|otel
+Site Reliability Engineering|sre
+Infrastructure as Code|iac
+Load Balancing|load balancer
+Networking|computer networking|tcp/ip
+DNS
+Vagrant
+Istio
+Service Mesh
+
+## Data, AI and ML
+Machine Learning|ml|machine-learning
+Deep Learning|dl
+Natural Language Processing|nlp
+Computer Vision|cv
+Large Language Models|llm|llms|large language model
+Generative AI|genai|gen ai
+Prompt Engineering|prompt design|prompt eng
+Retrieval-Augmented Generation|rag
+LangChain
+LlamaIndex
+Hugging Face|huggingface|transformers library
+OpenAI API|openai|chatgpt api|gpt api
+Claude API|anthropic api
+TensorFlow|tensor flow|tf
+Keras
+PyTorch|torch
+scikit-learn|sklearn|scikit learn
+XGBoost
+LightGBM
+Pandas
+NumPy|numpy
+SciPy
+Matplotlib
+Seaborn
+Plotly
+Jupyter|jupyter notebook|jupyter notebooks
+spaCy
+NLTK
+OpenCV
+YOLO
+Sentence Transformers|sentence-transformers|sbert
+Embeddings|text embeddings|vector embeddings
+Statistics|statistical analysis
+Data Analysis|data analytics
+Data Visualization|data viz
+Data Engineering
+ETL|etl pipelines|elt
+Apache Spark|spark|pyspark
+Hadoop|apache hadoop
+Apache Airflow|airflow
+dbt|data build tool
+Databricks
+Power BI|powerbi|power-bi|microsoft power bi
+Tableau
+Looker
+Excel|ms excel|microsoft excel|advanced excel
+Google Sheets
+A/B Testing|ab testing|split testing
+MLOps|ml ops
+MLflow
+Feature Engineering
+Model Deployment
+Time Series Analysis|time series|forecasting
+Recommender Systems|recommendation systems
+Reinforcement Learning|rl
+
+## Mobile
+Flutter
+React Native|react-native|rn
+Android Development|android|android sdk
+iOS Development|ios|ios sdk
+Jetpack Compose
+SwiftUI
+Xamarin
+Ionic
+Expo
+Kotlin Multiplatform|kmp
+
+## Testing and QA
+Jest
+Mocha
+Chai
+Vitest
+Cypress
+Playwright
+Selenium|selenium webdriver
+Puppeteer
+JUnit
+TestNG
+pytest
+unittest|python unittest
+React Testing Library|rtl|testing library
+Unit Testing
+Integration Testing
+End-to-End Testing|e2e testing|e2e
+Test-Driven Development|tdd
+Behavior-Driven Development|bdd|cucumber
+Manual Testing
+Test Automation|automation testing|automated testing
+Performance Testing|load testing
+JMeter|apache jmeter
+k6
+Appium
+API Testing
+Regression Testing
+ISTQB
+
+## Security
+Cybersecurity|cyber security|information security|infosec
+OWASP|owasp top 10
+Penetration Testing|pen testing|pentesting|ethical hacking
+Network Security
+Application Security|appsec
+Identity and Access Management|iam
+Encryption|cryptography
+Burp Suite
+Wireshark
+SIEM
+SOC|security operations
+Vulnerability Assessment
+Secure Coding
+
+## Tools and practices
+Git|git version control
+GitHub
+GitLab
+Bitbucket
+Jira
+Confluence
+Trello
+Agile|agile methodology
+Scrum
+Kanban
+Code Review|code reviews
+System Design|systems design
+Software Architecture|architecture design
+Design Patterns
+Object-Oriented Programming|oop|object oriented programming
+Functional Programming|fp
+Data Structures|data structures and algorithms|dsa
+Algorithms
+Clean Code
+SOLID|solid principles
+Domain-Driven Design|ddd
+Caching
+Performance Optimization
+Technical Writing|documentation
+VS Code|visual studio code
+IntelliJ IDEA|intellij
+Visual Studio
+Linux Administration|system administration|sysadmin
+Vim
+
+## Design and product
+UI Design|user interface design
+UX Design|user experience|ux
+UI/UX|ui ux|ui-ux
+Adobe XD
+Adobe Photoshop|photoshop
+Adobe Illustrator|illustrator
+Wireframing
+Prototyping
+User Research
+Product Management
+Business Analysis|business analyst
+Requirements Gathering|requirement analysis
+
+## Blockchain and other
+Blockchain
+Ethereum
+Web3|web3.js
+Smart Contracts
+Unity|unity3d|unity 3d
+Unreal Engine|ue4|ue5
+Game Development|game dev
+Embedded Systems|embedded
+IoT|internet of things
+Arduino
+Raspberry Pi
+Salesforce
+SAP
+SharePoint
+WordPress|wp
+Shopify
+Magento
+
+## Professional skills
+Communication|communication skills
+Teamwork|team player|collaboration
+Leadership|team leadership
+Problem Solving|problem-solving
+Mentoring
+Project Management
+Time Management
+Stakeholder Management
+English|english language|fluent english
+Urdu
