@@ -1,0 +1,33 @@
+"""HireMind AI service (FastAPI). Called only by the Node API, never by browsers."""
+import uuid
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from app.config import get_settings
+
+settings = get_settings()
+app = FastAPI(title="HireMind AI service", version=settings.version, docs_url="/docs")
+
+PUBLIC_PATHS = {"/health", "/docs", "/openapi.json"}
+
+
+@app.middleware("http")
+async def internal_auth_and_request_id(request: Request, call_next):
+    request_id = request.headers.get("x-request-id") or str(uuid.uuid4())
+    if request.url.path not in PUBLIC_PATHS and request.headers.get("x-internal-key") != settings.internal_key:
+        return JSONResponse(status_code=401, content={"error": {"code": "UNAUTHORIZED", "message": "Internal key required", "requestId": request_id}}, headers={"X-Request-Id": request_id})
+    response = await call_next(request)
+    response.headers["X-Request-Id"] = request_id
+    return response
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "version": settings.version, "llmProvider": settings.llm_provider}
+
+
+@app.get("/v1/ping")
+def ping():
+    """Authenticated no-op used by the API's contract test."""
+    return {"pong": True}

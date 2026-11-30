@@ -1,0 +1,86 @@
+// Loads the prototype data set into MongoDB so the live API serves the same data the UI was designed with.
+// Usage: npm run seed (drops and recreates the seeded collections). Safe to run repeatedly.
+import { fileURLToPath } from 'node:url';
+import mongoose from 'mongoose';
+import { connectDb, disconnectDb } from '../db.js';
+import { User, StudentProfile, Company, Job, Application, Interview } from '../models/index.js';
+import { companies } from '../../../web/src/data/companies.js';
+import { jobs } from '../../../web/src/data/jobs.js';
+import { candidates } from '../../../web/src/data/candidates.js';
+import { applications, interviews, team } from '../../../web/src/data/activity.js';
+import { recruitersTable } from '../../../web/src/data/admin.js';
+
+const ROLE_MAP = { 'Company Owner': 'owner', Recruiter: 'recruiter', 'Hiring Manager': 'hiringManager', Interviewer: 'interviewer' };
+const VERIFY_MAP = { pending: 'pending' };
+const toDate = (d) => (d ? new Date(`${d}T09:00:00+05:00`) : undefined);
+
+export async function seed({ reset = true } = {}) {
+  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview].map((M) => M.deleteMany({})));
+
+  // Companies
+  const companyDocs = await Company.insertMany(companies.map((c) => ({
+    name: c.name, initials: c.initials, color: c.color, industry: c.industry, size: c.size, founded: c.founded, location: c.location,
+    website: c.website, about: c.about, benefits: c.benefits, techStack: c.techStack, rating: c.rating ?? undefined, plan: c.plan,
+    verification: { status: c.verified ? 'verified' : VERIFY_MAP[c.verification] || 'unverified' }, seedKey: c.id,
+  })));
+  const companyId = Object.fromEntries(companyDocs.map((d) => [d.seedKey, d._id]));
+
+  // Recruiters: the full Nexora team plus one recruiter for each other company in the admin table
+  const recruiterRows = [
+    ...team.map((m) => ({ ...m, companyKey: 'comp-001' })),
+    ...recruitersTable.filter((r) => r.company !== 'Nexora Technologies').map((r) => ({ ...r, companyKey: companies.find((c) => c.name === r.company)?.id })),
+  ].filter((r) => r.companyKey);
+  await User.insertMany(recruiterRows.map((r) => ({
+    email: r.email, name: r.name, role: 'recruiter', status: r.status === 'Flagged' ? 'flagged' : r.status === 'Pending' ? 'pending' : 'active',
+    emailVerified: true, companyId: companyId[r.companyKey], companyRole: ROLE_MAP[r.role] || 'recruiter', title: r.title, seedKey: r.id,
+  })));
+  await User.create({ email: 'sana.mirza@hiremind.example.com', name: 'Sana Mirza', role: 'admin', emailVerified: true, twoFactorEnabled: true, seedKey: 'admin-1' });
+
+  // Students and their profiles
+  const studentUsers = await User.insertMany(candidates.map((c) => ({
+    email: c.email, name: c.name, role: 'student', emailVerified: true, consent: { talentPool: c.talentPool, aiProcessing: true, demographics: false }, seedKey: c.id,
+  })));
+  const userId = Object.fromEntries(studentUsers.map((u) => [u.seedKey, u._id]));
+  const profiles = await StudentProfile.insertMany(candidates.map((c) => ({
+    userId: userId[c.id], headline: c.headline, summary: c.summary, location: c.location, phone: c.phone, relocate: c.relocate,
+    focus: c.focus, skills: c.skills, education: c.education, experience: c.experience, projects: c.projects, certifications: c.certifications,
+    links: c.links, expectedSalary: c.expectedSalary, seedKey: c.id,
+  })));
+  const profileId = Object.fromEntries(profiles.map((p) => [p.seedKey, p._id]));
+
+  // Jobs
+  const jobDocs = await Job.insertMany(jobs.map((j) => ({
+    companyId: companyId[j.companyId], title: j.title, department: j.department, location: j.location, workMode: j.workMode, type: j.type,
+    seniority: j.seniority, salary: { min: j.salary.min, max: j.salary.max }, status: j.status, postedAt: toDate(j.posted), deadline: toDate(j.deadline),
+    openings: j.openings, views: j.views, hiringManager: j.hiringManager, recruiter: j.recruiter, summary: j.summary, responsibilities: j.responsibilities,
+    focus: j.focus, requirements: { ...j.requirements, confirmedAt: j.status === 'Draft' ? undefined : toDate(j.posted) }, weights: j.weights,
+    screening: j.screening, seedKey: j.id,
+  })));
+  const jobId = Object.fromEntries(jobDocs.map((d) => [d.seedKey, d._id]));
+
+  // Applications and interviews
+  const appDocs = await Application.insertMany(applications.map((a) => ({
+    jobId: jobId[a.jobId], candidateId: userId[a.candidateId], profileId: profileId[a.candidateId], stage: a.stage,
+    rejectionReason: a.rejectionReason || null, source: a.source, resumeName: a.resume, appliedAt: toDate(a.appliedAt),
+    history: [{ stage: 'Applied', at: toDate(a.appliedAt) }, ...(a.stage !== 'Applied' ? [{ stage: a.stage, at: toDate(a.updatedAt) }] : [])],
+    seedKey: a.id,
+  })));
+  const appId = Object.fromEntries(appDocs.map((d) => [d.seedKey, d._id]));
+  await Interview.insertMany(interviews.map((i) => ({
+    applicationId: appId[i.applicationId], startsAt: new Date(`${i.date}T${i.time}:00+05:00`), durationMin: i.duration, type: i.type, mode: i.mode,
+    link: i.link, interviewers: i.interviewers, status: i.status,
+    scorecards: (i.scorecards || []).map((s) => ({ ...s, ratings: Object.entries(s.ratings).map(([criterion, score]) => ({ criterion, score })), submittedAt: new Date(`${i.date}T18:00:00+05:00`) })), seedKey: i.id,
+  })));
+
+  const counts = {};
+  for (const M of [Company, User, StudentProfile, Job, Application, Interview]) counts[M.collection.name] = await M.countDocuments();
+  return counts;
+}
+
+// CLI
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  connectDb()
+    .then(() => seed({ reset: true }))
+    .then((counts) => { console.log('Seed complete:', counts); return disconnectDb(); })
+    .catch(async (err) => { console.error('Seed failed:', err.message); await mongoose.disconnect(); process.exit(1); });
+}

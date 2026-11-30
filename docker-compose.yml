@@ -1,0 +1,60 @@
+# Local stack. Usage:
+#   docker compose up --build                      # uses MONGODB_URI from apps/api/.env (e.g. Atlas)
+#   docker compose --profile local-db up --build   # also runs MongoDB locally (set MONGODB_URI=mongodb://mongo:27017/hiremind)
+# Web: http://localhost:8080 · API docs: http://localhost:8080/api/docs · Mail: http://localhost:8025 · MinIO: http://localhost:9001
+services:
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    ports: ["8080:80"]
+    depends_on: [api]
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    env_file: [apps/api/.env]
+    environment:
+      AI_SERVICE_URL: http://ai:8000
+      REDIS_URL: redis://redis:6379
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      S3_ENDPOINT: http://minio:9000
+    ports: ["4000:4000"]
+    depends_on: [ai, redis]
+
+  worker:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    command: ["node", "src/worker.js"]
+    env_file: [apps/api/.env]
+    environment:
+      AI_SERVICE_URL: http://ai:8000
+      REDIS_URL: redis://redis:6379
+    depends_on: [api, redis]
+
+  ai:
+    build: { context: services/ai }
+    env_file: [services/ai/.env]
+    ports: ["8000:8000"]
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment: { MINIO_ROOT_USER: hiremind, MINIO_ROOT_PASSWORD: hiremind-dev-secret }
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [minio-data:/data]
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["1025:1025", "8025:8025"]
+
+  mongo:
+    image: mongo:7
+    profiles: [local-db]
+    ports: ["27017:27017"]
+    volumes: [mongo-data:/data/db]
+
+volumes:
+  minio-data:
+  mongo-data:

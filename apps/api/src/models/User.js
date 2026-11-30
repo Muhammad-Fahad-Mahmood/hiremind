@@ -1,0 +1,26 @@
+import mongoose from 'mongoose';
+
+// One account per person. Role decides the panel; permissions are resolved from the role (Phase 2).
+const userSchema = new mongoose.Schema({
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  passwordHash: { type: String, default: null, select: false },
+  name: { type: String, required: true, trim: true },
+  role: { type: String, enum: ['student', 'recruiter', 'admin'], required: true },
+  status: { type: String, enum: ['active', 'pending', 'flagged', 'suspended'], default: 'active' },
+  emailVerified: { type: Boolean, default: false },
+  // Recruiters only
+  companyId: { type: mongoose.Schema.Types.ObjectId, ref: 'Company', default: null },
+  companyRole: { type: String, enum: ['owner', 'recruiter', 'hiringManager', 'interviewer', null], default: null },
+  title: String,
+  consent: {
+    talentPool: { type: Boolean, default: false },
+    aiProcessing: { type: Boolean, default: true },
+    demographics: { type: Boolean, default: false },
+  },
+  twoFactorEnabled: { type: Boolean, default: false },
+  lastLoginAt: Date,
+  seedKey: { type: String, index: true, sparse: true }, // prototype id, used only by the seed script
+}, { timestamps: true });
+
+userSchema.index({ role: 1, status: 1 });
+export const User = mongoose.model('User', userSchema);

@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { font-feature-settings: 'cv11', 'ss01'; }
+  ::selection { background: #d7f2ee; }
+}
+@layer components {
+  .card { @apply bg-white border border-ink-200 rounded-xl shadow-card; }
+  .input { @apply w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100; }
+  .label { @apply block text-xs font-medium text-ink-600 mb-1; }
+  .h-page { @apply text-xl font-semibold tracking-tight text-ink-900; }
+  .muted { @apply text-ink-500; }
+  .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background: #dddde3; border-radius: 9999px; }
+}
+@keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+.skeleton { background: linear-gradient(90deg, #eeeef1 0px, #f7f7f8 80px, #eeeef1 160px); background-size: 800px 100%; animation: shimmer 1.2s infinite linear; }
+/* Grid children may shrink below their content width (prevents long titles widening the page on mobile). */
+.grid > * { min-width: 0; }
