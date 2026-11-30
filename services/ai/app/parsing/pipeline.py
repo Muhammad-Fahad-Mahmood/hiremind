@@ -171,7 +171,7 @@ def parse(data: bytes, gateway: Gateway | None = None) -> dict:
         try:
             draft = {k: rules[k] for k in ("skills", "experience", "education", "projects", "certifications")}
             name = rules["contact"].get("name")
-            text = re.sub(re.escape(name), "[NAME]", ex.text, flags=re.I) if name else ex.text  # the model never needs the name
+            text = re.sub(re.escape(name), "[NAME]", ex.text, flags=re.IGNORECASE) if name else ex.text  # the model never needs the name
             r = gateway.run(PROMPT, schema=ResumeLLM, text=text[:15000], sections=", ".join(rules["sections"]) or "none", draft=json.dumps(draft, ensure_ascii=False))
             llm_out, ground_warnings = ground(r.output, Grounder(ex.text))
             warnings += ground_warnings
