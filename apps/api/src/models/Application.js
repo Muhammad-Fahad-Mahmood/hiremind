@@ -1,6 +1,17 @@
 import mongoose from 'mongoose';
 
 export const STAGES = ['Applied', 'Screening', 'Shortlisted', 'Interview', 'Offer', 'Hired', 'Rejected', 'Withdrawn'];
+// Allowed stage moves for recruiters. Withdrawn is set only by the student; Hired and Withdrawn are final.
+export const TRANSITIONS = {
+  Applied: ['Screening', 'Shortlisted', 'Interview', 'Rejected'],
+  Screening: ['Shortlisted', 'Interview', 'Rejected'],
+  Shortlisted: ['Screening', 'Interview', 'Offer', 'Rejected'],
+  Interview: ['Shortlisted', 'Offer', 'Rejected'],
+  Offer: ['Interview', 'Hired', 'Rejected'],
+  Rejected: ['Screening', 'Shortlisted'],
+  Hired: [],
+  Withdrawn: [],
+};
 export const REJECTION_REASONS = ['Skills mismatch', 'Insufficient experience', 'Location / work mode', 'Salary expectations', 'Position filled', 'Candidate withdrew', 'Other'];
 
 const applicationSchema = new mongoose.Schema({
@@ -13,7 +24,7 @@ const applicationSchema = new mongoose.Schema({
   resumeName: String,
   answers: [{ _id: false, q: String, a: String }],
   appliedAt: { type: Date, default: Date.now },
-  history: [{ _id: false, stage: String, at: Date, by: String }],
+  history: [{ _id: false, stage: String, at: Date, by: String, reason: String }],
   seedKey: { type: String, index: true, sparse: true },
 }, { timestamps: true });
 

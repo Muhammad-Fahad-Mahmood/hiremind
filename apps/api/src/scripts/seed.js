@@ -3,12 +3,12 @@
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { connectDb, disconnectDb } from '../db.js';
-import { User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File } from '../models/index.js';
+import { User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification } from '../models/index.js';
 import { hashPassword } from '../lib/password.js';
 import { companies } from '../../../web/src/data/companies.js';
 import { jobs } from '../../../web/src/data/jobs.js';
 import { candidates } from '../../../web/src/data/candidates.js';
-import { applications, interviews, team } from '../../../web/src/data/activity.js';
+import { applications, interviews, team, notifications } from '../../../web/src/data/activity.js';
 import { recruitersTable, auditLogs } from '../../../web/src/data/admin.js';
 
 // Every seeded account signs in with this password (demo data only — never used in production).
@@ -19,7 +19,7 @@ const VERIFY_MAP = { pending: 'pending' };
 const toDate = (d) => (d ? new Date(`${d}T09:00:00+05:00`) : undefined);
 
 export async function seed({ reset = true } = {}) {
-  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File].map((M) => M.deleteMany({})));
+  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification].map((M) => M.deleteMany({})));
   const passwordHash = await hashPassword(DEMO_PASSWORD);
 
   // Companies
@@ -80,8 +80,15 @@ export async function seed({ reset = true } = {}) {
   // Audit history from the prototype, so the admin audit page has realistic entries from day one
   await AuditLog.insertMany(auditLogs.map((l) => ({ at: new Date(`${l.at.replace(' ', 'T')}:00+05:00`), actorName: l.actor, actorRole: l.role, action: l.action, target: l.target, ip: l.ip === '—' ? undefined : l.ip, meta: { seeded: true } })));
 
+  // Notifications from the prototype go to the demo account of each panel; saved jobs to the demo student.
+  const demo = { student: userId['cand-001'], recruiter: (await User.findOne({ email: 'bilal.ahmed@nexora.example.com' }))._id, admin: (await User.findOne({ role: 'admin' }))._id };
+  await Notification.insertMany(Object.entries(notifications).flatMap(([role, list]) => list.map((n) => ({
+    userId: demo[role], type: n.type, title: n.title, body: n.body, to: n.to, read: n.read, createdAt: toDate(n.at), updatedAt: toDate(n.at),
+  }))), { timestamps: false });
+  await User.updateOne({ _id: demo.student }, { savedJobs: ['job-208', 'job-206', 'job-102'].map((k) => jobId[k]).filter(Boolean) });
+
   const counts = {};
-  for (const M of [Company, User, StudentProfile, Job, Application, Interview, AuditLog]) counts[M.collection.name] = await M.countDocuments();
+  for (const M of [Company, User, StudentProfile, Job, Application, Interview, AuditLog, Notification]) counts[M.collection.name] = await M.countDocuments();
   return counts;
 }
 

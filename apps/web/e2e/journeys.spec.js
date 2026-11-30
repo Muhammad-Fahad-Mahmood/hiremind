@@ -45,6 +45,7 @@ test('a student registers, verifies their email and edits their profile with AI 
 });
 
 test('a recruiter invites a teammate who joins through the email link', async ({ page, browser, request }) => {
+  const teammate = `Rida Kamal ${Date.now().toString(36)}`;
   const email = unique('teammate').replace('mail.example.com', 'nexora.example.com');
   await signInAs(page, 'recruiter');
   await go(page, '/recruiter/team');
@@ -56,13 +57,13 @@ test('a recruiter invites a teammate who joins through the email link', async ({
   const invitee = await (await browser.newContext()).newPage();
   await invitee.goto(`/#${await emailLink(request, email)}`);
   await expect(invitee.getByText('Join Nexora Technologies')).toBeVisible();
-  await invitee.getByLabel('Full name').fill('Rida Kamal');
+  await invitee.getByLabel('Full name').fill(teammate);
   await invitee.locator('#new-password').fill('Strong-pass-2026');
   await invitee.getByRole('button', { name: 'Join team' }).click();
   await expect(invitee).toHaveURL(/#\/recruiter/);
 
   await page.reload();
-  await expect(page.getByText('Rida Kamal')).toBeVisible();
+  await expect(page.getByText(teammate)).toBeVisible();
 });
 
 test('an admin suspends a student with a reason; the student sees it at sign-in; the admin reactivates', async ({ page, browser }) => {

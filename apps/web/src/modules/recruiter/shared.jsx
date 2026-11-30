@@ -13,7 +13,11 @@ export function RejectModal({ target, onClose }) {
   if (!target) return null;
   return (
     <Modal open onClose={onClose} size="sm" title={`Reject ${target.length > 1 ? `${target.length} candidates` : target[0].cand.name}?`}
-      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="danger" onClick={() => { target.forEach((x) => moveApplication(x.app.id, 'Rejected', reason)); toast(`${target.length} candidate${target.length > 1 ? 's' : ''} rejected · reason logged`); onClose(); }}>Reject</Button></>}>
+      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="danger" onClick={async () => {
+        onClose();
+        const done = (await Promise.allSettled(target.map((x) => moveApplication(x.app.id, 'Rejected', reason)))).filter((r) => r.status === 'fulfilled').length;
+        if (done) toast(`${done} candidate${done > 1 ? 's' : ''} rejected · reason logged`);
+      }}>Reject</Button></>}>
       <div className="space-y-4">
         <Field label="Reason (required, logged for audit and fairness reporting)"><Select value={reason} onChange={setReason} options={REJECTION_REASONS} /></Field>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="accent-brand-600" />Send the “Not selected” email template</label>
@@ -23,13 +27,13 @@ export function RejectModal({ target, onClose }) {
   );
 }
 
-export function StageSelect({ app, onReject }) {
+export function StageSelect({ app, onReject, label = 'Stage' }) {
   const { moveApplication, toast } = useApp();
   return (
-    <select value={app.stage} onClick={(e) => e.stopPropagation()} onChange={(e) => {
+    <select aria-label={label} value={app.stage} onClick={(e) => e.stopPropagation()} onChange={(e) => {
       const v = e.target.value;
       if (v === 'Rejected') return onReject();
-      moveApplication(app.id, v); toast(`Moved to ${v}`);
+      moveApplication(app.id, v).then(() => toast(`Moved to ${v}`)).catch(() => {});
     }} className="rounded-md border border-ink-200 bg-white px-2 py-1 text-xs font-medium text-ink-700 focus:outline-none focus:ring-2 focus:ring-brand-100">
       {[...STAGES, 'Rejected'].map((s) => <option key={s}>{s}</option>)}
     </select>

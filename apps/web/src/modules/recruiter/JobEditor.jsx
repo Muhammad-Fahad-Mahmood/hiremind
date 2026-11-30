@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Wand2, Plus, X, AlertTriangle, CheckCircle2, Sparkles, ArrowLeftRight, Trash2 } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
-import { RECRUITER } from './helpers';
 import { Card, CardHeader, Button, Badge, AIPanel, AITag, Field, Select, Modal, ScoreRing, useAIJob, AIProgress } from '../../components/ui';
 import { matchCandidateToJob } from '../../lib/matching';
 import { cx } from '../../lib/format';
@@ -30,9 +29,9 @@ const blank = { title: '', department: 'Engineering', location: 'Lahore', workMo
 export default function JobEditor() {
   const { id } = useParams();
   const nav = useNavigate();
-  const { jobs, candidates, saveJob, newJobId, toast } = useApp();
+  const { jobs, candidates, saveJob, newJobId, toast, myCompanyId } = useApp();
   const existing = jobs.find((j) => j.id === id);
-  const [job, setJob] = useState(() => existing ? structuredClone(existing) : { ...structuredClone(blank), id: newJobId(), companyId: RECRUITER.companyId, status: 'Draft' });
+  const [job, setJob] = useState(() => existing ? structuredClone(existing) : { ...structuredClone(blank), id: newJobId(), companyId: myCompanyId, status: 'Draft' });
   const [genOpen, setGenOpen] = useState(false);
   const [gen, setGen] = useState({ title: 'Software Engineer – Payments API', seniority: 'Mid-level', notes: 'Build settlement APIs\nWork with finance team\nNode.js, PostgreSQL' });
   const [ai, runAI] = useAIJob();
@@ -81,14 +80,23 @@ export default function JobEditor() {
     else setReq({ niceToHave: job.requirements.niceToHave.filter((x) => x !== s), mustHave: [...job.requirements.mustHave, s] });
   };
   const wsum = Object.values(job.weights).reduce((a, b) => a + b, 0);
-  const save = (status) => { saveJob({ ...job, status, posted: status === 'Open' ? job.posted || '2026-11-30' : job.posted }); toast(status === 'Open' ? 'Job published · AI is ranking applicants as they arrive' : 'Draft saved'); nav('/recruiter/jobs'); };
+  const [saving, setSaving] = useState(false);
+  // Saves through the store (the API when live); stays on the page if the server refuses, e.g. an unverified company.
+  const save = async (status) => {
+    setSaving(true);
+    try {
+      await saveJob({ ...job, status: existing && status === 'Draft' ? job.status : status, posted: status === 'Open' ? job.posted || new Date().toISOString().slice(0, 10) : job.posted });
+      toast(status === 'Open' ? (existing?.status === 'Open' ? 'Changes saved' : 'Job published · AI is ranking applicants as they arrive') : existing ? 'Changes saved' : 'Draft saved');
+      nav('/recruiter/jobs');
+    } catch { /* the store already showed the server's message */ } finally { setSaving(false); }
+  };
 
   return (
     <div className="space-y-5">
       <button onClick={() => nav(-1)} className="flex items-center gap-1 text-sm text-ink-500 hover:text-ink-800"><ArrowLeft className="h-4 w-4" />Back</button>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="h-page">{existing ? 'Edit job' : 'Create job'}</h1>
-        <div className="flex gap-2"><Button variant="ai" icon={Wand2} onClick={() => setGenOpen(true)}>Generate with AI</Button><Button onClick={() => save('Draft')}>Save draft</Button><Button variant="primary" disabled={!job.title || !job.requirements.mustHave.length} onClick={() => save('Open')}>Publish</Button></div>
+        <div className="flex gap-2"><Button variant="ai" icon={Wand2} onClick={() => setGenOpen(true)}>Generate with AI</Button><Button disabled={saving} onClick={() => save('Draft')}>{existing && existing.status !== 'Draft' ? 'Save changes' : 'Save draft'}</Button>{existing?.status !== 'Open' && <Button variant="primary" disabled={saving || !job.title || !job.requirements.mustHave.length} onClick={() => save('Open')}>Publish</Button>}</div>
       </div>
       <AIProgress state={ai} />
 

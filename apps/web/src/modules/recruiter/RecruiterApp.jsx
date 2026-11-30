@@ -18,7 +18,7 @@ import Analytics from './Analytics';
 import { CompanyPage, TeamPage, ReportsPage, SettingsPage } from './Workspace';
 
 export default function RecruiterApp() {
-  const { notifications, threads } = useApp();
+  const { notifications, threads, user, company } = useApp();
   const nav = [
     { items: [{ to: '/recruiter', end: true, label: 'Overview', icon: LayoutDashboard }] },
     { title: 'Hiring', items: [
@@ -39,7 +39,7 @@ export default function RecruiterApp() {
     ] },
   ];
   return (
-    <AppShell nav={nav} role="recruiter" panelLabel="Nexora Technologies" user={{ name: RECRUITER.name, sub: RECRUITER.title }}>
+    <AppShell nav={nav} role="recruiter" panelLabel={company?.name || 'Nexora Technologies'} user={{ name: user?.name || RECRUITER.name, sub: user?.title || RECRUITER.title }}>
       <Routes>
         <Route index element={<Overview />} />
         <Route path="jobs" element={<Jobs />} />

@@ -17,6 +17,8 @@ export async function authenticate(req, _res, next) {
     if (!user || BLOCKED.includes(user.status)) throw unauthorized('Account is not active');
     req.user = user;
     req.impersonatedBy = claims.imp || null;
+    // Impersonation is read-only: an admin viewing as someone else can look but never change anything.
+    if (req.impersonatedBy && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) throw forbidden('Impersonation is read-only. Stop viewing as this user to make changes.');
     next();
   } catch (e) { next(e); }
 }

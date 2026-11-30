@@ -5,7 +5,7 @@ import { useApp } from '../../store/AppStore';
 import { Card, Button, StatusBadge, CompanyLogo, Segmented, EmptyState, PageHeader, AITag, Modal } from '../../components/ui';
 import { MatchPill } from '../../components/ai/Match';
 import { matchCandidateToJob } from '../../lib/matching';
-import { companyById } from '../../data/companies';
+import { companyOf } from '../../lib/lookup';
 import { STAGES, studentStatus } from '../../data/activity';
 import { cx, fmtDate, daysAgo } from '../../lib/format';
 
@@ -24,7 +24,7 @@ export default function Applications() {
       <div className="mb-4"><Segmented options={['Active', 'Closed', 'All']} value={filter} onChange={setFilter} /></div>
       <Card>
         {mine.length === 0 ? <EmptyState icon={Briefcase} title="Nothing here yet" body="Applications you submit will appear here with live status updates." /> : mine.map((a) => {
-          const job = jobs.find((j) => j.id === a.jobId); const co = companyById(job.companyId); const m = matchCandidateToJob(me, job);
+          const job = jobs.find((j) => j.id === a.jobId); const co = companyOf(job); const m = matchCandidateToJob(me, job);
           const idx = STAGES.indexOf(a.stage);
           return (
             <div key={a.id} className="border-b border-ink-100 last:border-0">
@@ -65,7 +65,7 @@ export default function Applications() {
           );
         })}
       </Card>
-      <Modal open={!!confirm} onClose={() => setConfirm(null)} size="sm" title="Withdraw application?" footer={<><Button onClick={() => setConfirm(null)}>Keep it</Button><Button variant="danger" onClick={() => { withdraw(confirm); setConfirm(null); toast('Application withdrawn'); }}>Withdraw</Button></>}>
+      <Modal open={!!confirm} onClose={() => setConfirm(null)} size="sm" title="Withdraw application?" footer={<><Button onClick={() => setConfirm(null)}>Keep it</Button><Button variant="danger" onClick={() => { const id = confirm; setConfirm(null); withdraw(id).then(() => toast('Application withdrawn')).catch(() => {}); }}>Withdraw</Button></>}>
         <p className="text-sm text-ink-600">The recruiter will be notified. You can apply again later if the job is still open.</p>
       </Modal>
     </div>

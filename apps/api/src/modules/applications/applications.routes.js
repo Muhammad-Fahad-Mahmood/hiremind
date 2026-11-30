@@ -1,0 +1,107 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { asyncHandler } from '../../lib/asyncHandler.js';
+import { validate } from '../../middleware/validate.js';
+import { authenticate, authorize } from '../../middleware/auth.js';
+import { Application, StudentProfile, STAGES, REJECTION_REASONS, TRANSITIONS } from '../../models/index.js';
+import { audit } from '../../lib/audit.js';
+import { notify } from '../../lib/notify.js';
+import { emitToUser } from '../../lib/realtime.js';
+import { badRequest, conflict, notFound } from '../../lib/errors.js';
+import { findJob, isPublic, sameCompany } from '../jobs/jobs.service.js';
+import { toApplicationDto, findApplication, companyReviewers, companyOf } from './applications.service.js';
+
+const router = Router();
+router.use(authenticate);
+
+const applyBody = z.object({
+  jobId: z.string().min(1).max(40),
+  resumeName: z.string().trim().max(200).optional().default(''),
+  answers: z.array(z.object({ q: z.string().max(300), a: z.string().trim().max(1000) })).max(10).optional().default([]),
+}).strict();
+
+router.post('/', authorize('job.apply'), validate({ body: applyBody }), asyncHandler(async (req, res) => {
+  const job = await findJob(req.body.jobId);
+  if (!isPublic(job)) throw badRequest('This job is no longer accepting applications.');
+  if (job.deadline && job.deadline < new Date(new Date().toDateString())) throw badRequest('The application deadline for this job has passed.');
+  const profile = await StudentProfile.findOne({ userId: req.user._id });
+  if (!profile) throw badRequest('Complete your profile before applying.');
+  const knockouts = (job.screening || []).filter((s) => s.knockout && s.type === 'yesno');
+  for (const k of knockouts) {
+    const answer = req.body.answers.find((a) => a.q === k.q);
+    if (answer && /^no$/i.test(answer.a)) throw badRequest(`This job requires “${k.q}”.`);
+  }
+  let app;
+  try {
+    app = await Application.create({
+      jobId: job._id, candidateId: req.user._id, profileId: profile._id, resumeName: req.body.resumeName, answers: req.body.answers,
+      history: [{ stage: 'Applied', at: new Date(), by: req.user.name }],
+    });
+  } catch (e) {
+    if (e.code === 11000) throw conflict('You have already applied to this job.');
+    throw e;
+  }
+  const dto = await toApplicationDto(app);
+  await notify(await companyReviewers(job.companyId), {
+    type: 'application', title: `New applicant: ${req.user.name}`, body: job.title, to: `/recruiter/candidates/${dto.id}`,
+  });
+  for (const id of await companyReviewers(job.companyId)) emitToUser(id, 'application', dto);
+  res.status(201).json({ application: dto });
+}));
+
+router.get('/:id', asyncHandler(async (req, res) => {
+  const app = await findApplication(req.params.id);
+  const job = await findJob(String(app.jobId));
+  const mine = String(app.candidateId) === String(req.user._id);
+  if (!mine && !(sameCompany(req.user, job) && req.user.companyRole !== 'interviewer')) throw notFound('Application not found');
+  const { items, candidates } = await toApplicationDto.many([app], { withCandidates: !mine });
+  res.json({ application: items[0], candidate: candidates?.[0] });
+}));
+
+router.post('/:id/withdraw', authorize('job.apply'), asyncHandler(async (req, res) => {
+  const app = await findApplication(req.params.id);
+  if (String(app.candidateId) !== String(req.user._id)) throw notFound('Application not found');
+  if (['Hired', 'Rejected', 'Withdrawn'].includes(app.stage)) throw badRequest(`This application is already ${app.stage.toLowerCase()}.`);
+  app.stage = 'Withdrawn';
+  app.history.push({ stage: 'Withdrawn', at: new Date(), by: req.user.name });
+  await app.save();
+  const dto = await toApplicationDto(app);
+  const job = await findJob(String(app.jobId));
+  for (const id of await companyReviewers(job.companyId)) emitToUser(id, 'application', dto);
+  res.json({ application: dto });
+}));
+
+const stageBody = z.object({
+  stage: z.enum(STAGES).exclude(['Applied', 'Withdrawn']),
+  rejectionReason: z.enum(REJECTION_REASONS).optional(),
+}).strict().refine((b) => b.stage !== 'Rejected' || b.rejectionReason, { message: 'Choose a rejection reason', path: ['rejectionReason'] });
+
+// Recruiter moves an application. Every move is recorded in its history; the student is notified (in-app + email).
+router.patch('/:id/stage', authorize('applicant.decide'), validate({ body: stageBody }), asyncHandler(async (req, res) => {
+  const app = await findApplication(req.params.id);
+  const job = await findJob(String(app.jobId));
+  if (!sameCompany(req.user, job)) throw notFound('Application not found');
+  const { stage, rejectionReason } = req.body;
+  if (stage === app.stage) return res.json({ application: await toApplicationDto(app) });
+  if (!TRANSITIONS[app.stage]?.includes(stage)) throw badRequest(`Can’t move an application from ${app.stage} to ${stage}.`);
+  const from = app.stage;
+  app.stage = stage;
+  app.rejectionReason = stage === 'Rejected' ? rejectionReason : null;
+  app.history.push({ stage, at: new Date(), by: req.user.name, reason: stage === 'Rejected' ? rejectionReason : undefined });
+  await app.save();
+  const dto = await toApplicationDto(app);
+  const company = await companyOf(job);
+  // Students see a neutral message for rejections; the reason code is for the company's records and analytics.
+  await notify(app.candidateId, {
+    type: 'status', pref: 'status', to: '/student/applications',
+    title: stage === 'Rejected' ? 'Application update' : `Application moved to ${stage}`,
+    body: stage === 'Rejected' ? `${job.title} at ${company?.name}: the team decided not to move forward this time.` : `${job.title} at ${company?.name}`,
+    emailSubject: stage === 'Rejected' ? `Update on your application to ${company?.name}` : `Your application to ${company?.name} moved to ${stage}`,
+  });
+  emitToUser(app.candidateId, 'application', dto);
+  for (const id of await companyReviewers(job.companyId)) if (String(id) !== String(req.user._id)) emitToUser(id, 'application', dto);
+  await audit(req, 'application.stage', { targetType: 'application', targetId: app._id, target: job.title, meta: { from, to: stage, reason: rejectionReason } });
+  res.json({ application: dto });
+}));
+
+export default router;

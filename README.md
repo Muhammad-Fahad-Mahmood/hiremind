@@ -75,3 +75,4 @@ can override the default. Each phase switches more modules to live.
 | Since | Live modules |
 | --- | --- |
 | Phase 2 | sign-in & accounts, student profile & settings, company & team, admin users, audit log |
+| Phase 3 | jobs (search, detail, create/publish), applications (apply, withdraw, stage moves), saved jobs, live notifications |

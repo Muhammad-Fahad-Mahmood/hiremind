@@ -7,16 +7,16 @@ import { emailTemplates } from '../../data/activity';
 import { cx } from '../../lib/format';
 
 export default function Messages() {
-  const { threads, candidates, applications, jobs, sendMessage, toast } = useApp();
+  const { threads, candidates, applications, jobs, sendMessage, toast, myCompanyId, company } = useApp();
   const [sel, setSel] = useState(threads[0].id);
   const [text, setText] = useState('');
   const [q, setQ] = useState('');
   const t = threads.find((x) => x.id === sel);
   const cand = candidates.find((c) => c.id === t.candidateId);
-  const app = applications.find((a) => a.candidateId === cand.id && jobs.find((j) => j.id === a.jobId)?.companyId === 'comp-001');
+  const app = applications.find((a) => a.candidateId === cand.id && jobs.find((j) => j.id === a.jobId)?.companyId === myCompanyId);
   const job = jobs.find((j) => j.id === app?.jobId);
 
-  const fill = (tpl) => setText(tpl.body.replace(/{{first_name}}/g, cand.name.split(' ')[0]).replace(/{{job_title}}/g, job?.title || '').replace(/{{company}}/g, 'Nexora Technologies').replace(/{{recruiter_name}}/g, RECRUITER.name).replace(/{{interview_type}}/g, 'technical').replace(/{{date}}/g, 'Dec 7').replace(/{{time}}/g, '11:00 AM'));
+  const fill = (tpl) => setText(tpl.body.replace(/{{first_name}}/g, cand.name.split(' ')[0]).replace(/{{job_title}}/g, job?.title || '').replace(/{{company}}/g, company?.name || 'Nexora Technologies').replace(/{{recruiter_name}}/g, RECRUITER.name).replace(/{{interview_type}}/g, 'technical').replace(/{{date}}/g, 'Dec 7').replace(/{{time}}/g, '11:00 AM'));
   const aiDraft = () => {
     const first = cand.name.split(' ')[0];
     const drafts = {

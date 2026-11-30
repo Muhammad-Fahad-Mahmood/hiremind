@@ -30,3 +30,15 @@ export async function emailLink(request, to) {
 
 export const go = (page, hashPath) => page.evaluate((h) => { location.hash = h; }, hashPath);
 export const unique = (prefix) => `${prefix}.${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}@mail.example.com`;
+
+// Registers a new student through the UI and lands on the student panel.
+export async function registerStudent(page, name, email, password = 'Strong-pass-2026') {
+  await page.goto('/#/register');
+  await page.getByLabel('Full name').fill(name);
+  await page.getByLabel('Email').fill(email);
+  await page.locator('#new-password').fill(password);
+  await page.getByRole('button', { name: 'Create student account' }).click();
+  await expect(page).toHaveURL(/#\/student/);
+}
+
+export const newPage = async (browser) => (await browser.newContext()).newPage();

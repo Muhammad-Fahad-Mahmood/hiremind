@@ -6,18 +6,19 @@ export const RECRUITER = { name: 'Bilal Ahmed', title: 'Talent Acquisition Lead'
 
 // Applicants for the recruiter's company (optionally one job), each with AI evaluation attached.
 export function useApplicants(jobId) {
-  const { applications, jobs, candidates } = useApp();
+  const { applications, jobs, candidates, myCompanyId } = useApp();
   return useMemo(() => applications
-    .filter((a) => (jobId ? a.jobId === jobId : jobs.find((j) => j.id === a.jobId)?.companyId === RECRUITER.companyId))
+    .filter((a) => (jobId ? a.jobId === jobId : jobs.find((j) => j.id === a.jobId)?.companyId === myCompanyId))
+    .filter((a) => candidates.some((c) => c.id === a.candidateId))
     .map((a) => {
       const job = jobs.find((j) => j.id === a.jobId);
       const cand = candidates.find((c) => c.id === a.candidateId);
       return { app: a, job, cand, ev: evaluate(cand, job) };
     })
-    .sort((x, y) => y.ev.match.total - x.ev.match.total), [applications, jobs, candidates, jobId]);
+    .sort((x, y) => y.ev.match.total - x.ev.match.total), [applications, jobs, candidates, jobId, myCompanyId]);
 }
 
 export const useMyJobs = () => {
-  const { jobs } = useApp();
-  return jobs.filter((j) => j.companyId === RECRUITER.companyId);
+  const { jobs, myCompanyId } = useApp();
+  return jobs.filter((j) => j.companyId === myCompanyId);
 };

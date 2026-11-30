@@ -6,7 +6,7 @@ import { useApplicants } from './helpers';
 import { Card, CardHeader, Button, Badge, Avatar, Segmented, Modal, Field, Select, PageHeader, StatusBadge, AITag } from '../../components/ui';
 import { ScheduleModal } from './CandidateProfile';
 import { interviewKit } from '../../lib/aiText';
-import { cx, fmtDate } from '../../lib/format';
+import { cx, fmtDate, TODAY } from '../../lib/format';
 
 const WEEK = ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'];
 const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -31,7 +31,7 @@ export default function Interviews() {
           <div className="grid min-w-[840px] grid-cols-7 divide-x divide-ink-100">
             {WEEK.map((d, i) => (
               <div key={d} className="min-h-[260px]">
-                <div className={cx('border-b border-ink-100 px-3 py-2 text-xs', d === '2026-11-30' ? 'bg-brand-50 font-semibold text-brand-800' : 'text-ink-500')}>{DAY[i]} <span className="text-ink-900">{+d.slice(8)}</span>{d === '2026-11-30' && ' · Today'}</div>
+                <div className={cx('border-b border-ink-100 px-3 py-2 text-xs', d === TODAY ? 'bg-brand-50 font-semibold text-brand-800' : 'text-ink-500')}>{DAY[i]} <span className="text-ink-900">{+d.slice(8)}</span>{d === TODAY && ' · Today'}</div>
                 <div className="space-y-2 p-2">
                   {mine.filter((iv) => iv.date === d).map((iv) => (
                     <Link key={iv.id} to={`/recruiter/candidates/${iv.x.app.id}`} className="block rounded-lg border-l-4 border-ai-500 bg-ai-50 p-2 text-xs hover:bg-ai-100">

@@ -86,7 +86,8 @@ router.post('/change-password', authenticate, validate({ body: z.object({ curren
 }));
 
 router.get('/me', authenticate, asyncHandler(async (req, res) => {
-  const company = req.user.companyId ? await Company.findById(req.user.companyId).select('name initials color verification.status plan') : null;
+  const c = req.user.companyId ? await Company.findById(req.user.companyId).select('name initials color verification.status plan seedKey') : null;
+  const company = c && { id: String(c._id), legacyId: c.seedKey || null, name: c.name, initials: c.initials, color: c.color, plan: c.plan, verified: c.verification?.status === 'verified', verificationStatus: c.verification?.status || 'unverified' };
   res.json({ user: svc.publicUser(req.user), company, impersonatedBy: req.impersonatedBy });
 }));
 

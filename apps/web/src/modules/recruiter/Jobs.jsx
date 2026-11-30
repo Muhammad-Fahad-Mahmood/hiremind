@@ -45,13 +45,14 @@ export default function Jobs() {
                   <Td>{avg != null ? `${avg}%` : '—'}</Td>
                   <Td className="text-ink-600">{j.deadline ? <>{fmtDate(j.deadline)}{j.status === 'Open' && daysUntil(j.deadline) <= 7 && <span className="ml-1 text-xs font-medium text-amber-700">({daysUntil(j.deadline)}d)</span>}</> : '—'}</Td>
                   <Td onClick={(e) => e.stopPropagation()}>
-                    <Menu trigger={<Button size="sm" variant="ghost" icon={MoreHorizontal} />} items={[
+                    <Menu trigger={<Button size="sm" variant="ghost" icon={MoreHorizontal} aria-label={`Actions for ${j.title}`} />} items={[
                       { label: 'View applicants', icon: Eye, onClick: () => nav(`/recruiter/jobs/${j.id}`) },
-                      { label: 'Edit job', icon: Pencil, onClick: () => nav(`/recruiter/jobs/${j.id}/edit`) },
-                      j.status === 'Open' ? { label: 'Pause', icon: Pause, onClick: () => { setJobStatus(j.id, 'Paused'); toast('Job paused — hidden from search'); } } : { label: j.status === 'Draft' ? 'Publish' : 'Reopen', icon: Play, onClick: () => { setJobStatus(j.id, 'Open'); toast('Job is live'); } },
-                      { label: 'Duplicate', icon: Copy, onClick: () => { saveJob({ ...j, id: newJobId(), title: `${j.title} (copy)`, status: 'Draft', posted: null }); toast('Draft copy created'); } },
-                      '-',
-                      { label: 'Close job', icon: XCircle, danger: true, onClick: () => setClosing(j) },
+                      ...(j.status === 'Closed' ? [] : [{ label: 'Edit job', icon: Pencil, onClick: () => nav(`/recruiter/jobs/${j.id}/edit`) }]),
+                      ...(j.status === 'Closed' ? [] : [j.status === 'Open'
+                        ? { label: 'Pause', icon: Pause, onClick: () => setJobStatus(j.id, 'Paused').then(() => toast('Job paused — hidden from search')).catch(() => {}) }
+                        : { label: j.status === 'Draft' ? 'Publish' : 'Reopen', icon: Play, onClick: () => setJobStatus(j.id, 'Open').then(() => toast('Job is live')).catch(() => {}) }]),
+                      { label: 'Duplicate', icon: Copy, onClick: () => saveJob({ ...j, id: newJobId(), title: `${j.title} (copy)`, status: 'Draft', posted: null }).then(() => toast('Draft copy created')).catch(() => {}) },
+                      ...(j.status === 'Closed' ? [] : ['-', { label: 'Close job', icon: XCircle, danger: true, onClick: () => setClosing(j) }]),
                     ]} />
                   </Td>
                 </tr>
@@ -61,7 +62,7 @@ export default function Jobs() {
         )}
       </Card>
       <Modal open={!!closing} onClose={() => setClosing(null)} size="sm" title={`Close “${closing?.title}”?`}
-        footer={<><Button onClick={() => setClosing(null)}>Cancel</Button><Button variant="danger" onClick={() => { setJobStatus(closing.id, 'Closed'); setClosing(null); toast('Job closed'); }}>Close job</Button></>}>
+        footer={<><Button onClick={() => setClosing(null)}>Cancel</Button><Button variant="danger" onClick={() => { setJobStatus(closing.id, 'Closed').then(() => toast('Job closed')).catch(() => {}); setClosing(null); }}>Close job</Button></>}>
         <p className="text-sm text-ink-600">The job will stop accepting applications. Active candidates stay in your pipeline, and applicants who opted in move to your talent pool.</p>
       </Modal>
     </div>

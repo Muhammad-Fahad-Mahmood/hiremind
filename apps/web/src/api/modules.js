@@ -62,3 +62,45 @@ export const admin = {
   impersonate: (id, reason) => http(`/admin/users/${id}/impersonate`, { method: 'POST', body: { reason } }),
   audit: (params) => http(`/admin/audit?${qs(params)}`),
 };
+
+export const jobs = {
+  search: (params) => http(`/jobs?${qs(params)}`),
+  // Every open job (follows pagination). Used to load the student's job list into the store.
+  async allOpen() {
+    const out = [];
+    for (let page = 1; page <= 50; page++) {
+      const r = await http(`/jobs?${qs({ page, pageSize: 100 })}`);
+      out.push(...r.items);
+      if (page >= r.pages) break;
+    }
+    return out;
+  },
+  get: (id) => http(`/jobs/${encodeURIComponent(id)}`),
+  mine: () => http('/companies/me/jobs'),
+  create: (body) => http('/jobs', { method: 'POST', body }),
+  update: (id, body) => http(`/jobs/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
+  setStatus: (id, status) => http(`/jobs/${encodeURIComponent(id)}/status`, { method: 'POST', body: { status } }),
+  remove: (id) => http(`/jobs/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  applicants: (id) => http(`/jobs/${encodeURIComponent(id)}/applicants`),
+};
+
+export const applications = {
+  mine: () => http('/me/applications'),
+  company: () => http('/companies/me/applications'),
+  get: (id) => http(`/applications/${encodeURIComponent(id)}`),
+  apply: (jobId, resumeName, answers) => http('/applications', { method: 'POST', body: { jobId, resumeName, answers } }),
+  withdraw: (id) => http(`/applications/${encodeURIComponent(id)}/withdraw`, { method: 'POST' }),
+  move: (id, stage, rejectionReason) => http(`/applications/${encodeURIComponent(id)}/stage`, { method: 'PATCH', body: { stage, rejectionReason } }),
+};
+
+export const savedJobs = {
+  list: () => http('/me/saved-jobs'),
+  save: (jobId) => http(`/me/saved-jobs/${encodeURIComponent(jobId)}`, { method: 'PUT' }),
+  unsave: (jobId) => http(`/me/saved-jobs/${encodeURIComponent(jobId)}`, { method: 'DELETE' }),
+};
+
+export const notifications = {
+  list: () => http('/notifications'),
+  read: (id) => http(`/notifications/${encodeURIComponent(id)}/read`, { method: 'POST' }),
+  readAll: () => http('/notifications/read-all', { method: 'POST' }),
+};

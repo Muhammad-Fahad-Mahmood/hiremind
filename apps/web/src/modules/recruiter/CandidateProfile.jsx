@@ -13,7 +13,7 @@ import { fmtDate, fmtMonth, daysAgo, cx, pkr } from '../../lib/format';
 export default function CandidateProfile() {
   const { appId } = useParams();
   const nav = useNavigate();
-  const { applications, jobs, candidates, notes, addNote, interviews, moveApplication, toast } = useApp();
+  const { applications, jobs, candidates, notes, addNote, interviews, moveApplication, toast, myCompanyId } = useApp();
   const app = applications.find((a) => a.id === appId);
   const [tab, setTab] = useState('eval');
   const [reject, setReject] = useState(null);
@@ -24,7 +24,7 @@ export default function CandidateProfile() {
   const ev = evaluate(cand, job);
   const m = ev.match;
   const myIvs = interviews.filter((i) => i.applicationId === app.id);
-  const otherApps = applications.filter((a) => a.candidateId === cand.id && a.id !== app.id && jobs.find((j) => j.id === a.jobId)?.companyId === 'comp-001');
+  const otherApps = applications.filter((a) => a.candidateId === cand.id && a.id !== app.id && jobs.find((j) => j.id === a.jobId)?.companyId === myCompanyId);
 
   return (
     <div className="space-y-5">
@@ -49,7 +49,7 @@ export default function CandidateProfile() {
         <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-ink-100 pt-4">
           <span className="text-xs text-ink-500">Stage</span><StageSelect app={app} onReject={() => setReject([{ app, cand, ev }])} />
           <div className="flex-1" />
-          <Button size="sm" icon={Check} onClick={() => { moveApplication(app.id, 'Shortlisted'); toast(`${cand.name} shortlisted`); }}>Shortlist</Button>
+          <Button size="sm" icon={Check} onClick={() => moveApplication(app.id, 'Shortlisted').then(() => toast(`${cand.name} shortlisted`)).catch(() => {})}>Shortlist</Button>
           <Button size="sm" icon={CalendarPlus} onClick={() => setSchedule(true)}>Schedule interview</Button>
           <Link to="/recruiter/messages"><Button size="sm" icon={MessageSquare}>Message</Button></Link>
           <Button size="sm" variant="danger" icon={X} onClick={() => setReject([{ app, cand, ev }])}>Reject</Button>
@@ -208,7 +208,7 @@ export function ScheduleModal({ open, onClose, app, cand, job }) {
   if (!open) return null;
   return (
     <Modal open onClose={onClose} title={`Schedule interview · ${cand.name}`} subtitle={job.title}
-      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={() => { scheduleInterview({ applicationId: app.id, ...f, link: f.mode === 'Google Meet' ? 'meet.example.com/nxr-new' : undefined }); if (!['Interview', 'Offer', 'Hired'].includes(app.stage)) moveApplication(app.id, 'Interview'); toast('Interview scheduled · invitation sent to candidate'); onClose(); }}>Schedule & send invite</Button></>}>
+      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={() => { scheduleInterview({ applicationId: app.id, ...f, link: f.mode === 'Google Meet' ? 'meet.example.com/nxr-new' : undefined }); if (!['Interview', 'Offer', 'Hired'].includes(app.stage)) moveApplication(app.id, 'Interview').catch(() => {}); toast('Interview scheduled · invitation sent to candidate'); onClose(); }}>Schedule & send invite</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Date"><input type="date" className="input" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
         <Field label="Time"><input type="time" className="input" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></Field>

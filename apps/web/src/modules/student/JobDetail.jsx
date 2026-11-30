@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Bookmark, MapPin, Banknote, Briefcase, CalendarDays, Users, CheckCircle2, AlertTriangle, XCircle, GraduationCap, Building2 } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
 import { Card, CardHeader, Button, Badge, CompanyLogo, AIPanel, Modal, Field, Select, SkillChip, StatusBadge, Tabs, AITag } from '../../components/ui';
 import { MatchScore, MatchBreakdown, SkillEvidence } from '../../components/ai/Match';
 import { matchCandidateToJob } from '../../lib/matching';
-import { companyById } from '../../data/companies';
+import { companyOf } from '../../lib/lookup';
 import { studentStatus } from '../../data/activity';
 import { cx, fmtDate, salaryRange, daysUntil } from '../../lib/format';
 
@@ -23,14 +23,18 @@ export function readiness(match, resume) {
 export default function JobDetail() {
   const { id } = useParams();
   const nav = useNavigate();
-  const { me, jobs, applications, savedJobIds, toggleSave, resumes, apply, toast } = useApp();
+  const { me, jobs, applications, savedJobIds, toggleSave, resumes, apply, toast, loadJob } = useApp();
   const job = jobs.find((j) => j.id === id);
+  const [lookup, setLookup] = useState('idle');
+  useEffect(() => { if (!job && lookup === 'idle') { setLookup('loading'); loadJob(id).then((j) => setLookup(j ? 'done' : 'missing')); } }, [job, id, lookup, loadJob]);
+  const [answers, setAnswers] = useState({});
+  const [submitting, setSubmitting] = useState(false);
   const [tab, setTab] = useState('fit');
   const [applyOpen, setApplyOpen] = useState(false);
   const def = resumes.find((r) => r.isDefault) || resumes[0];
   const [resumeName, setResumeName] = useState(def?.name);
-  if (!job) return <p>Job not found.</p>;
-  const company = companyById(job.companyId);
+  if (!job) return lookup === 'missing' ? <p>Job not found.</p> : <p className="text-sm text-ink-500">Loading job…</p>;
+  const company = companyOf(job);
   const match = matchCandidateToJob(me, job);
   const existing = applications.find((a) => a.jobId === job.id && a.candidateId === me.id && a.stage !== 'Withdrawn');
   const saved = savedJobIds.includes(job.id);
@@ -117,10 +121,14 @@ export default function JobDetail() {
       </div>
 
       <Modal open={applyOpen} onClose={() => setApplyOpen(false)} title={`Apply: ${job.title}`} subtitle={company.name}
-        footer={<><Button onClick={() => setApplyOpen(false)}>Cancel</Button><Button variant="primary" onClick={() => { apply(job.id, resumeName); setApplyOpen(false); toast('Application submitted · the recruiter sees your AI match report', 'ai'); }}>Submit application</Button></>}>
+        footer={<><Button onClick={() => setApplyOpen(false)}>Cancel</Button><Button variant="primary" disabled={submitting} onClick={async () => {
+          setSubmitting(true);
+          const list = job.screening.map((s) => ({ q: s.q, a: String(answers[s.q] ?? (s.type === 'yesno' ? 'Yes' : s.type === 'number' ? me.expectedSalary ?? '' : '')) }));
+          try { await apply(job.id, resumeName, list); setApplyOpen(false); toast('Application submitted · the recruiter sees your AI match report', 'ai'); } catch { /* message shown by the store */ } finally { setSubmitting(false); }
+        }}>Submit application</Button></>}>
         <div className="space-y-4">
           <Field label="Resume"><Select value={resumeName} onChange={setResumeName} options={resumes.map((r) => ({ value: r.name, label: `${r.name} · score ${r.overall}` }))} /></Field>
-          {job.screening.map((s) => <Field key={s.q} label={s.q}>{s.type === 'yesno' ? <Select value="Yes" onChange={() => {}} options={['Yes', 'No']} /> : <input className="input" defaultValue={me.expectedSalary} />}</Field>)}
+          {job.screening.map((s) => <Field key={s.q} label={s.q}>{s.type === 'yesno' ? <Select value={answers[s.q] || 'Yes'} onChange={(v) => setAnswers((a) => ({ ...a, [s.q]: v }))} options={['Yes', 'No']} /> : <input className="input" type={s.type === 'number' ? 'number' : 'text'} value={answers[s.q] ?? (s.type === 'number' ? me.expectedSalary ?? '' : '')} onChange={(e) => setAnswers((a) => ({ ...a, [s.q]: e.target.value }))} />}</Field>)}
           <div className={cx('rounded-lg p-3 ring-1', ready.verdict === 'Ready' ? 'bg-emerald-50 ring-emerald-200' : 'bg-amber-50 ring-amber-200')}>
             <p className="flex items-center gap-2 text-sm font-medium"><AITag />Readiness: {ready.verdict} · match {match.total}%</p>
             <p className="mt-1 text-xs text-ink-700">{match.missingMust.length ? `Consider mentioning any ${match.missingMust.join(', ')} experience in your note — it’s the main gap the recruiter will see.` : 'Your profile covers the core requirements.'}</p>

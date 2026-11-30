@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     env: str = "development"
-    version: str = "0.2.0"
+    version: str = "0.3.0"
     # Shared secret: only the Node API may call this service.
     internal_key: str = "dev-internal-key"
     # mock | anthropic | openai | gemini  (real providers are wired in Phase 4)
