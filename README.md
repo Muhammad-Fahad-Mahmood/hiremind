@@ -89,7 +89,7 @@ npm run test:all                                   # API + web unit tests + AI s
 MONGODB_URI_TEST=<uri> npm test -w @hiremind/api   # also runs database tests (seed)
 npm run test:e2e                                   # Playwright: signs in, opens every page, runs journeys
 #   needs the full stack running with test settings, e.g. in apps/api/.env:
-#   ENABLE_DEV_ROUTES=true MAIL_DRIVER=memory AUTH_RATE_LIMIT=1000, then npm run seed && npm run dev:all
+#   ENABLE_DEV_ROUTES=true MAIL_DRIVER=memory AUTH_RATE_LIMIT=1000 API_RATE_LIMIT=100000, then npm run seed && npm run dev:all
 #   or let Playwright start the API + AI service itself: E2E_BACKEND=start E2E_MONGODB_URI=<uri> npm run test:e2e
 #   no Playwright browsers? CHROME_PATH=/path/to/chrome npm run test:e2e
 ```
