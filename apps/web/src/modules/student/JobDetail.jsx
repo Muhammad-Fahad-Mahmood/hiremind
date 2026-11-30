@@ -14,7 +14,9 @@ export function readiness(match, resume) {
     { ok: match.missingMust.length === 0, warn: match.missingMust.length === 1, text: match.missingMust.length ? `Missing must-have: ${match.missingMust.join(', ')}` : 'All must-have skills covered' },
     { ok: match.years >= 0 && match.components.find((c) => c.key === 'experience').score === 100, text: 'Meets the experience requirement' },
     { ok: match.locationOk, text: match.locationOk ? 'Location and work mode fit' : 'Location / work mode mismatch' },
-    { ok: (resume?.overall || 0) >= 75, warn: (resume?.overall || 0) >= 65, text: `Resume quality score ${resume?.overall ?? '—'}` },
+    resume?.overall == null
+      ? { ok: !!resume, warn: true, text: resume ? 'Resume uploaded (quality score comes with resume analysis)' : 'No resume uploaded yet' }
+      : { ok: resume.overall >= 75, warn: resume.overall >= 65, text: `Resume quality score ${resume.overall}` },
   ];
   const verdict = match.total >= 78 && match.missingMust.length === 0 ? 'Ready' : match.total >= 60 ? 'Almost ready' : 'Not yet';
   return { items, verdict };
@@ -127,7 +129,7 @@ export default function JobDetail() {
           try { await apply(job.id, resumeName, list); setApplyOpen(false); toast('Application submitted · the recruiter sees your AI match report', 'ai'); } catch { /* message shown by the store */ } finally { setSubmitting(false); }
         }}>Submit application</Button></>}>
         <div className="space-y-4">
-          <Field label="Resume"><Select value={resumeName} onChange={setResumeName} options={resumes.map((r) => ({ value: r.name, label: `${r.name} · score ${r.overall}` }))} /></Field>
+          <Field label="Resume"><Select value={resumeName} onChange={setResumeName} options={resumes.filter((r) => r.state !== 'failed').map((r) => ({ value: r.name, label: r.overall != null ? `${r.name} · score ${r.overall}` : `${r.name} (v${r.version})` }))} /></Field>
           {job.screening.map((s) => <Field key={s.q} label={s.q}>{s.type === 'yesno' ? <Select value={answers[s.q] || 'Yes'} onChange={(v) => setAnswers((a) => ({ ...a, [s.q]: v }))} options={['Yes', 'No']} /> : <input className="input" type={s.type === 'number' ? 'number' : 'text'} value={answers[s.q] ?? (s.type === 'number' ? me.expectedSalary ?? '' : '')} onChange={(e) => setAnswers((a) => ({ ...a, [s.q]: e.target.value }))} />}</Field>)}
           <div className={cx('rounded-lg p-3 ring-1', ready.verdict === 'Ready' ? 'bg-emerald-50 ring-emerald-200' : 'bg-amber-50 ring-amber-200')}>
             <p className="flex items-center gap-2 text-sm font-medium"><AITag />Readiness: {ready.verdict} · match {match.total}%</p>

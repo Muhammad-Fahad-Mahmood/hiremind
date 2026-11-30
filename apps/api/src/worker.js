@@ -1,4 +1,19 @@
-// Background worker entry point. BullMQ queues (resume parsing, ranking, digests) are added from Phase 4.
+// Separate background worker (Docker "worker" service). Needs REDIS_URL so jobs are shared with the API through
+// BullMQ; progress events reach the browser via Redis pub/sub and the API's socket server.
+import { config } from './config.js';
+import { connectDb, disconnectDb } from './db.js';
 import { logger } from './lib/logger.js';
-logger.info('Worker started — no queues registered yet (Phase 4 adds parse-resume).');
-setInterval(() => {}, 1 << 30);
+import { startResumeWorker } from './modules/resumes/resumes.service.js';
+import { closeQueues } from './lib/queue.js';
+
+if (!config.REDIS_URL) {
+  logger.error('The separate worker needs REDIS_URL. Without Redis, the API runs jobs itself (RUN_WORKER=true).');
+  process.exit(1);
+}
+await connectDb();
+await startResumeWorker();
+logger.info('Worker running: parse-resume');
+
+const shutdown = async () => { await closeQueues().catch(() => {}); await disconnectDb().catch(() => {}); process.exit(0); };
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);

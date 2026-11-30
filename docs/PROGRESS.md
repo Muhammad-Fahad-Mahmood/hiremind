@@ -6,9 +6,9 @@ Source of truth between build sessions. Each session reads this first and update
 | --- | --- | --- | --- |
 | 1 · Foundation and full UI port | Dec 1 (started Nov 30) | ✅ Complete | [PHASE-1](reports/PHASE-1.md) |
 | 2 · Auth, roles, profiles, companies, files | Dec 2 | ✅ Complete | [PHASE-2](reports/PHASE-2.md) |
-| 3 · Jobs, applications, notifications (M1) | Dec 3 | ✅ Complete (PR open) | [PHASE-3](reports/PHASE-3.md) |
-| 4 · Resume parsing (C1) + LLM gateway | Dec 4 | ⏳ Next | |
-| 5 · JD understanding (C2) + matching (C4) (M2) | Dec 5 | | |
+| 3 · Jobs, applications, notifications (M1) | Dec 3 | ✅ Complete | [PHASE-3](reports/PHASE-3.md) |
+| 4 · Resume parsing (C1) + LLM gateway | Dec 4 | ✅ Complete (PR open) | [PHASE-4](reports/PHASE-4.md) |
+| 5 · JD understanding (C2) + matching (C4) (M2) | Dec 5 | ⏳ Next | |
 | 6 · Recruiter AI (C5) + pipeline | Dec 6 | | |
 | 7 · Student AI (C6, A4, C7) | Dec 7 | | |
 | 8 · NL search (C8), interviews (A1), messages (M3) | Dec 8 | | |
@@ -19,12 +19,12 @@ Source of truth between build sessions. Each session reads this first and update
 
 ## Live modules
 
-`DEFAULT_LIVE` in `apps/web/src/api/config.js`: **auth, profiles, companies, admin-users, audit, jobs, applications, notifications**
+`DEFAULT_LIVE` in `apps/web/src/api/config.js`: **auth, profiles, companies, admin-users, audit, jobs, applications, notifications, resumes**
 (`VITE_LIVE_MODULES` overrides; `none` = fully mocked UI).
 
-Live pages: account pages (sign in, register, verify, forgot/reset, accept invite) · Student: profile, settings, find jobs,
+Live pages: account pages (sign in, register, verify, forgot/reset, accept invite) · Student: profile, settings, resumes, find jobs,
 job detail + apply, company profile, saved jobs, applications, notifications · Recruiter: jobs list, job editor (form),
-job applicants, candidate stage moves, pipeline moves, company, team, notifications · Admin: users, audit log, notifications.
+job applicants, candidate stage moves, candidate resume tab, pipeline moves, company, team, notifications · Admin: users, audit log, notifications.
 
 ## Current state
 
@@ -33,10 +33,15 @@ job applicants, candidate stage moves, pipeline moves, company, team, notificati
   (apply with screening answers and knockouts, withdraw, stage rules in `TRANSITIONS`, rejection reason codes, full history),
   saved jobs, notifications (stored, pushed live over Socket.IO at `/api/socket.io`, emailed when the user's preferences allow).
 - Admin impersonation is now enforced read-only on the server (any non-GET request is refused).
+- Phase 4: resume parsing (C1). AI service `POST /v1/parse/resume`: pdfplumber (two-column detection) / python-docx (tables) /
+  Tesseract OCR → sections → rules → LLM structured output (JSON schema, Pydantic) → grounding check (values must appear in the
+  resume) → merge + confidence. Falls back to rules when the LLM is missing or fails. LLM gateway: Anthropic / OpenAI / Gemini /
+  mock adapters, retries with backoff, PII redaction (email, phone, links, the candidate's name), versioned prompts, bounded cache.
+- API: `resumes` module, `parse-resume` queue (BullMQ with REDIS_URL, else in-process), live progress over Socket.IO (Redis
+  pub/sub bridge when a separate worker runs), confirm → profile with stored corrections; applications keep the resume used.
 - The web app uses the real date (the prototype pinned it to 2026-11-30).
-- Contract: 50 paths in `packages/contracts/openapi.json` (v0.3.0).
-- Tests: API 141 (needs `MONGODB_URI_TEST`), web unit 6 (+2 todo), AI 15, Playwright 14 (signed-in crawl of all pages, 7 Phase 2
-  journeys, 3 Milestone 1 journeys across two live browsers).
+- Contract: 57 paths in `packages/contracts/openapi.json` (v0.4.0).
+- Tests: API 149 (needs `MONGODB_URI_TEST`), web unit 6 (+2 todo), AI 40 (incl. the 10-resume fixture suite), Playwright 17.
 - Demo password for every seeded account: `Demo@12345`.
 
 ## Decisions (see docs/adr)
@@ -58,22 +63,26 @@ job applicants, candidate stage moves, pipeline moves, company, team, notificati
 1. Matching formula weaknesses (Phase 5; `it.todo` in `apps/web/src/lib/matching.test.js`).
 2. Some pages still use prototype lookup helpers from `src/data/*` for not-yet-live data; `lib/lookup.js` (`companyOf`) covers jobs.
 3. ~30 ESLint warnings from the prototype (0 errors).
-4. Real LLM providers wired in Phase 4; `LLM_PROVIDER=mock` is the default.
-5. Skill taxonomy has 378 skills, not 1,000. Grow it from the unmapped-skills queue and in Phase 4.
+4. Real LLM providers are implemented and tested against fake HTTP servers only; no live key has been used in CI or Claude's
+   sandbox. First run with a real key is the PM's check (see PHASE-4 report). `LLM_PROVIDER=mock` stays the default.
+5. Skill taxonomy has 378 skills, not 1,000. Resume uploads now feed the unmapped-skills queue; grow it from there.
 6. S3/MinIO storage driver is written but only the local driver is tested.
 7. Recruiter Settings page is still mock.
 8. Admin panel jobs/applications counts are still mock data (admin moderation is Phase 9, analytics Phase 10).
 9. Seeded job deadlines are real dates (Dec 5–20, 2026); after they pass, those jobs refuse applications. Re-date them in the seed
    before the final demo if needed.
 10. Interviews, notes and messages are still mock; mock interviews point at seeded applications, which keep their ids.
+11. Resume quality scores (overall/ATS) are empty for uploaded resumes until resume analysis (Phase 7); seeded demo resumes keep
+    the prototype's scores and have no original file.
+12. Resume Analysis and Improvement pages are still mock (Phase 7).
 
 ## Delivery routine (every phase)
 
 Push branch `phase-<n>` → open PR → CI green → update plan statuses → send the phase report **and a zip backup of the
 whole code (`git archive`, named `hiremind-phase-<n>.zip`)** to the PM.
 
-## Next session (Phase 4) starts with
+## Next session (Phase 5) starts with
 
-1. Read this file and `docs/reports/PHASE-3.md`; merge PRs `phase-2` and `phase-3` if not merged.
-2. Phase 4 needs an LLM API key in `services/ai/.env` (never paste it into chat).
-3. Resume upload → parsing (C1) through the LLM gateway; switch `resumes` to live.
+1. Read this file and `docs/reports/PHASE-4.md`; merge open phase PRs if not merged.
+2. JD understanding (C2) and matching (C4) move to the AI service; fix the two matching weaknesses (`it.todo`).
+3. Server-side match scores replace the browser's; sort Find jobs and applicants by match on the server.

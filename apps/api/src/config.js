@@ -33,6 +33,12 @@ const schema = z.object({
   S3_BUCKET: z.string().default('hiremind'),
   S3_ACCESS_KEY: z.string().optional(),
   S3_SECRET_KEY: z.string().optional(),
+  // Background jobs. With REDIS_URL, queues use BullMQ (Redis) and a separate worker process may run them;
+  // without it, an in-process queue with the same retries is used (fine for local development).
+  REDIS_URL: z.string().optional(),
+  RUN_WORKER: z.enum(['true', 'false']).default('true'), // run queue workers inside the API process
+  QUEUE_BACKOFF_MS: z.coerce.number().default(2000),
+  PARSE_TIMEOUT_MS: z.coerce.number().default(120000),
   // Test-only helper routes (/api/dev/*): never enable in production
   ENABLE_DEV_ROUTES: z.enum(['true', 'false']).default('false'),
 });

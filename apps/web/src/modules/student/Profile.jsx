@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Pencil, Plus, MapPin, Mail, Phone, Globe, X, GraduationCap, Award, Briefcase, FolderGit2, Sparkles } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
 import { Card, CardHeader, Button, Avatar, Tabs, Modal, Field, Badge, AITag, Toggle, SkillChip } from '../../components/ui';
@@ -11,7 +12,9 @@ const TAXONOMY = { reactjs: 'React', 'react.js': 'React', nodejs: 'Node.js', nod
 const normalize = (raw) => TAXONOMY[raw.trim().toLowerCase()] || raw.trim().replace(/\b\w/g, (c) => c.toUpperCase());
 
 export default function Profile() {
-  const { me, updateCandidate, toast } = useApp();
+  const { me, updateCandidate, toast, resumes } = useApp();
+  // Latest resume the student confirmed into their profile (live), or the prototype's demo resume.
+  const filledFrom = isLive('resumes') ? [...resumes].filter((r) => r.confirmedAt).sort((a, b) => b.confirmedAt.localeCompare(a.confirmedAt))[0] : me.id === 'cand-001' ? { name: 'resume v3', parse: { fields: 31, confidence: 0.94 } } : null;
   const [tab, setTab] = useState('experience');
   const [editBasics, setEditBasics] = useState(false);
   const [addExp, setAddExp] = useState(false);
@@ -62,7 +65,7 @@ export default function Profile() {
             </div>
             <p className="mt-3 max-w-3xl text-sm text-ink-700">{me.summary}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-500">
-              {isLive('resumes') || me.id === 'cand-001' ? <><AITag>Auto-filled from resume v3</AITag><span>31 fields extracted · 94% parse confidence · {yearsOfExperience(me)} yrs experience computed</span></> : <span>{me.experience.length ? `${yearsOfExperience(me)} yrs experience computed from your roles` : 'Add your experience, or upload a resume to fill your profile automatically (coming in Phase 4).'}</span>}
+              {filledFrom ? <><AITag>Filled from {filledFrom.name}</AITag><span>{filledFrom.parse ? `${filledFrom.parse.fields} fields extracted · ${Math.round(filledFrom.parse.confidence * 100)}% parse confidence · ` : ''}{yearsOfExperience(me)} yrs experience computed</span></> : <span>{me.experience.length ? `${yearsOfExperience(me)} yrs experience computed from your roles` : <>Add your experience, or <Link to="/student/resumes" className="text-brand-700 underline">upload a resume</Link> to fill your profile automatically.</>}</span>}
             </div>
           </div>
         </div>

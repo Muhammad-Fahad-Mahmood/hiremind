@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
+from app.routes_parse import router as parse_router
 from app.routes_skills import router as skills_router
 
 settings = get_settings()
@@ -24,6 +25,7 @@ async def internal_auth_and_request_id(request: Request, call_next):
 
 
 app.include_router(skills_router)
+app.include_router(parse_router)
 
 
 @app.get("/health")

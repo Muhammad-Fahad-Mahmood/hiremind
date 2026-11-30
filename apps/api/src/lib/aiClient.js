@@ -10,7 +10,12 @@ async function call(path, { method = 'GET', body, timeoutMs = 3000, requestId } 
       headers: { 'Content-Type': 'application/json', 'X-Internal-Key': config.AI_SERVICE_KEY, ...(requestId ? { 'X-Request-Id': requestId } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
-    if (!res.ok) throw new Error(`AI service responded ${res.status}`);
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      const err = new Error(body?.detail?.message || `AI service responded ${res.status}`);
+      err.status = res.status; err.code = body?.detail?.code;
+      throw err;
+    }
     return await res.json();
   } finally { clearTimeout(t); }
 }

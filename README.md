@@ -12,7 +12,9 @@ Final Year Project, built in 12 phases — see `docs/PROGRESS.md` for where the 
 
 ## Quick start (no Docker)
 
-Requirements: Node 20+, Python 3.11+, a MongoDB database (Atlas free tier works).
+Requirements: Node 20+, Python 3.11+, a MongoDB database (Atlas free tier works), and **Tesseract OCR** for scanned
+resumes (`sudo apt install tesseract-ocr` · `brew install tesseract` · Windows: install from
+https://github.com/UB-Mannheim/tesseract/wiki and add it to PATH). Without Tesseract everything works except scanned PDFs.
 
 ```bash
 npm install
@@ -30,6 +32,18 @@ On Windows, or if `python` isn't the venv's Python, run the AI service in a seco
 `cd services/ai && .venv\Scripts\python -m uvicorn app.main:app --reload --port 8000`.
 
 Open http://localhost:5173 — the status bar on the home page should show **API online · Database up · AI service up**.
+
+### AI provider (resume parsing)
+
+Resume parsing works without any key: `LLM_PROVIDER=mock` (default) uses the rule-based extractor. To add AI structuring,
+set in `services/ai/.env` (never commit this file or paste keys anywhere):
+
+```
+LLM_PROVIDER=anthropic      # or openai / gemini
+ANTHROPIC_API_KEY=...       # or OPENAI_API_KEY / GEMINI_API_KEY
+```
+Restart the AI service. The review screen then says “Parsed with AI (anthropic)” instead of “Rule-based extraction”.
+If the provider fails, parsing falls back to the rules automatically.
 
 ### Demo accounts
 
@@ -76,3 +90,4 @@ can override the default. Each phase switches more modules to live.
 | --- | --- |
 | Phase 2 | sign-in & accounts, student profile & settings, company & team, admin users, audit log |
 | Phase 3 | jobs (search, detail, create/publish), applications (apply, withdraw, stage moves), saved jobs, live notifications |
+| Phase 4 | resumes: upload, live parsing progress, review and confirm into the profile, download; recruiter resume tab |
