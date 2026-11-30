@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { UploadCloud, FileText, Eye, Download, Trash2, Star, MoreHorizontal, Gauge, CheckCircle2, ListChecks, RotateCw, XCircle, Loader2 } from 'lucide-react';
 import { api, isLive } from '../../api';
@@ -39,6 +40,9 @@ function LiveResumes() {
   const [confirmDelete, setConfirmDelete] = useState(null);
   const fileRef = useRef();
   const active = resumes.find((r) => r.id === activeId);
+  // Warn before uploading if the resume reader is offline (otherwise parsing would just fail after retries).
+  const health = useQuery({ queryKey: ['health'], queryFn: () => api.system.health(), refetchInterval: 15000, retry: false });
+  const aiDown = health.data && health.data.ai !== 'up';
 
   const openReview = async (id) => {
     try { const { resume } = await api.resumes.get(id); if (resume.parsed) setReview(resume); else toast('This is demo data without parsed fields.'); } catch (e) { toast(e.message, 'bad'); }
@@ -66,6 +70,7 @@ function LiveResumes() {
   return (
     <div className="space-y-6">
       <PageHeader title="Resumes" subtitle="Upload versions for different roles. Every upload is parsed by AI; you review the result before it touches your profile." />
+      {aiDown && <div role="alert" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200">The resume reader (AI service) is offline right now, so new uploads can’t be parsed. You can still upload; press <b>Try again</b> on the resume once it’s back.</div>}
       <div
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); start(e.dataTransfer.files[0]); }}

@@ -49,6 +49,7 @@ export async function processParse(job) {
     parsed = safeKeys(await aiClient.call('/v1/parse/resume', { method: 'POST', body: { filename: file.originalName, contentBase64: buffer.toString('base64') }, timeoutMs: config.PARSE_TIMEOUT_MS }));
   } catch (err) {
     if (err.status === 422 || err.status === 413) throw new Unrecoverable(err.message);
+    if (err.status === 503) throw new Unrecoverable(err.message); // parser not set up on the server: retrying won't help
     throw err; // AI service down or timed out: retried with backoff
   }
   await progress(resume, 'structuring');
@@ -63,13 +64,16 @@ export async function processParse(job) {
 
 export async function onParseFailed(job, err) {
   const unrecoverable = err instanceof Unrecoverable || err?.name === 'UnrecoverableError';
-  const message = unrecoverable ? err.message : 'We couldn’t parse your resume right now. Try again in a minute.';
+  const message = unrecoverable ? err.message
+    : err?.code === 'AI_UNREACHABLE' ? 'The resume reader (AI service) isn’t running, so your resume couldn’t be parsed. Try again once it’s back.'
+      : err?.code === 'AI_TIMEOUT' ? 'Parsing took too long. Try again; large scanned PDFs can be slow.'
+        : 'We couldn’t parse your resume right now. Try again in a minute.';
   const r = await Resume.findByIdAndUpdate(job.data.resumeId, { status: 'failed', error: message, progress: { step: 'failed', at: new Date() } }, { new: true });
   if (r) {
     emitToUser(r.userId, 'resume', toResumeDto(r));
     emitToUser(r.userId, 'resume.progress', { resumeId: r.seedKey || String(r._id), step: 'failed', state: 'failed', error: message });
   }
-  logger.warn({ resumeId: job.data.resumeId, err: err?.message }, 'Resume parsing failed');
+  logger.warn({ resumeId: job.data.resumeId, code: err?.code, err: err?.message }, 'Resume parsing failed');
 }
 
 export async function enqueueParse(resume) {

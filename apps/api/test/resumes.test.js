@@ -85,6 +85,29 @@ describe.skipIf(!dbUri)('resumes', () => {
     expect((await Resume.findById(broken.body.resume.id)).status).toBe('parsed');
   });
 
+  it('explains the real reason when the AI service can’t be reached', async () => {
+    // Real client, nothing listening on AI_SERVICE_URL in tests: the error names the cause instead of "fetch failed".
+    const err = await aiClient.call('/health').catch((e) => e);
+    expect(err).toMatchObject({ code: 'AI_UNREACHABLE' });
+    expect(err.message).toMatch(/unreachable at http:\/\/127\.0\.0\.1:59999 \(ECONNREFUSED\).*\/health/);
+
+    vi.spyOn(aiClient, 'call').mockRejectedValue(err);
+    const res = await uploadPdf(student, 'no-ai.pdf');
+    await drained();
+    const r = await Resume.findById(res.body.resume.id);
+    expect(r.status).toBe('failed');
+    expect(r.error).toMatch(/resume reader \(AI service\) isn’t running/);
+  });
+
+  it('a parser setup problem (e.g. no OCR on the server) fails at once with the server’s explanation', async () => {
+    const notReady = Object.assign(new Error('This looks like a scanned PDF, and OCR (Tesseract) isn’t installed on the server.'), { status: 503, code: 'PARSER_NOT_READY' });
+    const call = vi.spyOn(aiClient, 'call').mockRejectedValue(notReady);
+    const res = await uploadPdf(student, 'scan.pdf');
+    await drained();
+    expect(call).toHaveBeenCalledTimes(1);
+    expect((await Resume.findById(res.body.resume.id)).error).toMatch(/Tesseract/);
+  });
+
   it('accepts only real PDF/DOCX content and enforces the version limit', async () => {
     const fake = await api().post('/api/resumes').set(auth(student)).attach('file', Buffer.from('hello'), 'cv.pdf');
     expect(fake.status).toBe(400);

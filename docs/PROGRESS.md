@@ -41,7 +41,8 @@ job applicants, candidate stage moves, candidate resume tab, pipeline moves, com
   pub/sub bridge when a separate worker runs), confirm → profile with stored corrections; applications keep the resume used.
 - The web app uses the real date (the prototype pinned it to 2026-11-30).
 - Contract: 57 paths in `packages/contracts/openapi.json` (v0.4.0).
-- Tests: API 149 (needs `MONGODB_URI_TEST`), web unit 6 (+2 todo), AI 40 (incl. the 10-resume fixture suite), Playwright 17.
+- Tests: API 151 (needs `MONGODB_URI_TEST`), web unit 6 (+2 todo), AI 42 (incl. the 10-resume fixture suite), Playwright 17.
+- Dev: `npm run dev:ai` starts the AI service with the venv Python on 127.0.0.1 (scripts/dev-ai.mjs); AI `/health` reports parsing capabilities (pdf, docx, ocr). Dates shown to users use APP_TIMEZONE (Asia/Karachi).
 - Demo password for every seeded account: `Demo@12345`.
 
 ## Decisions (see docs/adr)

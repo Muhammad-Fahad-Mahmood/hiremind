@@ -11,6 +11,8 @@ import io
 import zipfile
 from dataclasses import dataclass, field
 
+from app.parsing.capabilities import require
+
 MIN_TEXT_CHARS = 40  # a page with less extractable text than this is treated as a scan
 
 
@@ -47,6 +49,7 @@ def sniff(data: bytes) -> str:
 
 def extract(data: bytes) -> Extracted:
     kind = sniff(data)
+    require(kind)
     return _pdf(data) if kind == "pdf" else _docx(data)
 
 
@@ -78,6 +81,7 @@ def _find_gutter(words: list[dict], width: float) -> float | None:
 
 
 def _ocr_page(page) -> str:
+    require("ocr")
     import pytesseract
 
     img = page.to_image(resolution=300).original

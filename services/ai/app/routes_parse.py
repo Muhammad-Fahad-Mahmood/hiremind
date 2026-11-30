@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from app.config import get_settings
 from app.llm.gateway import LLMError, get_gateway
+from app.parsing.capabilities import ParserNotReady
 from app.parsing.extract import UnsupportedFile
 from app.parsing.pipeline import parse
 
@@ -35,6 +36,8 @@ def parse_resume(body: ResumeIn):
         result = parse(data, gateway)
     except UnsupportedFile as e:
         raise HTTPException(422, detail={"code": "UNSUPPORTED_FILE", "message": str(e)})
+    except ParserNotReady as e:  # server setup problem, not the student's file
+        raise HTTPException(503, detail={"code": "PARSER_NOT_READY", "message": str(e)})
     except Exception as e:  # noqa: BLE001 — any unreadable file (corrupt, encrypted, malformed) becomes a clear 422
         raise HTTPException(422, detail={"code": "UNREADABLE_FILE", "message": f"We couldn’t read this file ({e.__class__.__name__}). Try exporting it again as PDF."})
     if gateway is None and get_settings().llm_provider != "mock":

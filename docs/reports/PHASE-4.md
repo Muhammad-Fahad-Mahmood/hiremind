@@ -55,14 +55,23 @@ Student Resumes (upload, versions, default, preview, download, delete, live prog
 6. Apply to a job with that resume, then sign in as the recruiter and open the applicant → **Resume** tab → Download original.
 
 ## Tests
-- AI service: 40 passed (+25). They cover the 10-fixture suite; the LLM path with an AI answer containing two invented
+- AI service: 42 passed (+27). They cover the 10-fixture suite; the LLM path with an AI answer containing two invented
   values (both removed); clean fallback when the provider is down or returns invalid JSON; PII masking; and each
   provider's request format and error handling against fake HTTP servers.
-- API: 149 passed (+8). They cover upload validation, background parsing, retries, clear failures for unreadable files,
+- API: 151 passed (+10). They cover upload validation, background parsing, retries, clear failures for unreadable files,
   reparse, confirm-to-profile with corrections, default/delete/download, ownership and the recruiter access rules.
 - Playwright: 17 passed (+3): two-column PDF end to end with correction and confirm; DOCX tables, scanned PDF and a
   broken file; recruiter sees the resume an applicant used.
 - Also checked by hand: the Docker-style setup (Redis queue + separate worker), with live steps reaching the browser.
+
+## Fix after first PM test (Dec 1)
+The first test on the PM's machine failed with `fetch failed`: the API couldn't reach the AI service at all. Changes:
+- `npm run dev:all` now starts the AI service with the project's venv Python on Windows, macOS and Linux, bound to 127.0.0.1.
+- The API's default AI address is `http://127.0.0.1:8000` (not `localhost`, which Node may resolve to IPv6).
+- Logs give the real cause, e.g. `AI service unreachable at http://127.0.0.1:8000 (ECONNREFUSED). Is it running?`
+- Students see "The resume reader (AI service) isn't running…" on the failed resume, and a notice before uploading while the service is offline. **Try again** works once it's back.
+- The AI service's `/health` shows `parsing: {pdf, docx, ocr}`. Missing packages or Tesseract are reported as a server setup problem (no pointless retries), not as an unreadable file.
+- Dates shown to users now follow `APP_TIMEZONE` (default Asia/Karachi) instead of UTC.
 
 ## Known issues / decisions needed
 - **Real LLM providers are untested with a live key.** They are tested only against fake servers, because I have no key and

@@ -156,3 +156,20 @@ def test_route_rejects_bad_input():
     res = client.post("/v1/parse/resume", json={"contentBase64": txt}, headers=H)
     assert res.status_code == 422 and res.json()["detail"]["code"] == "UNSUPPORTED_FILE"
     assert client.post("/v1/parse/resume", json={"contentBase64": txt}).status_code == 401
+
+
+def test_health_reports_parsing_capabilities():
+    caps = client.get("/health").json()["parsing"]
+    assert caps == {"pdf": True, "docx": True, "ocr": True}
+
+
+def test_missing_ocr_is_a_clear_server_error_not_an_unreadable_file(monkeypatch):
+    from app.parsing import capabilities as cap
+
+    monkeypatch.setattr(cap, "capabilities", lambda: {"pdf": True, "docx": True, "ocr": False})
+    b64 = base64.b64encode((FIX / "05_scanned.pdf").read_bytes()).decode()
+    res = client.post("/v1/parse/resume", json={"contentBase64": b64}, headers=H)
+    assert res.status_code == 503
+    assert res.json()["detail"]["code"] == "PARSER_NOT_READY" and "Tesseract" in res.json()["detail"]["message"]
+    text_pdf = base64.b64encode((FIX / "01_single_column.pdf").read_bytes()).decode()
+    assert client.post("/v1/parse/resume", json={"contentBase64": text_pdf}, headers=H).status_code == 200  # text PDFs still work

@@ -25,7 +25,7 @@ function memoryQueue(name) {
       await handler(job);
     } catch (err) {
       const retry = !(err instanceof Unrecoverable) && job.attemptsMade < job.opts.attempts;
-      logger[retry ? 'warn' : 'error']({ queue: name, jobId: job.id, attempt: job.attemptsMade, err: err.message }, retry ? 'Job failed, will retry' : 'Job failed');
+      logger[retry ? 'warn' : 'error']({ queue: name, jobId: job.id, attempt: job.attemptsMade, code: err.code, err: err.message }, retry ? 'Job failed, will retry' : 'Job failed');
       if (retry) {
         running -= 1; waiting += 1;
         setTimeout(() => { waiting -= 1; pending.push(job); pump(); }, config.QUEUE_BACKOFF_MS * 2 ** (job.attemptsMade - 1));

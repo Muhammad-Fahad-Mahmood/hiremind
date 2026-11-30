@@ -28,8 +28,17 @@ npm run seed        # loads the demo data set into MongoDB
 npm run dev:all     # web :5173 · api :4000 · ai :8000
 ```
 
-On Windows, or if `python` isn't the venv's Python, run the AI service in a second terminal instead:
-`cd services/ai && .venv\Scripts\python -m uvicorn app.main:app --reload --port 8000`.
+`npm run dev:all` starts the AI service with `services/ai/.venv`'s Python automatically (Windows included).
+
+### If resume parsing fails with "AI service unreachable"
+1. Open http://127.0.0.1:8000/health. No answer means the AI service isn't running: look at the `[ai]` lines in the
+   `npm run dev:all` output (usually a missing venv or missing packages; reinstall with
+   `services/ai/.venv/bin/pip install -r services/ai/requirements-dev.txt`, or `services\ai\.venv\Scripts\pip ...` on Windows).
+2. The health page's `"parsing"` shows `pdf`, `docx` and `ocr`. `"ocr": false` means Tesseract isn't installed (only scanned
+   PDFs need it).
+3. In `apps/api/.env`, use `AI_SERVICE_URL=http://127.0.0.1:8000` (not `localhost`: Node can resolve it to IPv6, which uvicorn
+   doesn't listen on).
+4. Then press **Try again** on the failed resume.
 
 Open http://localhost:5173 — the status bar on the home page should show **API online · Database up · AI service up**.
 
