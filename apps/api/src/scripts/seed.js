@@ -3,13 +3,14 @@
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { connectDb, disconnectDb } from '../db.js';
-import { User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification } from '../models/index.js';
+import { User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume } from '../models/index.js';
 import { hashPassword } from '../lib/password.js';
 import { companies } from '../../../web/src/data/companies.js';
 import { jobs } from '../../../web/src/data/jobs.js';
 import { candidates } from '../../../web/src/data/candidates.js';
 import { applications, interviews, team, notifications } from '../../../web/src/data/activity.js';
 import { recruitersTable, auditLogs } from '../../../web/src/data/admin.js';
+import { resumes as demoResumes } from '../../../web/src/data/studentAI.js';
 
 // Every seeded account signs in with this password (demo data only — never used in production).
 export const DEMO_PASSWORD = 'Demo@12345';
@@ -19,7 +20,7 @@ const VERIFY_MAP = { pending: 'pending' };
 const toDate = (d) => (d ? new Date(`${d}T09:00:00+05:00`) : undefined);
 
 export async function seed({ reset = true } = {}) {
-  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification].map((M) => M.deleteMany({})));
+  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume].map((M) => M.deleteMany({})));
   const passwordHash = await hashPassword(DEMO_PASSWORD);
 
   // Companies
@@ -87,8 +88,15 @@ export async function seed({ reset = true } = {}) {
   }))), { timestamps: false });
   await User.updateOne({ _id: demo.student }, { savedJobs: ['job-208', 'job-206', 'job-102'].map((k) => jobId[k]).filter(Boolean) });
 
+  // The demo student's resume history from the prototype (no original files: these are demo records).
+  await Resume.insertMany(demoResumes.map((r) => ({
+    userId: demo.student, name: r.name, version: r.version, isDefault: r.isDefault, pages: r.pages, status: 'parsed',
+    size: Math.round(parseFloat(r.size) * 1024), scores: { overall: r.overall, ats: r.ats }, seedKey: r.id,
+    createdAt: toDate(r.uploaded), updatedAt: toDate(r.uploaded),
+  })), { timestamps: false });
+
   const counts = {};
-  for (const M of [Company, User, StudentProfile, Job, Application, Interview, AuditLog, Notification]) counts[M.collection.name] = await M.countDocuments();
+  for (const M of [Company, User, StudentProfile, Job, Application, Interview, AuditLog, Notification, Resume]) counts[M.collection.name] = await M.countDocuments();
   return counts;
 }
 

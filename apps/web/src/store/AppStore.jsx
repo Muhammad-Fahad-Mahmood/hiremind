@@ -68,8 +68,10 @@ export function AppProvider({ children, user }) {
   const appsRef = useRef(applications); appsRef.current = applications;
   const candsRef = useRef(candidates); candsRef.current = candidates;
   useEffect(() => {
-    if (!status.ready || !user || !(isLive('notifications') || isLive('applications')) || auth?.status !== 'authed') return undefined;
+    if (!status.ready || !user || !(isLive('notifications') || isLive('applications') || isLive('resumes')) || auth?.status !== 'authed') return undefined;
     return connectRealtime({
+      'resume.progress': (p) => setResumes((l) => l.map((r) => (r.id === p.resumeId ? { ...r, step: p.step, ...(p.state ? { state: p.state } : {}), ...(p.error ? { error: p.error } : {}) } : r))),
+      resume: (r) => setResumes((l) => upsert(l, r)),
       notification: (n) => setNotifications((all) => (all[role]?.some((x) => x.id === n.id) ? all : { ...all, [role]: [n, ...(all[role] || [])] })),
       application: async (a) => {
         setApplications((list) => upsert(list, a));
@@ -86,6 +88,7 @@ export function AppProvider({ children, user }) {
   const liveApps = isLive('applications') && !!user;
   const liveJobs = isLive('jobs') && !!user;
   const liveNotes = isLive('notifications') && !!user;
+  const liveResumes = isLive('resumes') && role === 'student' && !!user;
 
   const notify = (role, n) => setNotifications((all) => ({ ...all, [role]: [{ id: uid('n'), at: TODAY, read: false, ...n }, ...all[role]] }));
 
@@ -195,8 +198,33 @@ export function AppProvider({ children, user }) {
       return null;
     },
     addResume(r) { setResumes((l) => [r, ...l.map((x) => (r.isDefault ? { ...x, isDefault: false } : x))]); },
-    setDefaultResume(id) { setResumes((l) => l.map((x) => ({ ...x, isDefault: x.id === id }))); },
-    deleteResume(id) { setResumes((l) => l.filter((x) => x.id !== id)); },
+    // Live resumes: upload starts background parsing; progress and the result arrive over the socket.
+    async uploadResume(file) {
+      try { const { resume } = await api.resumes.upload(file); setResumes((l) => upsert(l, resume)); return resume; } catch (e) { return fail(e); }
+    },
+    async reparseResume(id) {
+      try { const { resume } = await api.resumes.reparse(id); setResumes((l) => upsert(l, resume)); return resume; } catch (e) { return fail(e); }
+    },
+    async confirmResume(id, patch) {
+      try {
+        const r = await api.resumes.confirm(id, patch);
+        setCandidates((l) => l.map((c) => (c.id === meId ? r.profile : c)));
+        setResumes((l) => upsert(l, r.resume));
+        return r;
+      } catch (e) { return fail(e); }
+    },
+    async setDefaultResume(id) {
+      const prev = resumes;
+      setResumes((l) => l.map((x) => ({ ...x, isDefault: x.id === id })));
+      if (liveResumes) { try { await api.resumes.setDefault(id); } catch (e) { fail(e, () => setResumes(prev)); } }
+    },
+    async deleteResume(id) {
+      const prev = resumes;
+      setResumes((l) => l.filter((x) => x.id !== id));
+      if (liveResumes) {
+        try { await api.resumes.remove(id); setResumes((await api.resumes.list()).resumes); } catch (e) { fail(e, () => setResumes(prev)); }
+      }
+    },
     sendMessage(threadId, from, text) { setThreads((l) => l.map((t) => (t.id === threadId ? { ...t, unread: false, messages: [...t.messages, { from, at: `${TODAY} now`, text }] } : t))); },
     updateTicket(id, patch) { setTickets((l) => l.map((t) => (t.id === id ? { ...t, ...patch } : t))); },
     setStudentStatus(id, status) { setStudents((l) => l.map((u) => (u.id === id ? { ...u, status } : u))); },
