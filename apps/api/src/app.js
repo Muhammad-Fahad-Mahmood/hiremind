@@ -6,11 +6,19 @@ import cookieParser from 'cookie-parser';
 import pinoHttp from 'pino-http';
 import swaggerUi from 'swagger-ui-express';
 import { readFileSync } from 'node:fs';
-import { config } from './config.js';
+import { config, isProd } from './config.js';
 import { logger } from './lib/logger.js';
 import { requestId } from './middleware/requestId.js';
 import { notFoundHandler, errorHandler } from './middleware/errors.js';
 import systemRoutes from './modules/system/system.routes.js';
+import authRoutes from './modules/auth/auth.routes.js';
+import profileRoutes from './modules/profiles/profiles.routes.js';
+import companyRoutes from './modules/companies/companies.routes.js';
+import fileRoutes from './modules/files/files.routes.js';
+import adminRoutes from './modules/admin/admin.routes.js';
+import skillRoutes from './modules/skills/skills.routes.js';
+import devRoutes from './modules/dev/dev.routes.js';
+import { apiLimiter } from './middleware/rateLimit.js';
 
 const openapi = JSON.parse(readFileSync(new URL('../../../packages/contracts/openapi.json', import.meta.url)));
 
@@ -27,8 +35,14 @@ export function createApp() {
 
   app.get('/api/openapi.json', (_req, res) => res.json(openapi));
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapi));
-  app.use('/api', systemRoutes);
-  // Phase 2+: app.use('/api/auth', authRoutes); app.use('/api/jobs', jobRoutes); ...
+  app.use('/api', apiLimiter, systemRoutes);
+  app.use('/api/auth', authRoutes);
+  app.use('/api/me', profileRoutes);
+  app.use('/api/companies', companyRoutes);
+  app.use('/api/files', fileRoutes);
+  app.use('/api/skills', skillRoutes);
+  app.use('/api/admin', adminRoutes);
+  if (config.ENABLE_DEV_ROUTES === 'true' && !isProd) app.use('/api/dev', devRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

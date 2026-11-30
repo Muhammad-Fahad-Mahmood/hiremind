@@ -4,3 +4,8 @@ export { Company } from './Company.js';
 export { Job } from './Job.js';
 export { Application, STAGES, REJECTION_REASONS } from './Application.js';
 export { Interview } from './Interview.js';
+export { Session } from './Session.js';
+export { OneTimeToken } from './OneTimeToken.js';
+export { AuditLog } from './AuditLog.js';
+export { File } from './File.js';
+export { UnmappedSkill } from './UnmappedSkill.js';

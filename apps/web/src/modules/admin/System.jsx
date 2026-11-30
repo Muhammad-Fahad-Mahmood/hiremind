@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { api, isLive } from '../../api';
+import { Skeleton, EmptyState } from '../../components/ui';
 import { Pencil, Download, Send, Server, Database, Cpu, Mail, Check } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
 import { Card, CardHeader, Button, Badge, StatusBadge, Table, Th, Td, Modal, Field, Select, Toggle, Tabs, PageHeader, SearchInput, Bar, Pagination, usePaged, Segmented } from '../../components/ui';
@@ -126,6 +129,42 @@ export function NotificationsAdminPage() {
 }
 
 export function AuditPage() {
+  return isLive('audit') ? <LiveAuditPage /> : <MockAuditPage />;
+}
+
+const ROLE_FILTERS = [{ value: '', label: 'All actors' }, { value: 'admin', label: 'Super Admin' }, { value: 'recruiter:owner', label: 'Company Owner' }, { value: 'recruiter:recruiter', label: 'Recruiter' }, { value: 'recruiter:hiringManager', label: 'Hiring Manager' }, { value: 'student', label: 'Student' }, { value: 'system', label: 'System' }];
+
+function LiveAuditPage() {
+  const { toast } = useApp();
+  const [q, setQ] = useState('');
+  const [role, setRole] = useState('');
+  const [page, setPage] = useState(1);
+  const params = { q: q.trim() || undefined, actorRole: role || undefined, page, pageSize: 15 };
+  const { data, isLoading, error } = useQuery({ queryKey: ['admin', 'audit', params], queryFn: () => api.admin.audit(params), placeholderData: keepPreviousData });
+  const fmt = (iso) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Karachi', year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const exportCsv = () => {
+    const rows = [['Time (PKT)', 'Actor', 'Role', 'Action', 'Target', 'IP'], ...(data?.items || []).map((l) => [fmt(l.at), l.actor, l.role, l.action, l.target, l.ip || ''])];
+    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'audit-log.csv'; a.click();
+    toast('Exported this page of the audit log');
+  };
+  return (
+    <div className="space-y-5">
+      <PageHeader title="Audit logs" subtitle="Append-only record of sensitive actions. Retained for 2 years." actions={<Button icon={Download} onClick={exportCsv} disabled={!data?.items?.length}>Export CSV</Button>} />
+      <div className="flex flex-col gap-3 sm:flex-row"><SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Actor, action or target" className="flex-1" /><Select value={role} onChange={(v) => { setRole(v); setPage(1); }} options={ROLE_FILTERS} className="sm:w-52" /></div>
+      <Card>
+        {error ? <EmptyState title="Couldn’t load the audit log" body={error.message} /> : isLoading ? <div className="space-y-2 p-5">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-8 w-full" />)}</div> : !data.items.length ? <EmptyState title="No entries match" /> : (
+          <Table head={<><Th>Time (PKT)</Th><Th>Actor</Th><Th>Action</Th><Th>Target</Th><Th>IP</Th></>}>
+            {data.items.map((l) => <tr key={l.id}><Td className="whitespace-nowrap font-mono text-xs text-ink-600">{fmt(l.at)}</Td><Td><p className="font-medium">{l.actor}</p><p className="text-xs text-ink-500">{l.role}</p></Td><Td><code className={cx('rounded px-1.5 py-0.5 text-xs', /impersonate|suspend|hide|remove|delete/.test(l.action) ? 'bg-amber-50 text-amber-800' : 'bg-ink-100')}>{l.action}</code></Td><Td className="text-ink-700">{l.target}{l.meta?.reason && <span className="block text-xs text-ink-500">Reason: {l.meta.reason}</span>}</Td><Td className="font-mono text-xs text-ink-500">{l.ip || '—'}</Td></tr>)}
+          </Table>
+        )}
+        {data && <Pagination page={data.page} pages={data.pages} total={data.total} onChange={setPage} label="entries" />}
+      </Card>
+    </div>
+  );
+}
+
+function MockAuditPage() {
   const { toast } = useApp();
   const [q, setQ] = useState('');
   const [role, setRole] = useState('All');

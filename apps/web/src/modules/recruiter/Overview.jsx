@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Briefcase, Users, CalendarDays, Timer, ArrowRight, AlertTriangle, Sparkles, CheckCircle2 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { useApp } from '../../store/AppStore';
+import { useAuth } from '../../auth/AuthProvider';
 import { useApplicants, useMyJobs, RECRUITER } from './helpers';
 import { Card, CardHeader, Stat, AIPanel, Button, Avatar, Badge, StatusBadge } from '../../components/ui';
 import { MatchPill } from '../../components/ai/Match';
@@ -12,6 +13,7 @@ import { tierStyle } from '../../lib/matching';
 
 export default function Overview() {
   const { interviews } = useApp();
+  const { user } = useAuth();
   const jobs = useMyJobs();
   const all = useApplicants();
   const open = jobs.filter((j) => j.status === 'Open');
@@ -21,7 +23,7 @@ export default function Overview() {
 
   return (
     <div className="space-y-6">
-      <div><h1 className="h-page">Good evening, {RECRUITER.name.split(' ')[0]}</h1><p className="mt-1 text-sm text-ink-500">Nexora Technologies · {open.length} open jobs · {all.filter((x) => !['Rejected', 'Hired'].includes(x.app.stage)).length} active candidates</p></div>
+      <div><h1 className="h-page">Good evening, {(user?.name || RECRUITER.name).split(' ')[0]}</h1><p className="mt-1 text-sm text-ink-500">Nexora Technologies · {open.length} open jobs · {all.filter((x) => !['Rejected', 'Hired'].includes(x.app.stage)).length} active candidates</p></div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Open jobs" value={open.length} hint={`${jobs.filter((j) => j.status === 'Draft').length} draft`} icon={Briefcase} />
         <Stat label="New applicants (7 days)" value={thisWeek.length} delta="+18%" hint="vs last week" icon={Users} />

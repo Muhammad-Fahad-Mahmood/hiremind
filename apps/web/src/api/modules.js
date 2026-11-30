@@ -1,0 +1,64 @@
+// Live adapters, one object per backend module. Paths match packages/contracts/openapi.json.
+import { http, setAccessToken, refreshSession } from './http';
+
+const qs = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined && v !== '' && v !== null)).toString();
+
+export const auth = {
+  async login(email, password) { const r = await http('/auth/login', { method: 'POST', body: { email, password } }); setAccessToken(r.accessToken); return r; },
+  async register(body) { const r = await http('/auth/register', { method: 'POST', body }); setAccessToken(r.accessToken); return r; },
+  async restore() { const s = await refreshSession(); return s; },
+  async logout() { await http('/auth/logout', { method: 'POST' }).catch(() => {}); setAccessToken(null); },
+  async logoutAll() { await http('/auth/logout-all', { method: 'POST' }); setAccessToken(null); },
+  me: () => http('/auth/me'),
+  verifyEmail: (token) => http('/auth/verify-email', { method: 'POST', body: { token } }),
+  resendVerification: () => http('/auth/resend-verification', { method: 'POST' }),
+  forgotPassword: (email) => http('/auth/forgot-password', { method: 'POST', body: { email } }),
+  resetPassword: (token, password) => http('/auth/reset-password', { method: 'POST', body: { token, password } }),
+  changePassword: (currentPassword, newPassword) => http('/auth/change-password', { method: 'POST', body: { currentPassword, newPassword } }),
+};
+
+export const profiles = {
+  get: () => http('/me/profile'),
+  update: (patch) => http('/me/profile', { method: 'PATCH', body: patch }),
+  settings: (patch) => http('/me/settings', { method: 'PATCH', body: patch }),
+  async exportData() {
+    const res = await http('/me/export', { raw: true });
+    return res.blob();
+  },
+  deleteAccount: () => http('/me', { method: 'DELETE', body: { confirm: 'DELETE' } }),
+};
+
+export const skills = {
+  normalize: (list) => http('/skills/normalize', { method: 'POST', body: { skills: list } }),
+  search: (q) => http(`/skills/search?${qs({ q })}`),
+};
+
+export const companies = {
+  mine: () => http('/companies/me'),
+  update: (patch) => http('/companies/me', { method: 'PATCH', body: patch }),
+  submitVerification: (documentIds) => http('/companies/me/verification', { method: 'POST', body: { documentIds } }),
+  members: () => http('/companies/me/members'),
+  invite: (email, companyRole) => http('/companies/me/invitations', { method: 'POST', body: { email, companyRole } }),
+  revokeInvite: (id) => http(`/companies/me/invitations/${id}`, { method: 'DELETE' }),
+  setRole: (userId, companyRole) => http(`/companies/me/members/${userId}`, { method: 'PATCH', body: { companyRole } }),
+  remove: (userId) => http(`/companies/me/members/${userId}`, { method: 'DELETE' }),
+  invitation: (token) => http(`/companies/invitations/${encodeURIComponent(token)}`),
+  get: (id) => http(`/companies/${id}`),
+};
+
+export const files = {
+  upload(file, purpose) {
+    const fd = new FormData();
+    fd.append('purpose', purpose); fd.append('file', file);
+    return http('/files', { method: 'POST', body: fd });
+  },
+  url: (id) => http(`/files/${id}/url`),
+  remove: (id) => http(`/files/${id}`, { method: 'DELETE' }),
+};
+
+export const admin = {
+  users: (params) => http(`/admin/users?${qs(params)}`),
+  setStatus: (id, status, reason) => http(`/admin/users/${id}/status`, { method: 'PATCH', body: { status, reason } }),
+  impersonate: (id, reason) => http(`/admin/users/${id}/impersonate`, { method: 'POST', body: { reason } }),
+  audit: (params) => http(`/admin/audit?${qs(params)}`),
+};

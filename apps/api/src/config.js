@@ -10,6 +10,31 @@ const schema = z.object({
   AI_SERVICE_KEY: z.string().default('dev-internal-key'),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  // Public URL of the web app, used in email links
+  APP_URL: z.string().url().default('http://localhost:5173'),
+  // Auth — CHANGE BOTH SECRETS in production (32+ random characters)
+  JWT_ACCESS_SECRET: z.string().min(16).default('dev-access-secret-change-me'),
+  JWT_REFRESH_SECRET: z.string().min(16).default('dev-refresh-secret-change-me'),
+  ACCESS_TOKEN_TTL: z.string().default('15m'),
+  REFRESH_TOKEN_DAYS: z.coerce.number().default(7),
+  // Email: "log" prints emails (with their links) to the API console; "smtp" sends them (Mailpit in Docker)
+  MAIL_DRIVER: z.enum(['log', 'smtp', 'memory']).default('log'),
+  MAIL_FROM: z.string().default('HireMind AI <no-reply@hiremind.local>'),
+  SMTP_HOST: z.string().default('localhost'),
+  SMTP_PORT: z.coerce.number().default(1025),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  // File storage: "local" keeps files on disk (dev); "s3" uses S3 or MinIO
+  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  STORAGE_DIR: z.string().default('./uploads'),
+  FILE_URL_SECRET: z.string().min(16).default('dev-file-url-secret-change-me'),
+  S3_ENDPOINT: z.string().optional(),
+  S3_REGION: z.string().default('us-east-1'),
+  S3_BUCKET: z.string().default('hiremind'),
+  S3_ACCESS_KEY: z.string().optional(),
+  S3_SECRET_KEY: z.string().optional(),
+  // Test-only helper routes (/api/dev/*): never enable in production
+  ENABLE_DEV_ROUTES: z.enum(['true', 'false']).default('false'),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -19,3 +44,8 @@ if (!parsed.success) {
 }
 export const config = parsed.data;
 export const isTest = config.NODE_ENV === 'test';
+export const isProd = config.NODE_ENV === 'production';
+if (isProd && [config.JWT_ACCESS_SECRET, config.JWT_REFRESH_SECRET, config.FILE_URL_SECRET].some((v) => v.startsWith('dev-'))) {
+  console.error('Refusing to start: set JWT_ACCESS_SECRET, JWT_REFRESH_SECRET and FILE_URL_SECRET for production.');
+  process.exit(1);
+}

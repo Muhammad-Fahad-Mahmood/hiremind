@@ -101,8 +101,8 @@ export default function JobDetail() {
                     <ul className="mt-2 space-y-1.5">{relevantRoles.map((r) => <li key={r.title} className="rounded-md bg-white p-2 text-xs ring-1 ring-ink-100"><span className="font-medium">{r.title}, {r.company}</span><span className="text-ink-500"> — relevant: {job.focus.filter((f) => me.focus.includes(f)).join(', ') || 'partly'}</span></li>)}</ul>
                   </div>
                   <div>
-                    <div className="flex items-center justify-between"><span className="flex items-center gap-1.5 font-medium"><GraduationCap className="h-4 w-4" />Qualification</span><Badge tone={job.requirements.educationFields.includes(me.education[0].field) ? 'good' : 'warn'}>{job.requirements.educationFields.includes(me.education[0].field) ? 'Meets requirement' : 'Related field'}</Badge></div>
-                    <p className="mt-1 text-xs text-ink-600">Required: {job.requirements.educationLevel}’s in {job.requirements.educationFields.join(', ')}. You: {me.education[0].degree} {me.education[0].field}, {me.education[0].school} ({me.education[0].end}).</p>
+                    <div className="flex items-center justify-between"><span className="flex items-center gap-1.5 font-medium"><GraduationCap className="h-4 w-4" />Qualification</span><Badge tone={job.requirements.educationFields.includes(me.education[0]?.field) ? 'good' : 'warn'}>{job.requirements.educationFields.includes(me.education[0]?.field) ? 'Meets requirement' : me.education[0] ? 'Related field' : 'Not provided'}</Badge></div>
+                    <p className="mt-1 text-xs text-ink-600">Required: {job.requirements.educationLevel}’s in {job.requirements.educationFields.join(', ')}. You: {me.education[0] ? `${me.education[0].degree} ${me.education[0].field}, ${me.education[0].school} (${me.education[0].end})` : 'no education added to your profile yet'}.</p>
                   </div>
                 </div>
               )}
