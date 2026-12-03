@@ -31,7 +31,8 @@ export default function JobEditor() {
   const { id } = useParams();
   const nav = useNavigate();
   const { jobs, candidates, saveJob, newJobId, toast, myCompanyId } = useApp();
-  const existing = jobs.find((j) => j.id === id);
+  const found = jobs.find((j) => j.id === id);
+  const existing = found?.companyId === myCompanyId ? found : undefined; // never edit another company's job
   const [job, setJob] = useState(() => existing ? structuredClone(existing) : { ...structuredClone(blank), id: newJobId(), companyId: myCompanyId, status: 'Draft' });
   const [genOpen, setGenOpen] = useState(false);
   const [gen, setGen] = useState({ title: 'Software Engineer – Payments API', seniority: 'Mid-level', notes: 'Build settlement APIs\nWork with finance team\nNode.js, PostgreSQL' });
@@ -150,6 +151,7 @@ export default function JobEditor() {
     } catch { /* the store already showed the server's message */ } finally { setSaving(false); }
   };
 
+  if (id && !existing) return <p>Job not found.</p>;
   return (
     <div className="space-y-5">
       <button onClick={() => nav(-1)} className="flex items-center gap-1 text-sm text-ink-500 hover:text-ink-800"><ArrowLeft className="h-4 w-4" />Back</button>

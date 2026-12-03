@@ -20,7 +20,8 @@ export default function CandidateProfile() {
   const [tab, setTab] = useState('eval');
   const [reject, setReject] = useState(null);
   const [schedule, setSchedule] = useState(false);
-  if (!app) return <p>Application not found.</p>;
+  // Only applications to your own company's jobs (the browser also holds other companies' demo data).
+  if (!app || jobs.find((j) => j.id === app.jobId)?.companyId !== myCompanyId) return <p>Application not found.</p>;
   const job = jobs.find((j) => j.id === app.jobId);
   const cand = candidates.find((c) => c.id === app.candidateId);
   const ev = evaluate(cand, job);
