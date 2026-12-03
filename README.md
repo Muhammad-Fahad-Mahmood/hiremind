@@ -12,7 +12,9 @@ Final Year Project, built in 12 phases — see `docs/PROGRESS.md` for where the 
 
 ## Quick start (no Docker)
 
-Requirements: Node 20+, Python 3.11+, a MongoDB database (Atlas free tier works).
+Requirements: Node 20+, Python 3.11+, a MongoDB database (Atlas free tier works), and **Tesseract OCR** for scanned
+resumes (`sudo apt install tesseract-ocr` · `brew install tesseract` · Windows: install from
+https://github.com/UB-Mannheim/tesseract/wiki and add it to PATH). Without Tesseract everything works except scanned PDFs.
 
 ```bash
 npm install
@@ -26,10 +28,36 @@ npm run seed        # loads the demo data set into MongoDB
 npm run dev:all     # web :5173 · api :4000 · ai :8000
 ```
 
-On Windows, or if `python` isn't the venv's Python, run the AI service in a second terminal instead:
-`cd services/ai && .venv\Scripts\python -m uvicorn app.main:app --reload --port 8000`.
+`npm run dev:all` starts the AI service with `services/ai/.venv`'s Python automatically (Windows included).
+
+### If resume parsing fails with "AI service unreachable"
+1. Open http://127.0.0.1:8000/health. No answer means the AI service isn't running: look at the `[ai]` lines in the
+   `npm run dev:all` output (usually a missing venv or missing packages; reinstall with
+   `services/ai/.venv/bin/pip install -r services/ai/requirements-dev.txt`, or `services\ai\.venv\Scripts\pip ...` on Windows).
+2. The health page's `"parsing"` shows `pdf`, `docx` and `ocr`. `"ocr": false` means Tesseract isn't installed (only scanned
+   PDFs need it).
+3. In `apps/api/.env`, use `AI_SERVICE_URL=http://127.0.0.1:8000` (not `localhost`: Node can resolve it to IPv6, which uvicorn
+   doesn't listen on).
+4. Then press **Try again** on the failed resume.
 
 Open http://localhost:5173 — the status bar on the home page should show **API online · Database up · AI service up**.
+
+### AI provider (resume parsing)
+
+Resume parsing works without any key: `LLM_PROVIDER=mock` (default) uses the rule-based extractor. To add AI structuring,
+set in `services/ai/.env` (never commit this file or paste keys anywhere):
+
+```
+LLM_PROVIDER=anthropic      # or openai / gemini
+ANTHROPIC_API_KEY=...       # or OPENAI_API_KEY / GEMINI_API_KEY
+```
+Restart the AI service. The review screen then says “Parsed with AI (anthropic)” instead of “Rule-based extraction”.
+If the provider fails, parsing falls back to the rules automatically.
+
+### Optional: better semantic embeddings
+
+`pip install -r services/ai/requirements-embeddings.txt` (into the venv) adds the bge-small model (about 130 MB, downloaded once).
+Without it, the AI service uses a built-in embedder; everything still works.
 
 ### Demo accounts
 
@@ -61,7 +89,7 @@ npm run test:all                                   # API + web unit tests + AI s
 MONGODB_URI_TEST=<uri> npm test -w @hiremind/api   # also runs database tests (seed)
 npm run test:e2e                                   # Playwright: signs in, opens every page, runs journeys
 #   needs the full stack running with test settings, e.g. in apps/api/.env:
-#   ENABLE_DEV_ROUTES=true MAIL_DRIVER=memory AUTH_RATE_LIMIT=1000, then npm run seed && npm run dev:all
+#   ENABLE_DEV_ROUTES=true MAIL_DRIVER=memory AUTH_RATE_LIMIT=1000 API_RATE_LIMIT=100000, then npm run seed && npm run dev:all
 #   or let Playwright start the API + AI service itself: E2E_BACKEND=start E2E_MONGODB_URI=<uri> npm run test:e2e
 #   no Playwright browsers? CHROME_PATH=/path/to/chrome npm run test:e2e
 ```
@@ -76,3 +104,5 @@ can override the default. Each phase switches more modules to live.
 | --- | --- |
 | Phase 2 | sign-in & accounts, student profile & settings, company & team, admin users, audit log |
 | Phase 3 | jobs (search, detail, create/publish), applications (apply, withdraw, stage moves), saved jobs, live notifications |
+| Phase 4 | resumes: upload, live parsing progress, review and confirm into the profile, download; recruiter resume tab |
+| Phase 5 | match scores from the AI service (cached, re-scored on edits); job editor AI: paste-a-JD extraction, Generate with AI, bias check, talent pool preview |

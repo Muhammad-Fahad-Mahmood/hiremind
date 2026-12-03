@@ -6,10 +6,13 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(4000),
   MONGODB_URI: z.string().default('mongodb://localhost:27017/hiremind'),
-  AI_SERVICE_URL: z.string().url().default('http://localhost:8000'),
+  // 127.0.0.1, not localhost: Node may resolve localhost to IPv6 (::1) while uvicorn listens on IPv4 only.
+  AI_SERVICE_URL: z.string().url().default('http://127.0.0.1:8000'),
   AI_SERVICE_KEY: z.string().default('dev-internal-key'),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  // Time zone for calendar dates shown to users (job posted, applied on, uploaded)
+  APP_TIMEZONE: z.string().default('Asia/Karachi'),
   // Public URL of the web app, used in email links
   APP_URL: z.string().url().default('http://localhost:5173'),
   // Auth — CHANGE BOTH SECRETS in production (32+ random characters)
@@ -33,6 +36,12 @@ const schema = z.object({
   S3_BUCKET: z.string().default('hiremind'),
   S3_ACCESS_KEY: z.string().optional(),
   S3_SECRET_KEY: z.string().optional(),
+  // Background jobs. With REDIS_URL, queues use BullMQ (Redis) and a separate worker process may run them;
+  // without it, an in-process queue with the same retries is used (fine for local development).
+  REDIS_URL: z.string().optional(),
+  RUN_WORKER: z.enum(['true', 'false']).default('true'), // run queue workers inside the API process
+  QUEUE_BACKOFF_MS: z.coerce.number().default(2000),
+  PARSE_TIMEOUT_MS: z.coerce.number().default(120000),
   // Test-only helper routes (/api/dev/*): never enable in production
   ENABLE_DEV_ROUTES: z.enum(['true', 'false']).default('false'),
 });

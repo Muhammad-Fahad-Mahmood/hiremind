@@ -15,7 +15,7 @@ const explain = {
 
 export function MatchScore({ match, size = 88, showTier = true }) {
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-4" data-testid="match-score" data-total={match.total}>
       <ScoreRing value={match.total} size={size} stroke={size > 70 ? 8 : 6} label="match" />
       {showTier && (
         <div>

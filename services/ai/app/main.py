@@ -1,10 +1,14 @@
 """HireMind AI service (FastAPI). Called only by the Node API, never by browsers."""
+import logging
 import uuid
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
+from app.parsing.capabilities import capabilities
+from app.routes_ai import router as ai_router
+from app.routes_parse import router as parse_router
 from app.routes_skills import router as skills_router
 
 settings = get_settings()
@@ -24,11 +28,18 @@ async def internal_auth_and_request_id(request: Request, call_next):
 
 
 app.include_router(skills_router)
+app.include_router(parse_router)
+app.include_router(ai_router)
+
+
+_missing = [k for k, ok in capabilities().items() if not ok]
+if _missing:
+    logging.getLogger("uvicorn.error").warning("Resume parsing is missing: %s (see README: pip install -r requirements.txt, Tesseract for OCR)", ", ".join(_missing))
 
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "version": settings.version, "llmProvider": settings.llm_provider}
+    return {"status": "ok", "version": settings.version, "llmProvider": settings.llm_provider, "parsing": capabilities()}
 
 
 @app.get("/v1/ping")

@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HireMind AI API",
-    "version": "0.3.0",
+    "version": "0.5.0",
     "description": "Public REST API used by the HireMind web app. Every error has the shape { error: { code, message, details?, requestId } }. Each phase adds its module's paths here before implementing them."
   },
   "servers": [
@@ -1632,7 +1632,7 @@
         "tags": [
           "Jobs"
         ],
-        "summary": "Publish, pause or close (permission: job.publish). Publishing needs a verified company and at least one must-have skill.",
+        "summary": "Publish, pause or close (permission: job.publish). Publishing needs a verified company, at least one must-have skill, requirements confirmed by the recruiter (requirementsConfirmed: true on create/update; changing requirements clears it) and no discriminatory wording.",
         "responses": {
           "200": {
             "description": "OK"
@@ -2364,6 +2364,719 @@
           }
         ]
       }
+    },
+    "/resumes": {
+      "get": {
+        "tags": [
+          "Resumes"
+        ],
+        "summary": "Your resume versions, newest first (permission: profile.manage)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Resumes"
+        ],
+        "summary": "Upload a resume (PDF or DOCX, max 5 MB, max 10 versions). Parsed in the background; progress arrives over Socket.IO as 'resume.progress' {resumeId, step: uploaded|extracting|structuring|validating|done|failed} and the final record as 'resume'.",
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/resumes/{id}": {
+      "get": {
+        "tags": [
+          "Resumes"
+        ],
+        "summary": "One resume with the full parser output",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or not yours)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Resumes"
+        ],
+        "summary": "Delete a version and its file; the newest remaining becomes default",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or not yours)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/resumes/{id}/default": {
+      "patch": {
+        "tags": [
+          "Resumes"
+        ],
+        "summary": "Make this the default resume",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or not yours)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/resumes/{id}/file": {
+      "get": {
+        "tags": [
+          "Resumes"
+        ],
+        "summary": "Short-lived download link for the original file",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or not yours)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/resumes/{id}/reparse": {
+      "post": {
+        "tags": [
+          "Resumes"
+        ],
+        "summary": "Parse again (e.g. after a failure)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or not yours)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/resumes/{id}/confirm": {
+      "post": {
+        "tags": [
+          "Resumes"
+        ],
+        "summary": "Confirm (and correct) the extracted fields: they are written to your profile and stored as corrections",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or not yours)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Same fields as PATCH /me/profile"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/applications/{id}/resume": {
+      "get": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "The resume an applicant applied with, parsed, plus a download link (permission: applicant.view, your company only)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or not yours)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/me/matches": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "summary": "Your match scores for every open job and every job you applied to (or the given jobIds). Cached per profile and job version; null when the AI service is unavailable (the web app then scores locally with the same formula). Recomputed in the background after edits; open tabs get a 'matches.updated' socket event.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jobIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 500
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/jd/parse": {
+      "post": {
+        "tags": [
+          "Job AI"
+        ],
+        "summary": "Extract structured requirements (C2) from a pasted job description, with quality and bias checks (permission: job.create)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "503": {
+            "description": "AI service unavailable (the job can still be written by hand)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 20
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/jd/generate": {
+      "post": {
+        "tags": [
+          "Job AI"
+        ],
+        "summary": "Draft a job description from a title, seniority and notes (LLM, or a template without a provider)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "503": {
+            "description": "AI service unavailable (the job can still be written by hand)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "seniority": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/jd/check": {
+      "post": {
+        "tags": [
+          "Job AI"
+        ],
+        "summary": "Quality score and bias findings for a job description; severity 'block' wording cannot be published",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "503": {
+            "description": "AI service unavailable (the job can still be written by hand)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "responsibilities": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "mustHave": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "salaryMin": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/jd/pool": {
+      "post": {
+        "tags": [
+          "Job AI"
+        ],
+        "summary": "Talent pool preview: how many students who opted into the talent pool would score Strong / Possible for these requirements (counts only)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "503": {
+            "description": "AI service unavailable (the job can still be written by hand)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "requirements"
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2654,6 +3367,53 @@
             "format": "date-time"
           }
         }
+      },
+      "Resume": {
+        "type": "object",
+        "description": "Resume version. state: queued|parsing|parsed|failed. parsed (full) is the AI parser output: contact, headline, summary, skills, experience, education, projects, certifications, confidence, warnings, meta.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "parsing",
+              "parsed",
+              "failed"
+            ]
+          },
+          "step": {
+            "type": "string",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "parse": {
+            "type": "object",
+            "nullable": true
+          },
+          "parsed": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "Match": {
+        "type": "object",
+        "description": "Explainable match (C4): total 0\u2013100, tier Strong/Possible/Weak, optional cap reason, components [{key,label,score,weight,evidence}], skills [{skill,status: match|related|missing,via,must,evidence}], matched, missing, missingMust, years, locationOk, overqualified, engineVersion."
       }
     },
     "securitySchemes": {

@@ -15,7 +15,7 @@ describe('GET /api/health', () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ status: 'ok', db: expect.stringMatching(/up|down/), ai: expect.stringMatching(/up|down/) });
-    expect(res.body.version).toBe('0.3.0');
+    expect(res.body.version).toBe('0.5.0');
   });
   it('sets a request id, and keeps a valid incoming one', async () => {
     const a = await request(app).get('/api/health');

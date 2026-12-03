@@ -59,9 +59,13 @@ test('a recruiter duplicates a job and publishes it; a student finds it by keywo
   await recruiter.getByRole('button', { name: 'Actions for Frontend Engineer (React)' }).first().click();
   await recruiter.getByRole('button', { name: 'Duplicate' }).click();
   await expect(recruiter.getByText('Draft copy created')).toBeVisible();
+  // A copy is a new job: its requirements must be confirmed in the editor before it can go live.
   await recruiter.getByRole('button', { name: 'Actions for Frontend Engineer (React) (copy)' }).first().click();
+  await recruiter.getByRole('button', { name: 'Edit job' }).click();
+  await expect(recruiter.getByRole('button', { name: 'Publish' })).toBeDisabled();
+  await recruiter.getByLabel(/I’ve reviewed these requirements/).check();
   await recruiter.getByRole('button', { name: 'Publish' }).click();
-  await expect(recruiter.getByText('Job is live')).toBeVisible();
+  await expect(recruiter.getByText(/Job published/)).toBeVisible();
 
   const student = await newPage(browser);
   await signInAs(student, 'student');
@@ -86,6 +90,6 @@ test('a hiring manager can’t publish: the server refuses with a clear message 
   await go(page, '/recruiter/jobs');
   await page.getByRole('button', { name: /Actions for Data Analyst/ }).first().click();
   await page.getByRole('button', { name: 'Publish' }).click();
-  await expect(page.getByText('You do not have permission to do this')).toBeVisible();
+  await expect(page.getByText('You do not have permission to do this')).toBeVisible(); // permission is checked before anything else
   await expect(page.locator('main')).toContainText('Draft');
 });

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Pencil, Plus, MapPin, Mail, Phone, Globe, X, GraduationCap, Award, Briefcase, FolderGit2, Sparkles } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
 import { Card, CardHeader, Button, Avatar, Tabs, Modal, Field, Badge, AITag, Toggle, SkillChip } from '../../components/ui';
@@ -11,7 +12,9 @@ const TAXONOMY = { reactjs: 'React', 'react.js': 'React', nodejs: 'Node.js', nod
 const normalize = (raw) => TAXONOMY[raw.trim().toLowerCase()] || raw.trim().replace(/\b\w/g, (c) => c.toUpperCase());
 
 export default function Profile() {
-  const { me, updateCandidate, toast } = useApp();
+  const { me, updateCandidate, toast, resumes } = useApp();
+  // Latest resume the student confirmed into their profile (live), or the prototype's demo resume.
+  const filledFrom = isLive('resumes') ? [...resumes].filter((r) => r.confirmedAt).sort((a, b) => b.confirmedAt.localeCompare(a.confirmedAt))[0] : me.id === 'cand-001' ? { name: 'resume v3', parse: { fields: 31, confidence: 0.94 } } : null;
   const [tab, setTab] = useState('experience');
   const [editBasics, setEditBasics] = useState(false);
   const [addExp, setAddExp] = useState(false);
@@ -27,7 +30,7 @@ export default function Profile() {
     if (isLive('profiles')) {
       // The API normalizes skills through the AI taxonomy and returns what each input mapped to.
       try {
-        const r = await updateCandidate(me.id, { skills: [...me.skills, typed] });
+        const r = await updateCandidate(me.id, (c) => ({ skills: [...new Set([...c.skills, typed])] }));
         const hit = r?.normalization?.results?.find((x) => x.input.trim() === typed);
         const name = hit?.canonical || typed;
         setLastNorm(hit?.status === 'unmapped' ? `“${typed}” isn’t in the skill taxonomy yet — saved as typed and sent for review` : hit?.status === 'unavailable' ? 'AI service offline — saved as typed' : typed !== name ? `“${typed}” → ${name}` : null);
@@ -36,7 +39,7 @@ export default function Profile() {
       return;
     }
     const n = normalize(typed);
-    if (!me.skills.includes(n)) updateCandidate(me.id, { skills: [...me.skills, n] });
+    if (!me.skills.includes(n)) updateCandidate(me.id, (c) => ({ skills: [...new Set([...c.skills, n])] })).catch(() => {});
     setLastNorm(typed !== n ? `“${typed}” → ${n}` : null);
     toast(`${n} added · match scores updated`, 'ai');
   };
@@ -62,7 +65,7 @@ export default function Profile() {
             </div>
             <p className="mt-3 max-w-3xl text-sm text-ink-700">{me.summary}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-500">
-              {isLive('resumes') || me.id === 'cand-001' ? <><AITag>Auto-filled from resume v3</AITag><span>31 fields extracted · 94% parse confidence · {yearsOfExperience(me)} yrs experience computed</span></> : <span>{me.experience.length ? `${yearsOfExperience(me)} yrs experience computed from your roles` : 'Add your experience, or upload a resume to fill your profile automatically (coming in Phase 4).'}</span>}
+              {filledFrom ? <><AITag>Filled from {filledFrom.name}</AITag><span>{filledFrom.parse ? `${filledFrom.parse.fields} fields extracted · ${Math.round(filledFrom.parse.confidence * 100)}% parse confidence · ` : ''}{yearsOfExperience(me)} yrs experience computed</span></> : <span>{me.experience.length ? `${yearsOfExperience(me)} yrs experience computed from your roles` : <>Add your experience, or <Link to="/student/resumes" className="text-brand-700 underline">upload a resume</Link> to fill your profile automatically.</>}</span>}
             </div>
           </div>
         </div>
@@ -81,7 +84,7 @@ export default function Profile() {
                   <div className="flex flex-wrap justify-between gap-2"><div><p className="font-medium">{e.title}</p><p className="text-sm text-ink-600">{e.company} · {e.location}</p></div><span className="text-xs text-ink-500">{fmtMonth(e.start)} – {fmtMonth(e.end)}</span></div>
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-700">{e.bullets.map((b) => <li key={b}>{b}</li>)}</ul>
                 </div>
-                <button className="self-start rounded p-1 text-ink-400 hover:bg-ink-100" onClick={() => { updateCandidate(me.id, { experience: me.experience.filter((_, j) => j !== i) }); toast('Experience removed'); }}><X className="h-4 w-4" /></button>
+                <button className="self-start rounded p-1 text-ink-400 hover:bg-ink-100" onClick={() => { updateCandidate(me.id, (c) => ({ experience: c.experience.filter((_, j) => j !== i) })).catch(() => {}); toast('Experience removed'); }}><X className="h-4 w-4" /></button>
               </div>
             ))}
           </div>
@@ -107,7 +110,7 @@ export default function Profile() {
               <div className="flex flex-wrap gap-2">
                 {me.skills.map((s) => (
                   <span key={s} className="group inline-flex items-center gap-1 rounded-md bg-ink-50 px-2 py-1 text-sm ring-1 ring-ink-200">{s}
-                    <button onClick={() => updateCandidate(me.id, { skills: me.skills.filter((x) => x !== s) })} className="text-ink-400 hover:text-rose-600"><X className="h-3 w-3" /></button>
+                    <button onClick={() => updateCandidate(me.id, (c) => ({ skills: c.skills.filter((x) => x !== s) })).catch(() => {})} className="text-ink-400 hover:text-rose-600"><X className="h-3 w-3" /></button>
                   </span>
                 ))}
               </div>
@@ -155,7 +158,7 @@ export default function Profile() {
       <Modal open={addExp} onClose={() => setAddExp(false)} title="Add experience"
         footer={<><Button onClick={() => setAddExp(false)}>Cancel</Button><Button variant="primary" disabled={!exp.title || !exp.company || !/^\d{4}-\d{2}$/.test(exp.start) || (exp.end && !/^\d{4}-\d{2}$/.test(exp.end))} onClick={async () => {
           try {
-            await updateCandidate(me.id, { experience: [{ ...exp, end: exp.end || null, bullets: exp.bullets.split('\n').filter(Boolean) }, ...me.experience] });
+            await updateCandidate(me.id, (c) => ({ experience: [{ ...exp, end: exp.end || null, bullets: exp.bullets.split('\n').filter(Boolean) }, ...c.experience] }));
             setAddExp(false); toast('Experience added');
           } catch { /* error toast shown */ }
         }}>Add experience</Button></>}>

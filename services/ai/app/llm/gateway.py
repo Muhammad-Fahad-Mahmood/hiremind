@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
@@ -15,20 +16,18 @@ from typing import Any, Protocol
 from pydantic import BaseModel, ValidationError
 
 from app.config import Settings, get_settings
+from app.llm.providers import AnthropicProvider, GeminiProvider, LLMError, OpenAIProvider, RetryableError
 from app.llm.redact import redact
 
 RECORDINGS = Path(__file__).parent / "recordings"
-
-
-class LLMError(RuntimeError):
-    pass
+__all__ = ["Gateway", "LLMError", "LLMResult", "MockProvider", "Prompt", "build_provider", "get_gateway"]
 
 
 class Provider(Protocol):
     name: str
     model: str
 
-    def complete(self, prompt_id: str, system: str, user: str) -> str: ...
+    def complete(self, prompt_id: str, system: str, user: str, schema: dict | None = None) -> str: ...
 
 
 class MockProvider:
@@ -41,7 +40,7 @@ class MockProvider:
     name = "mock"
     model = "mock-1"
 
-    def complete(self, prompt_id: str, system: str, user: str) -> str:
+    def complete(self, prompt_id: str, system: str, user: str, schema: dict | None = None) -> str:
         path = RECORDINGS / f"{prompt_id}.json"
         if not path.exists():
             raise LLMError(f"No recording for prompt '{prompt_id}'")
@@ -54,10 +53,17 @@ class MockProvider:
 
 
 def build_provider(settings: Settings) -> Provider:
-    if settings.llm_provider == "mock":
-        return MockProvider()
-    # Real providers (Anthropic / OpenAI / Gemini) are implemented in Phase 4.
-    raise LLMError(f"Provider '{settings.llm_provider}' is not wired yet; use LLM_PROVIDER=mock")
+    model = settings.llm_model or None
+    match settings.llm_provider:
+        case "mock":
+            return MockProvider()
+        case "anthropic":
+            return AnthropicProvider(settings.anthropic_api_key or "", model, settings.llm_timeout)
+        case "openai":
+            return OpenAIProvider(settings.openai_api_key or "", model, settings.llm_timeout)
+        case "gemini":
+            return GeminiProvider(settings.gemini_api_key or "", model, settings.llm_timeout)
+    raise LLMError(f"Unknown LLM_PROVIDER '{settings.llm_provider}'. Use mock, anthropic, openai or gemini.")
 
 
 @dataclass
@@ -84,9 +90,12 @@ class LLMResult:
 
 
 class Gateway:
-    def __init__(self, provider: Provider | None = None, max_retries: int = 2):
+    CACHE_SIZE = 500
+
+    def __init__(self, provider: Provider | None = None, max_retries: int = 2, backoff: float = 0.8):
         self.provider = provider or build_provider(get_settings())
         self.max_retries = max_retries
+        self.backoff = backoff
         self._cache: dict[str, LLMResult] = {}
 
     def run(self, prompt: Prompt, schema: type[BaseModel] | None = None, redact_pii: bool = True, **variables: Any) -> LLMResult:
@@ -98,14 +107,34 @@ class Gateway:
             hit = self._cache[input_hash]
             return LLMResult(**{**hit.__dict__, "cached": True})
 
+        json_schema = schema.model_json_schema() if schema else None
         last_error: Exception | None = None
-        for _ in range(self.max_retries + 1):
+        started = time.monotonic()
+        for attempt in range(self.max_retries + 1):
             try:
-                raw = self.provider.complete(prompt.id, prompt.system, user)
+                raw = self.provider.complete(prompt.id, prompt.system, user, json_schema)
                 output = schema.model_validate_json(raw).model_dump() if schema else raw
-                result = LLMResult(output, self.provider.name, self.provider.model, prompt.id, prompt.version, input_hash)
+                result = LLMResult(output, self.provider.name, self.provider.model, prompt.id, prompt.version, input_hash,
+                                   meta={"attempts": attempt + 1, "ms": round((time.monotonic() - started) * 1000)})
+                if len(self._cache) >= self.CACHE_SIZE:
+                    self._cache.pop(next(iter(self._cache)))
                 self._cache[input_hash] = result
                 return result
-            except (ValidationError, json.JSONDecodeError) as e:  # invalid structured output: retry
+            except (ValidationError, json.JSONDecodeError) as e:  # invalid structured output: ask again
                 last_error = e
-        raise LLMError(f"Prompt '{prompt.id}' failed schema validation after retries: {last_error}")
+            except RetryableError as e:  # timeout, rate limit, server error: back off, then retry
+                last_error = e
+                if attempt < self.max_retries:
+                    time.sleep(self.backoff * (2 ** attempt))
+        raise LLMError(f"Prompt '{prompt.id}' failed after {self.max_retries + 1} attempts: {last_error}")
+
+
+_gateway: Gateway | None = None
+
+
+def get_gateway() -> Gateway:
+    """One shared gateway per process, so the input-hash cache works across requests."""
+    global _gateway
+    if _gateway is None:
+        _gateway = Gateway()
+    return _gateway

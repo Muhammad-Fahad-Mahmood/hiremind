@@ -22,6 +22,8 @@ import companyJobRoutes from './modules/jobs/company-jobs.routes.js';
 import applicationRoutes from './modules/applications/applications.routes.js';
 import studentListRoutes from './modules/applications/me.routes.js';
 import notificationRoutes from './modules/notifications/notifications.routes.js';
+import resumeRoutes from './modules/resumes/resumes.routes.js';
+import { meMatches, aiRoutes } from './modules/matching/matching.routes.js';
 import devRoutes from './modules/dev/dev.routes.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 
@@ -42,11 +44,13 @@ export function createApp() {
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapi));
   app.use('/api', apiLimiter, systemRoutes);
   app.use('/api/auth', authRoutes);
-  app.use('/api/me', profileRoutes, studentListRoutes);
+  app.use('/api/me', profileRoutes, studentListRoutes, meMatches);
   app.use('/api/companies', companyJobRoutes, companyRoutes);
   app.use('/api/jobs', jobRoutes);
   app.use('/api/applications', applicationRoutes);
   app.use('/api/notifications', notificationRoutes);
+  app.use('/api/resumes', resumeRoutes);
+  app.use('/api/ai', aiRoutes);
   app.use('/api/files', fileRoutes);
   app.use('/api/skills', skillRoutes);
   app.use('/api/admin', adminRoutes);

@@ -30,11 +30,14 @@ export const api = {
     if (role === 'student' && isLive('applications')) {
       tasks.push(live.applications.mine().then((r) => { data.liveApplications = r.applications; data.applicationJobs = r.jobs; }));
     }
+    if (role === 'student' && isLive('resumes')) {
+      tasks.push(live.resumes.list().then(({ resumes }) => { data.resumes = resumes; }));
+    }
     if (role === 'recruiter' && isLive('jobs')) {
       tasks.push(live.jobs.mine().then(({ jobs }) => { data.liveJobs = jobs; }));
     }
     if (role === 'recruiter' && isLive('applications') && user.permissions?.includes('applicant.view')) {
-      tasks.push(live.applications.company().then((r) => { data.liveApplications = r.applications; data.applicantProfiles = r.candidates; }));
+      tasks.push(live.applications.company().then((r) => { data.liveApplications = r.applications; data.applicantProfiles = r.candidates; data.applicantMatches = r.matches || {}; }));
     }
     if (isLive('notifications')) {
       tasks.push(live.notifications.list().then(({ notifications }) => { data.notifications = { ...data.notifications, [role]: notifications }; }));
