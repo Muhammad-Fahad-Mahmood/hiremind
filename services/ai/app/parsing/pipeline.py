@@ -150,6 +150,28 @@ def normalize_skills(skills: list[str]) -> tuple[list[str], list[str]]:
     return out, unmapped
 
 
+INJECTION = re.compile(
+    r"\b(?:ignore|disregard|forget)\b[^.\n]{0,30}\b(?:previous|prior|above|all)\b[^.\n]{0,20}\b(?:instructions?|prompts?|rules)\b"
+    r"|\b(?:you are|act as)\b[^.\n]{0,20}\b(?:an? )?(?:ai|assistant|language model|recruiter bot)\b"
+    r"|\b(?:rank|rate|score|mark)\b[^.\n]{0,30}\b(?:this|the) (?:candidate|applicant|resume)\b[^.\n]{0,30}\b(?:highest|top|first|100|10/10|perfect|best)\b"
+    r"|\b(?:system prompt|hidden instruction)s?\b", re.IGNORECASE)
+
+
+def integrity(ex: Extracted) -> dict:
+    """Text a human reader can't see, and instructions aimed at an AI screener. Hidden text is never used for matching;
+    the API raises a risk flag for an admin, it doesn't penalise the candidate on its own."""
+    hidden = " ".join(ex.hidden)
+    injections = sorted({m.group(0).strip() for m in INJECTION.finditer(hidden + "\n" + ex.text)})
+    findings = []
+    if ex.hidden:
+        words = len(hidden.split())
+        findings.append(f"{words} word{'s' if words != 1 else ''} of hidden text (white, tiny or off-page) were found and ignored.")
+    if injections:
+        findings.append("The resume contains instructions aimed at an AI screener.")
+    return {"hiddenText": hidden[:1000], "hiddenWords": len(hidden.split()), "injections": injections[:5],
+            "suspicious": bool(injections) or len(hidden.split()) >= 5, "findings": findings}
+
+
 def parse(data: bytes, gateway: Gateway | None = None) -> dict:
     steps: list[dict] = []
     t0 = time.monotonic()
@@ -200,6 +222,7 @@ def parse(data: bytes, gateway: Gateway | None = None) -> dict:
         "fields": filled,
         "layout": layout_facts(ex.lines, ex.method, ex.pages, ex.columns, ex.unreadable_glyphs),
         "warnings": warnings,
+        "integrity": integrity(ex),
         "meta": {**meta, "parserVersion": PARSER_VERSION, "extraction": ex.method, "pages": ex.pages, "columns": ex.columns,
                  "ms": round((time.monotonic() - t0) * 1000), "steps": steps},
     }

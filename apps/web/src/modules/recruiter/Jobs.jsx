@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Plus, MoreHorizontal, Pencil, Eye, Pause, Play, XCircle, Copy, Briefcase } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
 import { useApplicants, useMyJobs } from './helpers';
-import { Card, Button, StatusBadge, Segmented, Menu, Table, Th, Td, SearchInput, PageHeader, EmptyState, Modal } from '../../components/ui';
+import { Card, Button, Badge, StatusBadge, Segmented, Menu, Table, Th, Td, SearchInput, PageHeader, EmptyState, Modal } from '../../components/ui';
 import { fmtDate, salaryRange, daysUntil } from '../../lib/format';
 
 export default function Jobs() {
@@ -33,7 +33,7 @@ export default function Jobs() {
               return (
                 <tr key={j.id} className="cursor-pointer hover:bg-ink-50/60" onClick={() => nav(`/recruiter/jobs/${j.id}`)}>
                   <Td><p className="font-medium">{j.title}</p><p className="text-xs text-ink-500">{j.department} · {j.location} · {j.workMode} · {salaryRange(j.salary)}</p></Td>
-                  <Td><StatusBadge status={j.status} /></Td>
+                  <Td><StatusBadge status={j.status} />{j.moderation?.label && <span className="mt-1 block"><Badge tone={j.moderation.status === 'pending' ? 'info' : 'bad'}>{j.moderation.label}</Badge></span>}</Td>
                   <Td className="font-medium">{apps.length}</Td>
                   <Td>
                     <div className="flex items-center gap-1 text-xs">
@@ -50,7 +50,7 @@ export default function Jobs() {
                       ...(j.status === 'Closed' ? [] : [{ label: 'Edit job', icon: Pencil, onClick: () => nav(`/recruiter/jobs/${j.id}/edit`) }]),
                       ...(j.status === 'Closed' ? [] : [j.status === 'Open'
                         ? { label: 'Pause', icon: Pause, onClick: () => setJobStatus(j.id, 'Paused').then(() => toast('Job paused — hidden from search')).catch(() => {}) }
-                        : { label: j.status === 'Draft' ? 'Publish' : 'Reopen', icon: Play, onClick: () => setJobStatus(j.id, 'Open').then(() => toast('Job is live')).catch(() => {}) }]),
+                        : { label: j.status === 'Draft' ? 'Publish' : 'Reopen', icon: Play, onClick: () => setJobStatus(j.id, 'Open').then((r) => toast(r?.moderation?.status === 'pending' ? 'Job published · under review before students can see it' : 'Job is live')).catch(() => {}) }]),
                       { label: 'Duplicate', icon: Copy, onClick: () => saveJob({ ...j, id: newJobId(), title: `${j.title} (copy)`, status: 'Draft', posted: null, requirementsConfirmed: false }).then(() => toast('Draft copy created')).catch(() => {}) },
                       ...(j.status === 'Closed' ? [] : ['-', { label: 'Close job', icon: XCircle, danger: true, onClick: () => setClosing(j) }]),
                     ]} />

@@ -150,9 +150,17 @@ def extract_rules(text: str, title: str = "") -> dict:
     city = CITY_RX.search(text)
     focus = [k for k, rx in FOCUS.items() if re.search(rx, f"{title}\n{text}", re.IGNORECASE)][:5]
     intro = [ln for ln in sec.get("intro", []) if not BULLET.match(ln) and len(ln.split()) > 6]
+    # Prose that isn't a skill list (e.g. how to apply, conditions, pay terms) is kept, not silently dropped: it goes to
+    # students as part of the summary, and it is what the job-risk check reads (Phase 9: a fee demand written under
+    # "Requirements" used to disappear here).
+    extra = [BULLET.sub("", ln).strip() for k in ("must", "nice", "benefits", "about") for ln in sec.get(k, [])
+             if len(ln.split()) >= 10 and not jd_skills([ln])]
+    summary = " ".join(intro)
+    if extra:
+        summary = f"{summary}\n\n{' '.join(extra)}".strip()
     return {
         "title": title or (lines[0] if lines and len(lines[0].split()) <= 10 else ""),
-        "summary": " ".join(intro)[:1200],
+        "summary": summary[:2000],
         "responsibilities": clean(sec.get("responsibilities", []))[:12],
         "requirements": {"mustHave": must[:12], "niceToHave": nice[:15], "minYears": min(years) if years else 0, "educationLevel": edu_level, "educationFields": fields},
         "seniority": _seniority(title, text), "workMode": work_mode, "location": city.group(1) if city and city.group(1) != "Remote" else None, "focus": focus,

@@ -28,6 +28,7 @@ import { jobRanking, applicationExtras, companyPipeline, recruiterPrefs } from '
 import studentAiRoutes from './modules/student-ai/student-ai.routes.js';
 import { searchRoutes, studentInvitations, interviewRoutes, kitRoutes, messageRoutes, templateRoutes, recruiterDashboard } from './modules/hiring/hiring.routes.js';
 import devRoutes from './modules/dev/dev.routes.js';
+import { adminTrust, support } from './modules/trust/trust.routes.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 
 const openapi = JSON.parse(readFileSync(new URL('../../../packages/contracts/openapi.json', import.meta.url)));
@@ -60,7 +61,8 @@ export function createApp() {
   app.use('/api/ai', aiRoutes);
   app.use('/api/files', fileRoutes);
   app.use('/api/skills', skillRoutes);
-  app.use('/api/admin', adminRoutes);
+  app.use('/api/admin', adminTrust, adminRoutes);
+  app.use('/api/support', support);
   if (config.ENABLE_DEV_ROUTES === 'true' && !isProd) app.use('/api/dev', devRoutes);
 
   app.use(notFoundHandler);

@@ -66,7 +66,7 @@ function LiveCompanyPage() {
       </Card>
       <Card className="p-5">
         <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Verification</h3><Badge tone={STATUS[0]}>{STATUS[1]}</Badge></div>
-        <p className="mt-1 text-sm text-ink-600">{status === 'verified' ? 'Your company is verified. Candidates see a verified badge on your jobs.' : status === 'pending' ? 'Your documents are with the HireMind team for review.' : 'Upload your SECP incorporation certificate, NTN certificate or a utility bill for your office (PDF, PNG or JPG, up to 5 MB each). Jobs can be published once you’re verified.'}</p>
+        <p className="mt-1 text-sm text-ink-600">{status === 'verified' ? 'Your company is verified. Candidates see a verified badge on your jobs.' : status === 'pending' ? 'Your documents are with the HireMind team for review.' : c.verification?.note ? `${status === 'rejected' ? 'Your last request was rejected' : 'The HireMind team asked for more information'}: ${c.verification.note} Upload the documents below and submit again.` : 'Upload your SECP incorporation certificate, NTN certificate or a utility bill for your office (PDF, PNG or JPG, up to 5 MB each). Jobs can be published once you’re verified.'}</p>
         {c.verification?.documents?.length > 0 && <ul className="mt-3 space-y-1 text-sm">{c.verification.documents.map((d) => <li key={d.id} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600" />{d.name}</li>)}</ul>}
         {editable && status !== 'verified' && status !== 'pending' && (
           <div className="mt-4 space-y-3">

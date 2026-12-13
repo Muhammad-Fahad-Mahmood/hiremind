@@ -9,6 +9,7 @@ import { config } from '../../config.js';
 import { logger } from '../../lib/logger.js';
 import { humanSize } from '../../lib/uploads.js';
 import { isoDate } from '../../lib/ids.js';
+import { flagResumeIntegrity } from '../trust/trust.service.js';
 
 export const QUEUE = 'parse-resume';
 
@@ -57,6 +58,7 @@ export async function processParse(job) {
   if (parsed.unmappedSkills?.length) {
     await Promise.all(parsed.unmappedSkills.map((raw) => UnmappedSkill.updateOne({ raw }, { $inc: { count: 1 }, $set: { lastSeenAt: new Date() } }, { upsert: true })));
   }
+  await flagResumeIntegrity(resume, parsed).catch((err) => logger.warn({ err: err.message }, 'Resume integrity flag failed'));
   const done = await Resume.findByIdAndUpdate(resume._id, { status: 'parsed', parsed, parsedAt: new Date(), pages: parsed.meta?.pages, progress: { step: 'done', at: new Date() }, error: null }, { new: true });
   emitToUser(resume.userId, 'resume', toResumeDto(done));
   emitToUser(resume.userId, 'resume.progress', { resumeId: done.seedKey || String(done._id), step: 'done', state: 'parsed' });

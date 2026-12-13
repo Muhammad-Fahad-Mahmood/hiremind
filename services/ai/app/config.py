@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     env: str = "development"
-    version: str = "0.8.0"
+    version: str = "0.9.0"
     # Shared secret: only the Node API may call this service.
     internal_key: str = "dev-internal-key"
     # mock | anthropic | openai | gemini. mock needs no key: resume parsing then uses its rule-based extractor only.

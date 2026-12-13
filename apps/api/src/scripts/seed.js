@@ -11,6 +11,7 @@ import { candidates } from '../../../web/src/data/candidates.js';
 import { applications, interviews, team, notifications, messageThreads } from '../../../web/src/data/activity.js';
 import { recruitersTable, auditLogs } from '../../../web/src/data/admin.js';
 import { resumes as demoResumes } from '../../../web/src/data/studentAI.js';
+import { seedTrust } from './seed-trust.js';
 
 // Every seeded account signs in with this password (demo data only — never used in production).
 export const DEMO_PASSWORD = 'Demo@12345';
@@ -132,7 +133,9 @@ export async function seed({ reset = true } = {}) {
     createdAt: toDate(r.uploaded), updatedAt: toDate(r.uploaded),
   })), { timestamps: false });
 
-  const counts = {};
+  const trust = await seedTrust({ passwordHash });
+
+  const counts = { ...trust };
   for (const M of [Company, User, StudentProfile, Job, Application, Interview, Thread, Message, AuditLog, Notification, Resume]) counts[M.collection.name] = await M.countDocuments();
   return counts;
 }

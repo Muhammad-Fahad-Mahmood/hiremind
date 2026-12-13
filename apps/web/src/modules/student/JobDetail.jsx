@@ -11,6 +11,7 @@ import { cx, fmtDate, salaryRange, daysUntil } from '../../lib/format';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../api';
 import { hiringLive } from '../../lib/hiring';
+import { ReportButton } from '../../components/Support';
 
 export function readiness(match, resume) {
   const items = [
@@ -94,6 +95,7 @@ export default function JobDetail() {
             <CompanyLogo company={company} /><div className="flex-1"><p className="text-sm font-semibold">{company.name}</p><p className="text-xs text-ink-500">{company.industry} · {company.size} · {company.location}</p></div>
             <Link to={`/student/companies/${company.id}`}><Button size="sm" icon={Building2}>Company profile</Button></Link>
           </Card>
+          <p className="flex flex-wrap items-center gap-2 px-1 text-xs text-ink-500">HireMind employers never ask candidates to pay. Something wrong with this job? <ReportButton targetType="job" targetId={job.id} name={job.title} label="Report this job" /></p>
         </div>
 
         <div className="space-y-6 xl:col-span-2">

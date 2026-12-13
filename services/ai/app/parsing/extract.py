@@ -26,6 +26,7 @@ class Extracted:
     name_hint: str | None = None  # largest text on page 1 (PDF) or the Title paragraph (DOCX)
     warnings: list[str] = field(default_factory=list)
     unreadable_glyphs: int = 0  # characters the PDF's fonts don't map to text, e.g. "(cid:127)" for a symbol-font bullet
+    hidden: list[str] = field(default_factory=list)  # text a reader can't see (white, tiny, off-page); removed from lines
 
     @property
     def text(self) -> str:
@@ -101,6 +102,31 @@ def _find_gutter(words: list[dict], width: float) -> float | None:
     return None
 
 
+HIDDEN_MIN_SIZE = 3.0  # pt; smaller text is unreadable on paper
+
+
+def _is_white(color) -> bool:
+    """pdfplumber colours: gray (g,), RGB (r,g,b) or CMYK (c,m,y,k), components 0–1."""
+    if color is None or isinstance(color, str):
+        return False
+    c = [float(x) for x in (color if isinstance(color, (list, tuple)) else [color]) if isinstance(x, (int, float))]
+    if len(c) in (1, 3):
+        return min(c) >= 0.94
+    if len(c) == 4:
+        return max(c) <= 0.06
+    return False
+
+
+def _hidden_reason(w: dict, page) -> str | None:
+    if w.get("size", 10) < HIDDEN_MIN_SIZE:
+        return "tiny"
+    if _is_white(w.get("non_stroking_color")):
+        return "white"
+    if w["x0"] >= page.width or w["x1"] <= 0 or w["top"] >= page.height or w["bottom"] <= 0:
+        return "off-page"
+    return None
+
+
 def _ocr_page(page) -> str:
     require("ocr")
     import pytesseract
@@ -117,11 +143,16 @@ def _pdf(data: bytes) -> Extracted:
     columns = 1
     ocr_pages = 0
     name_hint = None
+    hidden: list[dict] = []
     with pdfplumber.open(io.BytesIO(data)) as pdf:
         if not pdf.pages:
             raise UnsupportedFile("The PDF has no pages.")
         for i, page in enumerate(pdf.pages):
-            words = page.extract_words(extra_attrs=["size"], keep_blank_chars=False, use_text_flow=False)
+            words = page.extract_words(extra_attrs=["size", "non_stroking_color"], keep_blank_chars=False, use_text_flow=False)
+            visible = []
+            for w in words:
+                (hidden.append(w) if _hidden_reason(w, page) else visible.append(w))
+            words = visible
             if sum(len(w["text"]) for w in words) < MIN_TEXT_CHARS:
                 text = _ocr_page(page)
                 ocr_pages += 1
@@ -145,7 +176,8 @@ def _pdf(data: bytes) -> Extracted:
         pages = len(pdf.pages)
     if ocr_pages:
         warnings.append(f"{ocr_pages} page{'s' if ocr_pages > 1 else ''} had no text layer and were read with OCR; please check the results.")
-    return Extracted([ln.strip() for ln in lines if ln.strip()], "pdf+ocr" if ocr_pages else "pdf", pages, columns, name_hint, warnings)
+    hidden_lines = [ln for ln in _group_lines(hidden) if ln.strip()] if hidden else []
+    return Extracted([ln.strip() for ln in lines if ln.strip()], "pdf+ocr" if ocr_pages else "pdf", pages, columns, name_hint, warnings, hidden=hidden_lines)
 
 
 # ---------- DOCX ----------

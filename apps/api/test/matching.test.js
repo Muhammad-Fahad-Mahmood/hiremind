@@ -5,6 +5,7 @@ import { getQueue } from '../src/lib/queue.js';
 import { RESCORE, startRescoreWorker } from '../src/modules/matching/matching.service.js';
 import { MatchResult, Job, StudentProfile, Application, User } from '../src/models/index.js';
 import * as realtime from '../src/lib/realtime.js';
+import { publicJobFilter } from '../src/modules/jobs/jobs.service.js';
 
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
 // Stand-in for the AI service's /v1/match/batch: score = number of the job's must-haves the candidate has.
@@ -40,7 +41,7 @@ describe.skipIf(!dbUri)('matching (C4) and job-description AI', () => {
     const m101 = res.body.matches.find((m) => m.jobId === 'job-101');
     expect(m101.match).toMatchObject({ from: 'ai' });
     const applied = (await Application.find({ candidateId: (await User.findOne({ email: ACCOUNTS.student }))._id })).map((a) => String(a.jobId));
-    const expected = new Set([...(await Job.find({ status: 'Open' })).map((j) => String(j._id)), ...applied]);
+    const expected = new Set([...(await Job.find(publicJobFilter())).map((j) => String(j._id)), ...applied]);
     expect(res.body.matches.length).toBe(expected.size); // every open job + every job she applied to
     const calls = call.mock.calls.length;
     await api().post('/api/me/matches').set(auth(student)).send({});

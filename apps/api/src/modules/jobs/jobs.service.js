@@ -16,9 +16,17 @@ export function toJobDto(job, company, extra = {}) {
       educationLevel: job.requirements?.educationLevel || '', educationFields: job.requirements?.educationFields || [],
     },
     weights: job.weights?.skills != null ? job.weights : { skills: 40, semantic: 25, experience: 20, education: 10, constraints: 5 },
-    screening: job.screening || [], version: job.version, updatedAt: job.updatedAt, requirementsConfirmed: !!job.requirements?.confirmedAt, pipelineTemplateId: job.pipelineTemplateId || null, ...extra,
+    screening: job.screening || [], moderation: moderationDto(job), version: job.version, updatedAt: job.updatedAt, requirementsConfirmed: !!job.requirements?.confirmedAt, pipelineTemplateId: job.pipelineTemplateId || null, ...extra,
   };
 }
+
+// What a recruiter sees about moderation (risk signals are shown to admins only).
+export const moderationDto = (job) => {
+  const m = job.moderation || {};
+  const status = m.companyHold ? 'suspended' : m.status || 'approved';
+  const label = { approved: null, review: null, pending: 'Under review', hidden: 'Hidden: edit requested', removed: 'Removed by HireMind', suspended: 'Company suspended' }[status];
+  return { status, label, note: ['hidden', 'removed'].includes(status) ? m.note || '' : '' };
+};
 
 export async function withCompanies(jobs, extra = () => ({})) {
   const companies = await Company.find({ _id: { $in: [...new Set(jobs.map((j) => String(j.companyId)))] } });
@@ -27,7 +35,10 @@ export async function withCompanies(jobs, extra = () => ({})) {
 }
 
 // A job a student may see: open (or one they already applied to — checked by the caller).
-export const isPublic = (job) => job.status === 'Open' && job.moderation?.status !== 'rejected';
+// Moderation: 'approved' and 'review' are public; held, hidden and removed jobs aren't, nor are a suspended company's.
+export const PUBLIC_MODERATION = ['approved', 'review'];
+export const publicJobFilter = () => ({ status: 'Open', 'moderation.status': { $in: [...PUBLIC_MODERATION, null] }, 'moderation.companyHold': { $ne: true } });
+export const isPublic = (job) => job.status === 'Open' && PUBLIC_MODERATION.includes(job.moderation?.status || 'approved') && !job.moderation?.companyHold;
 
 export async function findJob(id) {
   const job = await Job.findOne(byPublicId(id));

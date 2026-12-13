@@ -12,6 +12,7 @@ from app.routes_parse import router as parse_router
 from app.routes_recruit import router as recruit_router
 from app.routes_skills import router as skills_router
 from app.routes_student import router as student_router
+from app.routes_trust import router as trust_router
 
 settings = get_settings()
 app = FastAPI(title="HireMind AI service", version=settings.version, docs_url="/docs")
@@ -34,6 +35,7 @@ app.include_router(parse_router)
 app.include_router(ai_router)
 app.include_router(student_router)
 app.include_router(recruit_router)
+app.include_router(trust_router)
 
 
 _missing = [k for k, ok in capabilities().items() if not ok]
