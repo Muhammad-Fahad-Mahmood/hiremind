@@ -11,13 +11,11 @@ import { cx, daysAgo } from '../../lib/format';
 // Pages whose changes still live only in this browser tab (they come back as they were after a refresh).
 // Shown only when the app runs against the real API, so testers know what is and isn't saved yet.
 const DEMO_PAGES = [
-  ['/recruiter/interviews', 'Interviews and scorecards are demo data until Phase 7: scheduling and feedback aren’t saved yet.'],
-  ['/recruiter/messages', 'Messaging is demo data until Phase 7: messages aren’t sent or saved yet.'],
+  ['/recruiter/interviews', 'Interviews and scorecards are demo data until Phase 8: scheduling and feedback aren’t saved yet.'],
+  ['/recruiter/messages', 'Messaging is demo data until Phase 8: messages aren’t sent or saved yet.'],
   ['/recruiter/analytics', 'Analytics shows demo figures; live reports come in a later phase.'],
   ['/recruiter/reports', 'Reports show demo figures; live reports come in a later phase.'],
-  ['/student/interviews', 'Interviews are demo data until Phase 7.'],
-  ['/student/resume-improve', 'AI preview: suggestions are generated in your browser and aren’t saved.'],
-  ['/student/career', 'AI preview: answers are generated in your browser and aren’t saved.'],
+  ['/student/interviews', 'Interviews are demo data until Phase 8.'],
   ['/admin/companies', 'Verification decisions are demo actions for now: they aren’t saved yet.'],
   ['/admin/moderation', 'Moderation decisions are demo actions for now: they aren’t saved yet.'],
   ['/admin/risk', 'Risk flags are demo data; decisions aren’t saved yet.'],

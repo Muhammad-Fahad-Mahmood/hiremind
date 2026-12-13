@@ -5,6 +5,7 @@ import { Card, Button, SearchInput, Select, Segmented, Pagination, usePaged, Emp
 import JobCard from './JobCard';
 import { api, isLive } from '../../api';
 import { cx } from '../../lib/format';
+import { studentAILive, useRecommendations, useRecoFeedback } from './studentAI';
 
 const MODES = ['Remote', 'Hybrid', 'On-site'];
 const TYPES = ['Full-time', 'Internship'];
@@ -22,6 +23,11 @@ export default function Jobs() {
   const [minMatch, setMinMatch] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
   const [loading, setLoading] = useState(true);
+  // Live: "Recommended" uses the server's recommendations (re-ranked by fit, your preferences and thumbs up/down).
+  const live = studentAILive();
+  const reco = useRecommendations(50);
+  const feedback = useRecoFeedback();
+  const recoRank = useMemo(() => (reco.data ? new Map(reco.data.items.map((x, i) => [x.jobId, { i, ...x }])) : null), [reco.data]);
   useEffect(() => { const t = setTimeout(() => setLoading(false), 500); return () => clearTimeout(t); }, []);
 
   // Live: keyword search runs on the server (title, skills, department, company name); the AI match ranking and
@@ -44,10 +50,12 @@ export default function Jobs() {
       return keyword && (!modes.length || modes.includes(job.workMode)) && (!types.length || types.includes(job.type))
         && (!cities.length || cities.includes(job.location)) && job.salary.max >= minSalary;
     });
-    if (view === 'Recommended') l = l.filter((x) => x.match.total >= 55);
+    if (view === 'Recommended') l = live && recoRank ? l.filter((x) => recoRank.has(x.job.id)) : l.filter((x) => x.match.total >= 55);
     l = l.filter((x) => x.match.total >= minMatch);
-    return [...l].sort((a, b) => (sort === 'match' ? b.match.total - a.match.total : sort === 'new' ? (b.job.posted || '').localeCompare(a.job.posted || '') : b.job.salary.max - a.job.salary.max));
-  }, [all, q, serverHits, modes, types, cities, minSalary, minMatch, sort, view]);
+    const byReco = view === 'Recommended' && live && recoRank && sort === 'match';
+    return [...l].map((x) => (recoRank?.has(x.job.id) ? { ...x, reco: recoRank.get(x.job.id) } : x))
+      .sort((a, b) => (byReco ? a.reco.i - b.reco.i : sort === 'match' ? b.match.total - a.match.total : sort === 'new' ? (b.job.posted || '').localeCompare(a.job.posted || '') : b.job.salary.max - a.job.salary.max));
+  }, [all, q, serverHits, modes, types, cities, minSalary, minMatch, sort, view, live, recoRank]);
   const paged = usePaged(list, 6);
   const clear = () => { setModes([]); setTypes([]); setCities([]); setMinSalary(0); setMinMatch(0); setQ(''); };
 
@@ -58,7 +66,7 @@ export default function Jobs() {
       <PageHeader title="Find jobs" subtitle="Every job shows your match score and why. Recommended jobs are re-ranked daily from your profile." />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <SearchInput value={q} onChange={setQ} placeholder="Job title, company or skill (e.g. Node.js)" className="flex-1" />
-        <Select value={sort} onChange={setSort} options={[{ value: 'match', label: 'Sort: Best match' }, { value: 'new', label: 'Sort: Newest' }, { value: 'salary', label: 'Sort: Highest salary' }]} className="sm:w-48" />
+        <Select value={sort} onChange={setSort} options={[{ value: 'match', label: view === 'Recommended' && live ? 'Sort: Recommended' : 'Sort: Best match' }, { value: 'new', label: 'Sort: Newest' }, { value: 'salary', label: 'Sort: Highest salary' }]} className="sm:w-48" />
         <Button icon={SlidersHorizontal} className="lg:hidden" onClick={() => setShowFilters((s) => !s)}>Filters</Button>
       </div>
       <div className="flex gap-6">
@@ -80,7 +88,7 @@ export default function Jobs() {
             <Card><EmptyState icon={SearchX} title="No jobs match these filters" body="Try removing a filter or lowering the minimum match." action={<Button onClick={clear}>Clear filters</Button>} /></Card>
           ) : (
             <>
-              <div className="grid gap-3 md:grid-cols-2">{paged.rows.map((m) => <JobCard key={m.job.id} {...m} />)}</div>
+              <div className="grid gap-3 md:grid-cols-2">{paged.rows.map((m) => <JobCard key={m.job.id} {...m} onFeedback={live && view === 'Recommended' ? feedback : undefined} />)}</div>
               <Pagination {...paged} onChange={paged.setPage} label="jobs" />
             </>
           )}

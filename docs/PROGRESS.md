@@ -9,9 +9,9 @@ Source of truth between build sessions. Each session reads this first and update
 | 3 · Jobs, applications, notifications (M1) | Dec 3 | ✅ Complete | [PHASE-3](reports/PHASE-3.md) |
 | 4 · Resume parsing (C1) + LLM gateway | Dec 4 | ✅ Complete (in `main` via PR #4) | [PHASE-4](reports/PHASE-4.md) |
 | 5 · JD understanding (C2) + matching (C4) (M2) | Dec 5 | ✅ Complete (PR #5 open) | [PHASE-5](reports/PHASE-5.md) |
-| 6 · Recruiter AI (C5) + pipeline | Dec 13 | ✅ Complete (PR open) | [PHASE-6](reports/PHASE-6.md) |
-| 7 · Student AI (C6, A4, C7) | Dec 7 | ⏳ Next | |
-| 8 · NL search (C8), interviews (A1), messages (M3) | Dec 8 | | |
+| 6 · Recruiter AI (C5) + pipeline | Dec 13 | ✅ Complete (PR #6 open) | [PHASE-6](reports/PHASE-6.md) |
+| 7 · Student AI (C6, A4, C7) | Dec 13 | ✅ Complete (PR open) | [PHASE-7](reports/PHASE-7.md) |
+| 8 · NL search (C8), interviews (A1), messages (M3) | Dec 8 | ⏳ Next | |
 | 9 · Trust and safety (A6, A7) | Dec 9 | | |
 | 10 · Analytics, fairness, admin ops (M4) | Dec 10 | | |
 | 11 · Hardening and AI evaluation | Dec 11 | | |
@@ -19,10 +19,11 @@ Source of truth between build sessions. Each session reads this first and update
 
 ## Live modules
 
-`DEFAULT_LIVE` in `apps/web/src/api/config.js`: **auth, profiles, companies, admin-users, audit, jobs, applications, notifications, resumes, matching, pipeline**
+`DEFAULT_LIVE` in `apps/web/src/api/config.js`: **auth, profiles, companies, admin-users, audit, jobs, applications, notifications, resumes, matching, pipeline, student-ai**
 (`VITE_LIVE_MODULES` overrides; `none` = fully mocked UI).
 
-Live pages: account pages (sign in, register, verify, forgot/reset, accept invite) · Student: profile, settings, resumes, find jobs,
+Live pages: account pages (sign in, register, verify, forgot/reset, accept invite) · Student: overview, profile, settings, resumes,
+resume analysis, resume improvement, career assistant, job match lab, find jobs (recommendations with thumbs),
 job detail + apply, company profile, saved jobs, applications, notifications · Recruiter: jobs list, job editor (form),
 job applicants (server screening summary), candidate profile (cited AI evaluation, parsed profile, notes & activity, resume), pipeline board (company
 pipeline stages), compare, settings (pipeline stages, blind review), company, team, notifications · Admin: users, audit log.
@@ -58,10 +59,19 @@ Pages that are still demo show a yellow "Demo page" note (`DEMO_PAGES` in `compo
   `lib/pipeline.js`; `subStage` on applications), `/me/recruiter-prefs` (blind). Blind review is server-side (`lib/blind.js`,
   `forViewer`); the effective setting is `user.blind` in sign-in and `/auth/me`. `feedbackevents` records every human move
   with the score shown. The store's `reload()` re-runs bootstrap (used when blind review changes).
+- Phase 7: AI `/v1/analyze/resume` (`app/analysis/rubric.py`, 30 checks, deterministic; ATS checks need the parse's new
+  `layout` facts), `/v1/generate/rewrite` + `/generate/tailor` (`rewrite.py`; `guard()` replaces numbers not in the resume
+  with [number]; LLM variants naming skills the student lacks are dropped), `/v1/recommend`, `/v1/career`, `/v1/match/external`
+  (`career.py`). API `student-ai` module under `/api/me/…`: resume-analysis (+history; `resumereports` keyed by resume ×
+  parsedAt × profileVersion × rubric version; scores copied to `Resume.scores`), rewrites (+apply: refuses [placeholders],
+  records `rewritedecisions`), tailor, recommendations (+feedback in `recofeedbacks`), career, match-lab/external, dashboard;
+  weekly digest scheduler (Mondays 09:00 APP_TIMEZONE, `User.lastDigestAt`; `POST /api/dev/digest`).
+- Parser: "(cid:N)" glyphs are cleaned and counted (`layout.unreadableGlyphs`); `numbers()` understands unit suffixes;
+  JD rules read inline headings and "is a plus" sentences.
 - `api/index.js` merge now keeps live records over demo records with the same id (was the "reverts after refresh" bug).
 - Seed shifts job deadlines forward by the days since 2026-12-03 so open demo jobs stay open.
-- Contract: 70 paths in `packages/contracts/openapi.json` (v0.6.0).
-- Tests: API 170 (needs `MONGODB_URI_TEST`), web unit 9, AI 80, Playwright 32 (incl. 5 reload-persistence tests).
+- Contract: 80 paths in `packages/contracts/openapi.json` (v0.7.0).
+- Tests: API 179 (needs `MONGODB_URI_TEST`), web unit 9, AI 131, Playwright 38 (incl. reload-persistence tests).
 - Dev: `npm run dev:ai` starts the AI service with the venv Python on 127.0.0.1 (scripts/dev-ai.mjs); AI `/health` reports parsing capabilities (pdf, docx, ocr). Dates shown to users use APP_TIMEZONE (Asia/Karachi).
 - Demo password for every seeded account: `Demo@12345`.
 
@@ -94,17 +104,18 @@ Pages that are still demo show a yellow "Demo page" note (`DEMO_PAGES` in `compo
 8. Admin panel jobs/applications counts are still mock data (admin moderation is Phase 9, analytics Phase 10).
 9. (Fixed in Phase 6) seeded deadlines now shift forward at seed time.
 10. Interviews, scorecards and messages are still mock (labelled); notes are live since Phase 6.
-11. Resume quality scores (overall/ATS) are empty for uploaded resumes until resume analysis (Phase 7); seeded demo resumes keep
-    the prototype's scores and have no original file.
-12. Resume Analysis and Improvement pages are still mock (Phase 7).
+11. Seeded demo resumes have no original file, so their analysis has no ATS score (by design; upload a file to get one).
+12. Learning plans: hand-written steps for 15 skills, generic plan for others.
 
 ## Delivery routine (every phase)
 
 Push branch `phase-<n>` → open PR → CI green → update plan statuses → send the phase report **and a zip backup of the
 whole code (`git archive`, named `hiremind-phase-<n>.zip`)** to the PM.
 
-## Next session (Phase 7) starts with
+## Next session (Phase 8, Milestone M3) starts with
 
-1. Read this file and `docs/reports/PHASE-6.md`; check PRs #4, #5 and the Phase 6 PR are merged (in that order).
-2. Student AI: recommendations (C6, use `/v1/embed` + match cache), résumé analysis/improvement (A4), career assistant (C7).
-3. Each newly live page: remove its entry from `DEMO_PAGES` and add a reload-persistence test.
+1. Read this file and `docs/reports/PHASE-7.md`; check PRs #4 → #7 are merged in order.
+2. NL candidate search (C8) with the protected-attribute guard ("young male developers" must be blocked), talent pool and
+   invitations (A9), interviews with .ics + scorecards + interview kit (A1), messages with templates and AI drafts.
+3. Each newly live page: remove its entry from `DEMO_PAGES` (AppShell.jsx) and add a reload-persistence test.
+4. M3 demo: workflow W1 end to end across all three panels.

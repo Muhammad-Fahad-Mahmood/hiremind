@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import io
+import re
 import zipfile
 from dataclasses import dataclass, field
 
@@ -24,6 +25,7 @@ class Extracted:
     columns: int = 1
     name_hint: str | None = None  # largest text on page 1 (PDF) or the Title paragraph (DOCX)
     warnings: list[str] = field(default_factory=list)
+    unreadable_glyphs: int = 0  # characters the PDF's fonts don't map to text, e.g. "(cid:127)" for a symbol-font bullet
 
     @property
     def text(self) -> str:
@@ -47,10 +49,29 @@ def sniff(data: bytes) -> str:
     raise UnsupportedFile("Only PDF and DOCX resumes are supported.")
 
 
+_CID = re.compile(r"\(cid:\d+\)")
+_LEAD_CID = re.compile(r"^\s*(?:\(cid:\d+\)\s*)+")
+
+
+def clean_glyphs(ex: Extracted) -> Extracted:
+    """pdfplumber writes characters it can't map to text as "(cid:N)". At the start of a line that's almost always a
+    bullet in a symbol font, so it becomes "•"; anywhere else it is removed. The count feeds the ATS check, since
+    applicant tracking systems can't read these characters either."""
+    count, out = 0, []
+    for ln in ex.lines:
+        count += len(_CID.findall(ln))
+        ln = _LEAD_CID.sub("• ", ln)
+        ln = re.sub(r"\s{2,}", " ", _CID.sub("", ln)).strip()
+        if ln and ln != "•":
+            out.append(ln)
+    ex.lines, ex.unreadable_glyphs = out, count
+    return ex
+
+
 def extract(data: bytes) -> Extracted:
     kind = sniff(data)
     require(kind)
-    return _pdf(data) if kind == "pdf" else _docx(data)
+    return clean_glyphs(_pdf(data) if kind == "pdf" else _docx(data))
 
 
 # ---------- PDF ----------

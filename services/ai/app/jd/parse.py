@@ -101,13 +101,45 @@ def _seniority(title: str, text: str) -> str:
     return "Mid-level"
 
 
+_INLINE_RX = [(k, re.compile(rf"^\s*(?:{v})\s*:\s*(.+)$", re.IGNORECASE)) for k, v in SECTION.items()]
+_PLUS = re.compile(r"\b(is|are|would be)? ?(a (big )?plus|nice to have|good to have|a bonus|preferred|an advantage)\b", re.IGNORECASE)
+
+
+def _inline_sections(lines: list[str]) -> list[str]:
+    """Splits "Requirements: Node.js, Docker" into a heading line and its content, and moves sentences such as
+    "Kafka or Redis is a plus." under a nice-to-have heading, so one-paragraph job ads separate the two lists."""
+    out, extra_nice = [], []
+    names = {"must": "Requirements", "nice": "Nice to have", "responsibilities": "Responsibilities", "benefits": "Benefits", "about": "About us"}
+    for ln in lines:
+        if any(rx.match(ln) for _, rx in _SEC_RX):  # a heading on its own line
+            out.append(ln)
+            continue
+        hit = next(((k, m) for k, rx in _INLINE_RX if (m := rx.match(ln))), None)
+        if hit:
+            out.append(names[hit[0]] + ":")
+            ln = hit[1].group(1)
+            if hit[0] == "nice":
+                out.append(ln)
+                continue
+        parts = re.split(r"(?<=[.;])\s+", ln)
+        keep = [p for p in parts if not _PLUS.search(p)]
+        extra_nice += [p for p in parts if _PLUS.search(p)]
+        if keep:
+            out.append(" ".join(keep))
+    if extra_nice:
+        out += ["Nice to have:", *extra_nice]
+    return out
+
+
 def extract_rules(text: str, title: str = "") -> dict:
-    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    lines = _inline_sections([ln.strip() for ln in text.splitlines() if ln.strip()])
     sec = split_sections(lines)
     clean = lambda ls: [BULLET.sub("", x).strip() for x in ls if BULLET.sub("", x).strip()]
     must_lines, nice_lines = sec.get("must", []), sec.get("nice", [])
     if not must_lines and not nice_lines:  # no headings: requirements anywhere in the text
         must_lines = lines
+    else:  # intro sentences that state requirements ("We need 2+ years with Node.js and TypeScript")
+        must_lines = [*must_lines, *(ln for ln in sec.get("intro", []) if re.search(r"\b(need|requires?|required|must)\b", ln, re.IGNORECASE))]
     nice = jd_skills(nice_lines)
     must = [s for s in jd_skills(must_lines) if s not in nice]
     # "1-2 years" / "1 to 2 years" → 1 (the minimum); "3+ years" → 3. The smallest stated minimum wins.

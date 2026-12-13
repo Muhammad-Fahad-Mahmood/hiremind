@@ -8,6 +8,8 @@ import { readiness } from './JobDetail';
 import { matchCandidateToJob } from '../../lib/matching';
 import { jobs as allJobs } from '../../data/jobs';
 import { candidates } from '../../data/candidates';
+import { api } from '../../api';
+import { studentAILive } from './studentAI';
 
 // Known skill vocabulary (taxonomy subset) used to extract requirements from pasted text.
 const VOCAB = [...new Set([...allJobs.flatMap((j) => [...j.requirements.mustHave, ...j.requirements.niceToHave]), ...candidates.flatMap((c) => c.skills)])];
@@ -81,11 +83,23 @@ const mostCommonGap = (picked) => {
 };
 
 function PasteJD() {
-  const { me } = useApp();
+  const { me, toast } = useApp();
+  const live = studentAILive();
   const [text, setText] = useState('');
   const [result, setResult] = useState(null);
   const [state, run] = useAIJob();
   const analyze = () => {
+    if (live) {
+      // Live: the AI service reads the job description (same extractor as the recruiter's job editor) and scores you.
+      const req = api.studentAI.external(text);
+      req.catch(() => {});
+      return run(['Reading job description', 'Extracting requirements', 'Separating must-have from nice-to-have', 'Scoring your profile'], async () => {
+        try {
+          const r = await req;
+          setResult({ job: r.job, match: r.match, unknown: r.job.unmapped || [] });
+        } catch (e) { toast(e.message, 'bad'); }
+      }, 300);
+    }
     const found = VOCAB.filter((s) => new RegExp(`\\b${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\\.js', '(\\.js)?')}\\b`, 'i').test(text));
     const niceIdx = text.toLowerCase().search(/nice to have|a plus|bonus/);
     const nice = found.filter((s) => niceIdx > -1 && text.toLowerCase().indexOf(s.toLowerCase().replace('.js', '')) > niceIdx);
@@ -109,7 +123,7 @@ function PasteJD() {
             <div className="mt-3 rounded-lg bg-white p-3 ring-1 ring-ink-100">
               <p className="text-xs font-medium text-ink-500">Requirements the AI extracted</p>
               <div className="mt-1.5 flex flex-wrap gap-1">{result.job.requirements.mustHave.map((s) => <Badge key={s} tone="brand">{s}</Badge>)}{result.job.requirements.niceToHave.map((s) => <Badge key={s}>{s} · nice</Badge>)}<Badge tone="info">{result.job.requirements.minYears}+ yrs</Badge></div>
-              {result.unknown.length > 0 && <p className="mt-2 text-[11px] text-amber-700">Not in the skill taxonomy yet: {[...new Set(result.unknown)].join(', ')} (sent to admin review queue).</p>}
+              {result.unknown.length > 0 && <p className="mt-2 text-[11px] text-amber-700">Not in the skill taxonomy yet: {[...new Set(result.unknown)].join(', ')}.</p>}
             </div>
             <div className="mt-4"><MatchBreakdown match={result.match} /></div>
             <div className="mt-4"><SkillEvidence match={result.match} showEvidence={false} /></div>

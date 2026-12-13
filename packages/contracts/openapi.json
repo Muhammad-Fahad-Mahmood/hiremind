@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HireMind AI API",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "description": "Public REST API used by the HireMind web app. Every error has the shape { error: { code, message, details?, requestId } }. Each phase adds its module's paths here before implementing them."
   },
   "servers": [
@@ -3662,6 +3662,523 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/me/resume-analysis": {
+      "get": {
+        "tags": [
+          "Student AI"
+        ],
+        "summary": "Resume analysis (C6): the fixed 30-check rubric over your profile, plus the selected resume file's layout facts for the ATS checks. Same input → same score. Cached per resume version × parse × profile version × rubric version; scores are also stored on the resume. basis = 'file' or 'profile' (no file → ats null).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Students only"
+          },
+          "503": {
+            "description": "AI service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "resumeId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Default: your default resume"
+          }
+        ]
+      }
+    },
+    "/me/resume-analysis/history": {
+      "get": {
+        "tags": [
+          "Student AI"
+        ],
+        "summary": "Latest overall/ATS scores per resume version.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Students only"
+          },
+          "503": {
+            "description": "AI service unavailable"
+          }
+        }
+      }
+    },
+    "/me/rewrites": {
+      "post": {
+        "tags": [
+          "Student AI"
+        ],
+        "summary": "Resume improvement (A4): 3 summary variants and rewrites of weak lines. Never adds a number that isn't in your resume; leaves [placeholders] instead (meta.numbersRemoved counts any the AI tried to add).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Students only"
+          },
+          "503": {
+            "description": "AI service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "targetRole": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/rewrites/apply": {
+      "post": {
+        "tags": [
+          "Student AI"
+        ],
+        "summary": "Apply (or dismiss) a rewrite. Refused while the text still has [placeholders]. A bullet is replaced only if the original line is unchanged. Decisions are recorded.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Students only"
+          },
+          "503": {
+            "description": "AI service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "summary",
+                      "bullet"
+                    ]
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "accepted",
+                      "dismissed"
+                    ]
+                  },
+                  "before": {
+                    "type": "string"
+                  },
+                  "suggested": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/tailor": {
+      "post": {
+        "tags": [
+          "Student AI"
+        ],
+        "summary": "Tailor to a job: missing keywords (add only if true), evidence to move up, a summary for that job.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Students only"
+          },
+          "503": {
+            "description": "AI service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jobId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/recommendations": {
+      "get": {
+        "tags": [
+          "Student AI"
+        ],
+        "summary": "Recommended jobs (C7): embedding retrieval + re-rank by cached match score, preferences and your thumbs up/down. Applied and thumbs-down jobs are left out. Each item has reasons.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Students only"
+          },
+          "503": {
+            "description": "AI service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "1–50, default 20"
+          }
+        ]
+      }
+    },
+    "/me/recommendations/{jobId}/feedback": {
+      "put": {
+        "tags": [
+          "Student AI"
+        ],
+        "summary": "Thumbs up / down on a recommended job (null clears).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Students only"
+          },
+          "503": {
+            "description": "AI service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "up",
+                      "down",
+                      null
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/career": {
+      "get": {
+        "tags": [
+          "Student AI"
+        ],
+        "summary": "Career assistant: readiness by direction, recommended direction explained with your own evidence, skill gaps (with jobs unlocked and a learning plan) and a what-if simulation with the same matching engine.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Students only"
+          },
+          "503": {
+            "description": "AI service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "whatIf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma list of skills to simulate"
+          }
+        ]
+      }
+    },
+    "/me/match-lab/external": {
+      "post": {
+        "tags": [
+          "Student AI"
+        ],
+        "summary": "Job Match Lab: score your profile against a job description pasted from any site.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Students only"
+          },
+          "503": {
+            "description": "AI service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 40
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/dashboard": {
+      "get": {
+        "tags": [
+          "Student AI"
+        ],
+        "summary": "Student overview: profile completeness, applications by stage, saved jobs, unread notifications, strong matches, latest resume score, top 3 recommendations.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Students only"
+          },
+          "503": {
+            "description": "AI service unavailable"
           }
         }
       }
