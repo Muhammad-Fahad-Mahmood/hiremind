@@ -3,6 +3,7 @@
 import { Router } from 'express';
 import { outbox } from '../../lib/mailer.js';
 import { runWeeklyDigest } from '../student-ai/student-ai.service.js';
+import { sendInterviewReminders } from '../hiring/hiring.routes.js';
 
 const router = Router();
 router.get('/emails', (req, res) => {
@@ -11,4 +12,6 @@ router.get('/emails', (req, res) => {
 });
 // Runs the weekly recommendations digest now (normally Mondays 09:00).
 router.post('/digest', async (req, res, next) => { try { res.json(await runWeeklyDigest()); } catch (e) { next(e); } });
+// Sends interview reminders now (normally every 15 minutes for interviews in the next 24 hours).
+router.post('/reminders', async (req, res, next) => { try { res.json(await sendInterviewReminders()); } catch (e) { next(e); } });
 export default router;

@@ -360,19 +360,53 @@ export function SettingsPage() {
           <div className="mt-4 rounded-lg bg-ink-50 p-3 text-xs text-ink-600">AI usage this month: <b>1,214 of 3,000</b> screenings on the Growth plan.</div>
         </Card>
       )}
-      {tab === 'templates' && (
-        <div className="space-y-3"><DemoNote>Prototype: email templates aren’t saved yet (Phase 8 adds interviews and messaging).</DemoNote>{emailTemplates.map((t) => (
+      {tab === 'templates' && (live ? <LiveTemplates /> : (
+        <div className="space-y-3"><DemoNote>Prototype: email templates aren’t saved here.</DemoNote>{emailTemplates.map((t) => (
           <Card key={t.id} className="p-5"><div className="flex items-center justify-between"><p className="text-sm font-semibold">{t.name}</p><Button size="sm" onClick={() => toast('Template saved')}>Save</Button></div>
             <Field label="Subject"><input className="input mt-2" defaultValue={t.subject} /></Field>
             <div className="mt-2"><Field label="Body" hint="Variables: {{first_name}}, {{job_title}}, {{company}}, {{date}}, {{time}}, {{recruiter_name}}"><textarea rows={5} className="input font-mono text-xs" defaultValue={t.body} /></Field></div>
           </Card>
         ))}</div>
-      )}
+      ))}
       {tab === 'notifications' && (
         <Card className="divide-y divide-ink-100 p-5"><DemoNote>Prototype: these team notification settings aren’t saved yet. Your own email preferences are in your account settings.</DemoNote>
           {['New Strong-tier applicant', 'Candidate replies to a message', 'Interview confirmed or rescheduled', 'Scorecard submitted', 'Job deadline in 5 days', 'Daily digest (8:00)'].map((n, i) => <Toggle key={n} label={n} checked={i !== 5} onChange={() => toast('Preference saved')} />)}
         </Card>
       )}
+    </div>
+  );
+}
+
+// Company email templates (live, Phase 8): used from Messages → Insert template.
+function LiveTemplates() {
+  const { toast } = useApp();
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['email-templates'], queryFn: () => api.hiring.templates() });
+  const [edits, setEdits] = useState({});
+  const save = async (t) => {
+    try { await api.hiring.saveTemplate({ ...t, ...edits[t.id || 'new'] }); setEdits((e) => ({ ...e, [t.id || 'new']: undefined })); qc.invalidateQueries({ queryKey: ['email-templates'] }); toast('Template saved'); } catch (e) { toast(e.message, 'bad'); }
+  };
+  const remove = async (t) => { try { await api.hiring.deleteTemplate(t.id); qc.invalidateQueries({ queryKey: ['email-templates'] }); toast('Template deleted'); } catch (e) { toast(e.message, 'bad'); } };
+  if (q.isLoading) return <Card className="p-5"><Skeleton className="h-32" /></Card>;
+  const list = [...(q.data?.templates || []), ...(edits.new ? [{ id: null, name: '', subject: '', body: '' }] : [])];
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-ink-500">Insert these from Messages. Variables: {'{{first_name}}, {{job_title}}, {{company}}, {{recruiter_name}}, {{interview_type}}, {{date}}, {{time}}'}.</p>
+      {list.map((t) => {
+        const k = t.id || 'new'; const v = { ...t, ...edits[k] };
+        const set = (patch) => setEdits((e) => ({ ...e, [k]: { ...v, ...patch } }));
+        return (
+          <Card key={k} className="p-5" data-testid="template">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <input aria-label="Template name" className="input max-w-xs text-sm font-semibold" value={v.name} onChange={(e) => set({ name: e.target.value })} placeholder="Template name" />
+              <div className="flex gap-2">{t.id && <Button size="sm" variant="ghost" icon={Trash2} onClick={() => remove(t)}>Delete</Button>}<Button size="sm" variant="primary" disabled={!edits[k] || v.name.trim().length < 2 || v.body.trim().length < 5} onClick={() => save(v)}>Save</Button></div>
+            </div>
+            <Field label="Subject"><input aria-label="Template subject" className="input mt-2" value={v.subject} onChange={(e) => set({ subject: e.target.value })} /></Field>
+            <div className="mt-2"><Field label="Body"><textarea aria-label="Template body" rows={5} className="input font-mono text-xs" value={v.body} onChange={(e) => set({ body: e.target.value })} /></Field></div>
+          </Card>
+        );
+      })}
+      {!edits.new && <Button icon={Plus} onClick={() => setEdits((e) => ({ ...e, new: { name: '', subject: '', body: '' } }))}>New template</Button>}
     </div>
   );
 }

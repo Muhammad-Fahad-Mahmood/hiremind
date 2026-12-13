@@ -106,7 +106,7 @@ test('forgot password → reset link → sign in with the new password', async (
 test('protected-attribute candidate search is blocked', async ({ page }) => {
   await signInAs(page, 'recruiter');
   await go(page, '/recruiter/candidates');
-  const box = page.getByPlaceholder('Describe who you’re looking for…');
+  const box = page.getByLabel('Describe who you’re looking for');
   await box.fill('young male node developers');
   await box.press('Enter');
   await expect(page.getByText('Search blocked')).toBeVisible();

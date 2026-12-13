@@ -14,6 +14,7 @@ import { matchesForApplications, enqueueRescore } from '../matching/matching.ser
 import { aiClient } from '../../lib/aiClient.js';
 import { forViewer } from '../../lib/blind.js';
 import { logger } from '../../lib/logger.js';
+import { enqueueRediscovery } from '../hiring/hiring.service.js';
 
 const router = Router();
 router.use(authenticate);
@@ -137,6 +138,8 @@ router.post('/:id/status', authorize('job.publish'), validate({ body: z.object({
   job.status = status;
   await job.save();
   if (status === 'Open') await enqueueRescore({ jobId: String(job._id) });
+  // Rediscovery: tell the team which talent-pool students already fit the newly published job.
+  if (status === 'Open' && from === 'Draft') await enqueueRediscovery(job);
   await audit(req, `job.${status === 'Open' ? (from === 'Draft' ? 'publish' : 'reopen') : status.toLowerCase()}`, { targetType: 'job', targetId: job._id, target: job.title, meta: { from, to: status } });
   const [dto] = await withCompanies([job]);
   res.json({ job: dto });

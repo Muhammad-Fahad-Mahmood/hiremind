@@ -54,6 +54,8 @@ export const api = {
       if (data.applicationJobs) data.jobs = merge(data.jobs, data.applicationJobs.filter((j) => !data.jobs.some((x) => x.id === j.id)));
       if (data.applicantProfiles) data.candidates = merge(data.candidates, data.applicantProfiles);
     }
+    // Interviews and messages are live (Phase 8): pages fetch them from the API, so the demo copies are dropped.
+    if (isLive('hiring')) { data.interviews = []; data.threads = []; }
     if (data.liveJobs) {
       // Recruiters: their company's jobs are live; other companies' jobs stay in the store for reference only.
       const mine = new Set(data.liveJobs.map((j) => j.companyId));

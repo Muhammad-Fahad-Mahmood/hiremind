@@ -18,8 +18,9 @@ const layout = (title, body, cta) => `<!doctype html><html><body style="font-fam
 ${cta ? `<p style="margin:24px 0"><a href="${cta.url}" style="background:#1c625c;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">${cta.label}</a></p><p style="font-size:12px;color:#71717f">Or open: ${cta.url}</p>` : ''}
 </div></body></html>`;
 
-export async function sendMail({ to, subject, title, body, cta }) {
-  const msg = { from: config.MAIL_FROM, to, subject, html: layout(title || subject, body, cta), text: `${body.replace(/<[^>]+>/g, '')}${cta ? `\n\n${cta.label}: ${cta.url}` : ''}`, link: cta?.url };
+// attachments: [{ filename, content, contentType }] (e.g. an .ics calendar invite)
+export async function sendMail({ to, subject, title, body, cta, attachments }) {
+  const msg = { from: config.MAIL_FROM, to, subject, ...(attachments?.length ? { attachments } : {}), html: layout(title || subject, body, cta), text: `${body.replace(/<[^>]+>/g, '')}${cta ? `\n\n${cta.label}: ${cta.url}` : ''}`, link: cta?.url };
   if (config.MAIL_DRIVER === 'memory') { outbox.push({ ...msg, sentAt: new Date() }); if (outbox.length > 100) outbox.shift(); return; }
   if (config.MAIL_DRIVER === 'log') { logger.info({ to, subject, link: cta?.url }, 'Email (MAIL_DRIVER=log, not sent)'); outbox.push({ ...msg, sentAt: new Date() }); return; }
   try { await smtp().sendMail(msg); } catch (err) { logger.error({ err: err.message, to, subject }, 'Email failed'); }

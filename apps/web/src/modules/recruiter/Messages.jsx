@@ -1,12 +1,19 @@
 import { useState } from 'react';
 import { Send, Wand2, FileText } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
-import { RECRUITER } from './helpers';
+import { RECRUITER, useApplicants } from './helpers';
+import Conversations from '../../components/Conversations';
+import { hiringLive } from '../../lib/hiring';
 import { Card, Button, Avatar, PageHeader, Select, AITag, SearchInput } from '../../components/ui';
 import { emailTemplates } from '../../data/activity';
 import { cx } from '../../lib/format';
 
 export default function Messages() {
+  const applicants = useApplicants();
+  return hiringLive() ? <Conversations role="recruiter" applicants={applicants} /> : <DemoMessages />;
+}
+
+function DemoMessages() {
   const { threads, candidates, applications, jobs, sendMessage, toast, myCompanyId, company } = useApp();
   const [sel, setSel] = useState(threads[0].id);
   const [text, setText] = useState('');
