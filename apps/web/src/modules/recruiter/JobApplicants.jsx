@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Pencil, ChevronDown, Check, X, EyeOff, GitCompare, Users, Sparkles, Filter } from 'lucide-react';
+import { ArrowLeft, Pencil, ChevronDown, Check, X, GitCompare, Users, Sparkles, Filter } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
 import { useApplicants } from './helpers';
 import { Card, CardHeader, Button, Badge, StatusBadge, Avatar, Tabs, AIPanel, AITag, Segmented, SearchInput, Toggle, EmptyState, SkillChip } from '../../components/ui';
 import { MatchPill, MatchBreakdown } from '../../components/ai/Match';
-import { RejectModal, StageSelect, EvidenceList, RecBadge, blindName, MiniBars } from './shared';
+import { RejectModal, StageSelect, EvidenceList, RecBadge, blindName, MiniBars, useBlind, BlindButton, useEvaluation } from './shared';
+import { useQuery } from '@tanstack/react-query';
+import { api, isLive } from '../../api';
 import { tierStyle } from '../../lib/matching';
 import { cx, fmtDate, salaryRange, daysAgo } from '../../lib/format';
 
@@ -21,8 +23,10 @@ export default function JobApplicants() {
   const [q, setQ] = useState('');
   const [sel, setSel] = useState([]);
   const [open, setOpen] = useState(null);
-  const [blind, setBlind] = useState(false);
+  const [blind] = useBlind();
   const [reject, setReject] = useState(null);
+  // Live: the server's screening summary (over everyone who applied, scored with the AI engine).
+  const rankingQ = useQuery({ queryKey: ['ranking', id, all.length, all.map((x) => x.app.stage).join()], queryFn: () => api.jobs.ranking(id, { pageSize: 1 }), enabled: isLive('pipeline'), retry: false });
 
   const list = useMemo(() => all.filter((x) => (tier === 'All' || x.ev.match.tier === tier)
     && (stage === 'All' || (stage === 'Active' ? x.app.stage !== 'Rejected' : x.app.stage === stage))
@@ -32,6 +36,7 @@ export default function JobApplicants() {
   const gapCounts = {}; all.forEach((x) => x.ev.match.missingMust.forEach((s) => { gapCounts[s] = (gapCounts[s] || 0) + 1; }));
   const topGaps = Object.entries(gapCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const selected = all.filter((x) => sel.includes(x.app.id));
+  const serverSummary = rankingQ.data?.summary;
   const toggle = (aid) => setSel((s) => (s.includes(aid) ? s.filter((x) => x !== aid) : [...s, aid]));
 
   return (
@@ -46,6 +51,7 @@ export default function JobApplicants() {
       </div>
 
       <AIPanel title="AI screening summary" subtitle={`${all.length} applicants scored against ${job.requirements.mustHave.length} must-have and ${job.requirements.niceToHave.length} nice-to-have requirements`} footer={false}>
+        {serverSummary && <p data-testid="screening-summary" className="mb-3 text-sm text-ink-700">{serverSummary.text}</p>}
         <div className="grid gap-4 md:grid-cols-4">
           {['Strong', 'Possible', 'Weak'].map((t, i) => (
             <button key={t} onClick={() => setTier(tier === t ? 'All' : t)} className={cx('rounded-lg bg-white p-3 text-left ring-1', tier === t ? 'ring-2 ring-ai-400' : 'ring-ink-100')}>
@@ -70,7 +76,7 @@ export default function JobApplicants() {
             </div>
             <div className="flex items-center gap-3">
               <SearchInput value={q} onChange={setQ} placeholder="Name or skill" className="w-56" />
-              <button onClick={() => setBlind(!blind)} className={cx('flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium', blind ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-ink-200 text-ink-600')}><EyeOff className="h-3.5 w-3.5" />Blind review</button>
+              <BlindButton />
             </div>
           </div>
 
@@ -107,21 +113,7 @@ export default function JobApplicants() {
                     </div>
                     <ChevronDown className={cx('h-4 w-4 text-ink-400 transition-transform', open === x.app.id && 'rotate-180')} />
                   </div>
-                  {open === x.app.id && (
-                    <div className="grid gap-5 bg-ai-50/30 px-4 py-4 md:px-12 lg:grid-cols-3">
-                      <div>
-                        <p className="mb-2 flex items-center gap-2 text-xs font-semibold"><AITag />Evaluation summary</p>
-                        <p className="text-sm text-ink-700">{x.ev.summary}</p>
-                        <div className="mt-3"><RecBadge rec={x.ev.recommendation} /><p className="mt-1 text-xs text-ink-500">{x.ev.recommendation.reason}</p></div>
-                      </div>
-                      <div><p className="mb-2 text-xs font-semibold">Strengths</p><EvidenceList items={x.ev.strengths.slice(0, 3)} kind="good" /></div>
-                      <div>
-                        <p className="mb-2 text-xs font-semibold">Gaps</p>
-                        {x.ev.weaknesses.length ? <EvidenceList items={x.ev.weaknesses.slice(0, 3)} kind="gap" /> : <p className="text-sm text-ink-500">No significant gaps.</p>}
-                        <Link to={`/recruiter/candidates/${x.app.id}`}><Button size="sm" variant="primary" className="mt-4">Open full profile</Button></Link>
-                      </div>
-                    </div>
-                  )}
+                  {open === x.app.id && <ExpandedEvaluation x={x} />}
                 </div>
               );
             })}
@@ -152,6 +144,25 @@ export default function JobApplicants() {
       )}
 
       <RejectModal target={reject} onClose={() => { setReject(null); setSel([]); }} />
+    </div>
+  );
+}
+
+function ExpandedEvaluation({ x }) {
+  const { ev, loading } = useEvaluation(x.app, x.cand, x.job);
+  return (
+    <div className="grid gap-5 bg-ai-50/30 px-4 py-4 md:px-12 lg:grid-cols-3">
+      <div>
+        <p className="mb-2 flex items-center gap-2 text-xs font-semibold"><AITag />Evaluation summary{loading && <span className="font-normal text-ink-400">· loading cited evaluation…</span>}</p>
+        <p className="text-sm text-ink-700">{ev.summary}</p>
+        <div className="mt-3"><RecBadge rec={ev.recommendation} /><p className="mt-1 text-xs text-ink-500">{ev.recommendation.reason}</p></div>
+      </div>
+      <div><p className="mb-2 text-xs font-semibold">Strengths</p><EvidenceList items={ev.strengths.slice(0, 3)} kind="good" /></div>
+      <div>
+        <p className="mb-2 text-xs font-semibold">Gaps</p>
+        {ev.weaknesses.length ? <EvidenceList items={ev.weaknesses.slice(0, 3)} kind="gap" /> : <p className="text-sm text-ink-500">No significant gaps.</p>}
+        <Link to={`/recruiter/candidates/${x.app.id}`}><Button size="sm" variant="primary" className="mt-4">Open full profile</Button></Link>
+      </div>
     </div>
   );
 }

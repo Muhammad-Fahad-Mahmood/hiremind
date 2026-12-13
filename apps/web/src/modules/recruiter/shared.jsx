@@ -1,4 +1,9 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { evaluate } from '../../lib/aiText';
+import { EyeOff } from 'lucide-react';
+import { api, isLive } from '../../api';
+import { useAuth } from '../../auth/AuthProvider';
 import { CheckCircle2, AlertTriangle, Quote } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
 import { Modal, Button, Field, Select, Badge } from '../../components/ui';
@@ -57,9 +62,59 @@ export function RecBadge({ rec }) {
   return <Badge tone={rec.tone === 'good' ? 'good' : rec.tone === 'warn' ? 'warn' : 'default'}>{rec.label}</Badge>;
 }
 
-export const blindName = (cand, blind) => (blind ? `Candidate ${cand.id.slice(-3)}` : cand.name);
+export const blindName = (cand, blind) => (blind || cand?.blind ? (cand.blind ? cand.name : `Candidate ${cand.id.slice(-3).toUpperCase()}`) : cand.name);
+
+// Blind review. Live: a per-recruiter setting stored on the server (falling back to the company default); the API then
+// strips identity from every candidate it sends, so switching it reloads the data. Prototype: page-local only.
+export function useBlind() {
+  const auth = useAuth();
+  const { reload, toast } = useApp();
+  const [local, setLocal] = useState(false);
+  const live = isLive('pipeline') && auth?.user?.role === 'recruiter';
+  const blind = live ? !!auth.user.blind : local;
+  const setBlind = async (v) => {
+    if (!live) return setLocal(v);
+    try {
+      const r = await api.recruiting.setBlind(v);
+      auth.patchUser({ blind: r.blind, recruiterPrefs: { blind: r.preference } });
+      await reload();
+      toast(r.blind ? 'Blind review on: names and contact details are hidden' : 'Blind review off');
+    } catch (e) { toast(e.message || 'Couldn’t switch blind review', 'error'); }
+  };
+  return [blind, setBlind];
+}
+
+export function BlindButton({ label = 'Blind review' }) {
+  const [blind, setBlind] = useBlind();
+  return (
+    <button type="button" aria-pressed={blind} onClick={() => setBlind(!blind)} className={cx('flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium', blind ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-ink-200 text-ink-600')}><EyeOff className="h-3.5 w-3.5" />{label}{blind ? ': on' : ''}</button>
+  );
+}
 export const MiniBars = ({ match }) => (
   <div className="flex items-end gap-0.5" title={match.components.map((c) => `${c.label}: ${c.score}`).join('\n')}>
     {match.components.map((c) => <div key={c.key} className={cx('w-1.5 rounded-sm', c.score >= 80 ? 'bg-emerald-400' : c.score >= 60 ? 'bg-amber-400' : 'bg-ink-300')} style={{ height: `${Math.max(4, c.score / 5)}px` }} />)}
   </div>
 );
+
+// Turns the server's cited evaluation into what the pages render: each point shows the evidence it cites.
+export function fromServerEvaluation(e) {
+  const E = new Map((e.evidence || []).map((x) => [x.id, x]));
+  const cite = (c) => c.cites.map((id) => E.get(id)).filter(Boolean).map((x) => (x.kind === 'fact' ? x.text : `${x.where}: “${x.text}”`)).join(' · ');
+  return {
+    summary: (e.summary || []).map((c) => c.text).join(' '),
+    strengths: (e.strengths || []).map((c) => ({ text: c.text, cite: cite(c), cites: c.cites })),
+    weaknesses: (e.gaps || []).map((c) => ({ text: c.text, cite: cite(c), cites: c.cites })),
+    recommendation: e.recommendation, evidence: e.evidence || [], removed: e.removed || 0, meta: e.meta, server: true,
+  };
+}
+
+// The evaluation for one application: the server's cited one when live (cached on the server), with the match from
+// the store; otherwise (prototype, or AI service down) the in-browser version of the same template.
+export function useEvaluation(app, cand, job) {
+  const live = isLive('pipeline');
+  const local = cand && job ? evaluate(cand, job) : null;
+  const q = useQuery({ queryKey: ['evaluation', app?.id, cand?.profileVersion, job?.version], queryFn: () => api.applications.evaluation(app.id), enabled: live && !!app, retry: false, staleTime: 60_000 });
+  if (!local) return { ev: null, loading: false };
+  if (live && q.data?.evaluation) return { ev: { ...fromServerEvaluation(q.data.evaluation), match: local.match }, loading: false };
+  return { ev: local, loading: live && q.isLoading, unavailable: live && (q.data?.unavailable || q.isError) };
+}

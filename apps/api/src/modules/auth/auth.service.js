@@ -19,6 +19,7 @@ export function publicUser(user) {
     id: String(user._id), email: user.email, name: user.name, role: user.role, status: user.status, emailVerified: user.emailVerified,
     companyId: user.companyId ? String(user.companyId) : null, companyRole: user.companyRole, title: user.title, phone: user.phone,
     consent: user.consent, notificationPrefs: user.notificationPrefs, permissions: permissionsFor(user),
+    recruiterPrefs: user.role === 'recruiter' ? { blind: user.recruiterPrefs?.blind ?? null } : undefined,
     legacyId: user.seedKey || null, createdAt: user.createdAt,
   };
 }

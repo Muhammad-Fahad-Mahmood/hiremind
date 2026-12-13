@@ -24,6 +24,7 @@ import studentListRoutes from './modules/applications/me.routes.js';
 import notificationRoutes from './modules/notifications/notifications.routes.js';
 import resumeRoutes from './modules/resumes/resumes.routes.js';
 import { meMatches, aiRoutes } from './modules/matching/matching.routes.js';
+import { jobRanking, applicationExtras, companyPipeline, recruiterPrefs } from './modules/recruiting/recruiting.routes.js';
 import devRoutes from './modules/dev/dev.routes.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 
@@ -44,10 +45,10 @@ export function createApp() {
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapi));
   app.use('/api', apiLimiter, systemRoutes);
   app.use('/api/auth', authRoutes);
-  app.use('/api/me', profileRoutes, studentListRoutes, meMatches);
-  app.use('/api/companies', companyJobRoutes, companyRoutes);
-  app.use('/api/jobs', jobRoutes);
-  app.use('/api/applications', applicationRoutes);
+  app.use('/api/me', profileRoutes, studentListRoutes, meMatches, recruiterPrefs);
+  app.use('/api/companies', companyJobRoutes, companyPipeline, companyRoutes);
+  app.use('/api/jobs', jobRanking, jobRoutes);
+  app.use('/api/applications', applicationExtras, applicationRoutes);
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/resumes', resumeRoutes);
   app.use('/api/ai', aiRoutes);

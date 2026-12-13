@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { isBlind } from '../../lib/blind.js';
 import { z } from 'zod';
 import { asyncHandler } from '../../lib/asyncHandler.js';
 import { validate } from '../../middleware/validate.js';
@@ -12,9 +13,12 @@ import * as svc from './auth.service.js';
 const router = Router();
 const email = z.string().trim().email().max(200);
 
-const sendSession = (res, status, { user, accessToken, refreshToken }) => {
+// Recruiters also get their effective blind-review setting (their own choice, else the company default).
+const withBlind = async (user) => ({ ...svc.publicUser(user), ...(user.role === 'recruiter' ? { blind: await isBlind(user) } : {}) });
+
+const sendSession = async (res, status, { user, accessToken, refreshToken }) => {
   res.cookie(svc.REFRESH_COOKIE, refreshToken, svc.cookieOptions());
-  res.status(status).json({ accessToken, user: svc.publicUser(user) });
+  res.status(status).json({ accessToken, user: await withBlind(user) });
 };
 
 router.post('/register', authLimiter, validate({ body: z.object({
@@ -27,17 +31,17 @@ asyncHandler(async (req, res) => {
   const r = await svc.register(req.body, req);
   req.user = r.user;
   await audit(req, 'auth.register', { targetType: 'user', targetId: r.user._id, target: r.user.email, meta: { role: r.user.role, viaInvite: !!req.body.inviteToken } });
-  sendSession(res, 201, r);
+  await sendSession(res, 201, r);
 }));
 
 router.post('/login', authLimiter, validate({ body: z.object({ email, password: z.string().min(1).max(200) }) }), asyncHandler(async (req, res) => {
   const r = await svc.login(req.body, req);
-  sendSession(res, 200, r);
+  await sendSession(res, 200, r);
 }));
 
 router.post('/refresh', asyncHandler(async (req, res) => {
   try {
-    sendSession(res, 200, await svc.refresh(req.cookies?.[svc.REFRESH_COOKIE], req));
+    await sendSession(res, 200, await svc.refresh(req.cookies?.[svc.REFRESH_COOKIE], req));
   } catch (e) {
     res.clearCookie(svc.REFRESH_COOKIE, { path: '/api/auth' });
     throw e;
@@ -88,7 +92,7 @@ router.post('/change-password', authenticate, validate({ body: z.object({ curren
 router.get('/me', authenticate, asyncHandler(async (req, res) => {
   const c = req.user.companyId ? await Company.findById(req.user.companyId).select('name initials color verification.status plan seedKey') : null;
   const company = c && { id: String(c._id), legacyId: c.seedKey || null, name: c.name, initials: c.initials, color: c.color, plan: c.plan, verified: c.verification?.status === 'verified', verificationStatus: c.verification?.status || 'unverified' };
-  res.json({ user: svc.publicUser(req.user), company, impersonatedBy: req.impersonatedBy });
+  res.json({ user: await withBlind(req.user), company, impersonatedBy: req.impersonatedBy });
 }));
 
 export default router;

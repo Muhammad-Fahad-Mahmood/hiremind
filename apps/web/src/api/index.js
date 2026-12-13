@@ -4,7 +4,8 @@ import { isLive, MODULES } from './config';
 import { mock } from './mock';
 import * as live from './modules';
 
-const byId = (list) => [...new Map(list.map((x) => [x.id, x])).values()];
+// Keeps the first entry for each id (a Map would keep the last one, letting demo data overwrite live records).
+const byId = (list) => { const seen = new Set(); return list.filter((x) => !seen.has(x.id) && seen.add(x.id)); };
 const merge = (base, extra) => byId([...extra, ...base]); // extra (live) wins over mock entries with the same id
 
 export const api = {

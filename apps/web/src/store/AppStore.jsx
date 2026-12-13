@@ -16,7 +16,7 @@ const uid = (p) => `${p}-${++seq}`;
 // Writes go through the API when a module is live: the store updates optimistically, then takes the server's
 // result, or rolls back and shows the server's message if the request fails.
 const upsert = (list, item, matchId = item.id) => (list.some((x) => x.id === matchId) ? list.map((x) => (x.id === matchId ? item : x)) : [item, ...list]);
-const JOB_FIELDS = ['title', 'department', 'location', 'workMode', 'type', 'seniority', 'salary', 'openings', 'deadline', 'hiringManager', 'recruiter', 'summary', 'responsibilities', 'focus', 'requirements', 'weights', 'screening', 'requirementsConfirmed'];
+const JOB_FIELDS = ['title', 'department', 'location', 'workMode', 'type', 'seniority', 'salary', 'openings', 'deadline', 'hiringManager', 'recruiter', 'summary', 'responsibilities', 'focus', 'requirements', 'weights', 'screening', 'requirementsConfirmed', 'pipelineTemplateId'];
 const jobBody = (job) => Object.fromEntries(JOB_FIELDS.filter((k) => job[k] !== undefined).map((k) => [k, k === 'salary' ? { min: +job.salary.min || 0, max: +job.salary.max || 0 } : k === 'deadline' ? job.deadline || null : job[k]]));
 
 export function AppProvider({ children, user }) {
@@ -44,10 +44,13 @@ export function AppProvider({ children, user }) {
   const [matchesRev, setMatchesRev] = useState(0); // bumps when server match scores arrive, so pages re-render
 
   // Load initial data through the API layer (mock adapter until each module goes live).
-  useEffect(() => {
-    let cancelled = false;
-    api.bootstrap(user).then((d) => {
-      if (cancelled) return;
+  // reload() runs it again, e.g. after blind review is switched (the API redacts candidates server-side).
+  const loadSeq = useRef(0);
+  const load = useCallback(() => {
+    const seq = ++loadSeq.current;
+    const cancelled = () => seq !== loadSeq.current;
+    return api.bootstrap(user).then((d) => {
+      if (cancelled()) return;
       if (d.meId) setMeId(d.meId);
       setCandidates(d.candidates); setJobs(d.jobs); setApplications(d.applications); setInterviews(d.interviews);
       setNotes(d.notes); setNotifications(d.notifications); setThreads(d.threads); setResumes(d.resumes);
@@ -61,9 +64,9 @@ export function AppProvider({ children, user }) {
         registerServerMatches(d.liveApplications.map((a) => ({ match: d.applicantMatches[a.id], cand: d.candidates.find((c) => c.id === a.candidateId), job: d.jobs.find((j) => j.id === a.jobId) })).filter((x) => x.cand && x.job));
         setMatchesRev((r) => r + 1);
       }
-    }).catch((e) => !cancelled && setStatus({ ready: false, error: e.message }));
-    return () => { cancelled = true; };
-  }, []);
+    }).catch((e) => !cancelled() && setStatus({ ready: false, error: e.message }));
+  }, [user?.id]);
+  useEffect(() => { load(); return () => { loadSeq.current += 1; }; }, []);
 
   const toast = useCallback((text, tone = 'default') => {
     const id = uid('t');
@@ -132,12 +135,14 @@ export function AppProvider({ children, user }) {
 
   const actions = {
     toast,
-    async moveApplication(appId, stage, rejectionReason) {
+    reload: load,
+    // subStage: a stage key from the job's pipeline template (custom stages); the server works out the fixed stage.
+    async moveApplication(appId, stage, rejectionReason, subStage) {
       const prev = applications;
-      setApplications((list) => list.map((a) => (a.id === appId ? { ...a, stage, rejectionReason: stage === 'Rejected' ? rejectionReason : undefined, updatedAt: TODAY } : a)));
+      setApplications((list) => list.map((a) => (a.id === appId ? { ...a, ...(stage ? { stage } : {}), subStage: subStage || null, rejectionReason: stage === 'Rejected' ? rejectionReason : undefined, updatedAt: TODAY } : a)));
       if (liveApps) {
         try {
-          const { application } = await api.applications.move(appId, stage, rejectionReason);
+          const { application } = await api.applications.move(appId, stage, rejectionReason, subStage);
           setApplications((list) => upsert(list, application));
           return application;
         } catch (e) { return fail(e, () => setApplications(prev)); }

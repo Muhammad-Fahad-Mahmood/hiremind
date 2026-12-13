@@ -1,21 +1,22 @@
 import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Mail, Phone, MapPin, CalendarPlus, MessageSquare, Check, X, Download, RefreshCw, Copy, Star, Send } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApp } from '../../store/AppStore';
 import { api, isLive } from '../../api';
 import { RECRUITER } from './helpers';
 import { Card, CardHeader, Button, Badge, Avatar, Tabs, AIPanel, AITag, Bar, StatusBadge, useAIJob, AIProgress, Modal, Field, Select } from '../../components/ui';
 import { MatchScore, MatchBreakdown, SkillEvidence } from '../../components/ai/Match';
-import { RejectModal, StageSelect, EvidenceList, RecBadge } from './shared';
+import { RejectModal, StageSelect, EvidenceList, RecBadge, useEvaluation, useBlind } from './shared';
 import ResumeDocument from '../../components/ResumeDocument';
-import { evaluate, interviewKit } from '../../lib/aiText';
+import { interviewKit } from '../../lib/aiText';
 import { fmtDate, fmtMonth, daysAgo, cx, pkr } from '../../lib/format';
 
 export default function CandidateProfile() {
   const { appId } = useParams();
   const nav = useNavigate();
-  const { applications, jobs, candidates, notes, addNote, interviews, moveApplication, toast, myCompanyId } = useApp();
+  const { applications, jobs, candidates, notes, interviews, moveApplication, toast, myCompanyId } = useApp();
+  const [blind] = useBlind();
   const app = applications.find((a) => a.id === appId);
   const [tab, setTab] = useState('eval');
   const [reject, setReject] = useState(null);
@@ -24,8 +25,13 @@ export default function CandidateProfile() {
   if (!app || jobs.find((j) => j.id === app.jobId)?.companyId !== myCompanyId) return <p>Application not found.</p>;
   const job = jobs.find((j) => j.id === app.jobId);
   const cand = candidates.find((c) => c.id === app.candidateId);
-  const ev = evaluate(cand, job);
+  return <Profile {...{ app, job, cand, nav, tab, setTab, reject, setReject, schedule, setSchedule, applications, jobs, notes, interviews, moveApplication, toast, myCompanyId, blind }} />;
+}
+
+function Profile({ app, job, cand, nav, tab, setTab, reject, setReject, schedule, setSchedule, applications, jobs, notes, interviews, moveApplication, toast, myCompanyId, blind }) {
+  const { ev, loading: evLoading, unavailable } = useEvaluation(app, cand, job);
   const m = ev.match;
+  const hidden = blind || cand.blind;
   const myIvs = interviews.filter((i) => i.applicationId === app.id);
   const otherApps = applications.filter((a) => a.candidateId === cand.id && a.id !== app.id && jobs.find((j) => j.id === a.jobId)?.companyId === myCompanyId);
 
@@ -35,15 +41,17 @@ export default function CandidateProfile() {
       <Card className="p-5">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
           <div className="flex flex-1 gap-4">
-            <Avatar name={cand.name} size="lg" />
+            {hidden ? <div className="flex h-14 w-14 items-center justify-center rounded-full bg-ink-200 text-lg text-ink-500">?</div> : <Avatar name={cand.name} size="lg" />}
             <div className="min-w-0">
               <h1 className="text-xl font-semibold">{cand.name}</h1>
               <p className="text-sm text-ink-600">{cand.headline}</p>
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500">
-                <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{cand.location}{cand.relocate && ' · open to relocate'}</span>
-                <span className="flex items-center gap-1"><Mail className="h-3.5 w-3.5" />{cand.email}</span>
-                <span className="flex items-center gap-1"><Phone className="h-3.5 w-3.5" />{cand.phone}</span>
-              </div>
+              {hidden ? <p className="mt-2 text-xs text-ink-500">Blind review is on: name, contact details, links and location are hidden.</p> : (
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500">
+                  <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{cand.location}{cand.relocate && ' · open to relocate'}</span>
+                  {cand.email && <span className="flex items-center gap-1"><Mail className="h-3.5 w-3.5" />{cand.email}</span>}
+                  {cand.phone && <span className="flex items-center gap-1"><Phone className="h-3.5 w-3.5" />{cand.phone}</span>}
+                </div>
+              )}
               <p className="mt-2 text-xs text-ink-500">Applied for <Link to={`/recruiter/jobs/${job.id}`} className="font-medium text-brand-700">{job.title}</Link> · {fmtDate(app.appliedAt)} · via {app.source} · expects {pkr(cand.expectedSalary)}/mo</p>
             </div>
           </div>
@@ -59,16 +67,25 @@ export default function CandidateProfile() {
         </div>
       </Card>
 
-      <Tabs value={tab} onChange={setTab} tabs={[{ key: 'eval', label: 'AI evaluation', ai: true }, { key: 'match', label: 'Match breakdown', ai: true }, { key: 'parsed', label: 'Parsed profile', ai: true }, { key: 'resume', label: 'Resume' }, { key: 'kit', label: 'Interview kit', ai: true }, { key: 'feedback', label: 'Scorecards', count: myIvs.flatMap((i) => i.scorecards || []).length }, { key: 'notes', label: 'Notes & activity', count: (notes[app.id] || []).length }]} />
+      <Tabs value={tab} onChange={setTab} tabs={[{ key: 'eval', label: 'AI evaluation', ai: true }, { key: 'match', label: 'Match breakdown', ai: true }, { key: 'parsed', label: 'Parsed profile', ai: true }, { key: 'resume', label: 'Resume' }, { key: 'kit', label: 'Interview kit', ai: true }, { key: 'feedback', label: 'Scorecards', count: myIvs.flatMap((i) => i.scorecards || []).length }, { key: 'notes', label: 'Notes & activity', count: isLive('pipeline') ? undefined : (notes[app.id] || []).length }]} />
 
       {tab === 'eval' && (
         <div className="grid gap-6 lg:grid-cols-3">
           <AIPanel className="lg:col-span-2" title="Candidate evaluation" subtitle={`For ${job.title} · every point cites the resume`}>
+            {evLoading && <p className="mb-2 text-xs text-ink-400">Loading the cited evaluation…</p>}
+            {unavailable && <p className="mb-2 rounded-md bg-amber-50 p-2 text-xs text-amber-800">The AI service isn’t available right now, so this is the in-browser version. The scores are the same.</p>}
             <p className="text-sm leading-relaxed text-ink-800">{ev.summary}</p>
             <div className="mt-5 grid gap-6 md:grid-cols-2">
               <div><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-emerald-700">Strengths</p><EvidenceList items={ev.strengths} kind="good" /></div>
               <div><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-700">Weaknesses & gaps</p>{ev.weaknesses.length ? <EvidenceList items={ev.weaknesses} kind="gap" /> : <p className="text-sm text-ink-500">No significant gaps found.</p>}</div>
             </div>
+            {ev.server && (
+              <details className="mt-5 rounded-lg bg-white p-3 text-xs ring-1 ring-ink-100">
+                <summary className="cursor-pointer font-medium text-ink-700">Evidence used ({ev.evidence.length} items){ev.removed ? ` · ${ev.removed} unsupported point${ev.removed > 1 ? 's' : ''} removed by the checker` : ''}</summary>
+                <ul className="mt-2 space-y-1">{ev.evidence.map((e) => <li key={e.id} className="text-ink-600"><span className="font-mono text-ink-400">{e.id}</span> <span className="text-ink-500">[{e.where}]</span> {e.text}</li>)}</ul>
+                <p className="mt-2 text-ink-400">Written {ev.meta?.method === 'llm' ? `by ${ev.meta.provider}` : 'from a template (no AI key configured)'} · every point must cite these items; numbers must appear in what they cite.</p>
+              </details>
+            )}
           </AIPanel>
           <div className="space-y-6">
             <Card className="p-5">
@@ -85,7 +102,7 @@ export default function CandidateProfile() {
               ))}</ul>
               <p className="mt-2 text-[11px] text-ink-400">Bar = relevance of each role to this job</p>
             </Card>
-            {otherApps.length > 0 && <Card className="p-5"><p className="text-sm font-semibold">Other applications at Nexora</p>{otherApps.map((a) => <Link key={a.id} to={`/recruiter/candidates/${a.id}`} className="mt-2 flex items-center justify-between text-sm"><span>{jobs.find((j) => j.id === a.jobId).title}</span><StatusBadge status={a.stage} /></Link>)}</Card>}
+            {otherApps.length > 0 && <Card className="p-5"><p className="text-sm font-semibold">Other applications here</p>{otherApps.map((a) => <Link key={a.id} to={`/recruiter/candidates/${a.id}`} className="mt-2 flex items-center justify-between text-sm"><span>{jobs.find((j) => j.id === a.jobId).title}</span><StatusBadge status={a.stage} /></Link>)}</Card>}
           </div>
         </div>
       )}
@@ -97,7 +114,7 @@ export default function CandidateProfile() {
         </div>
       )}
 
-      {tab === 'parsed' && <ParsedProfile cand={cand} />}
+      {tab === 'parsed' && <ParsedProfile cand={cand} app={app} />}
 
       {tab === 'resume' && <ResumeTab app={app} cand={cand} job={job} />}
 
@@ -105,6 +122,7 @@ export default function CandidateProfile() {
 
       {tab === 'feedback' && (
         <div className="space-y-4">
+          {isLive('pipeline') && <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800"><b>Demo.</b> Scorecards are sample data until Phase 7 (interviews).</p>}
           {myIvs.flatMap((i) => (i.scorecards || []).map((s) => ({ ...s, iv: i }))).length === 0 ? <Card className="p-8 text-center text-sm text-ink-500">No scorecards yet. They appear here after interviewers submit feedback.</Card> :
             myIvs.flatMap((i) => (i.scorecards || []).map((s) => ({ ...s, iv: i }))).map((s) => (
               <Card key={s.by} className="p-5">
@@ -127,18 +145,22 @@ export default function CandidateProfile() {
   );
 }
 
-function ParsedProfile({ cand }) {
-  const conf = (k) => ({ name: 99, email: 99, phone: 97, location: 95, title: 96, dates: 92, degree: 98, gpa: 88, skills: 94 }[k]);
-  const Row = ({ k, v, c }) => <div className="flex items-start justify-between gap-3 py-2 text-sm"><span className="w-28 shrink-0 text-ink-500">{k}</span><span className="flex-1 font-medium">{v}</span><span className={cx('text-xs', c < 90 ? 'text-amber-600' : 'text-ink-400')}>{c}%</span></div>;
+function ParsedProfile({ cand, app }) {
+  // Confidence comes from the parse of the résumé this applicant applied with; profiles typed in by hand have none.
+  const q = useQuery({ queryKey: ['application-resume', app.id], queryFn: () => api.applications.resume(app.id), enabled: isLive('resumes'), retry: false });
+  const fc = q.data?.resume?.parse?.fieldConfidence || null;
+  const conf = (k) => (fc ? Math.round((fc[{ name: 'contact', email: 'contact', phone: 'contact', location: 'contact', title: 'experience', dates: 'experience', degree: 'education', gpa: 'education', skills: 'skills' }[k]] || 0) * 100) : null);
+  const Row = ({ k, v, c }) => <div className="flex items-start justify-between gap-3 py-2 text-sm"><span className="w-28 shrink-0 text-ink-500">{k}</span><span className="flex-1 font-medium">{v || '—'}</span>{c != null && <span className={cx('text-xs', c < 90 ? 'text-amber-600' : 'text-ink-400')}>{c}%</span>}</div>;
   return (
     <div className="grid gap-6 lg:grid-cols-3">
-      <Card><CardHeader title="Contact & basics" action={<AITag>Extracted</AITag>} /><div className="divide-y divide-ink-100 px-5 pb-3">
+      <p className="text-xs text-ink-500 lg:col-span-3">{fc ? `Extracted from ${q.data.resume.name} · percentages are the parser’s confidence per section.` : 'No parse confidence for this profile: the candidate entered (or confirmed) these details themselves.'}</p>
+      <Card><CardHeader title="Contact & basics" action={fc ? <AITag>Extracted</AITag> : null} /><div className="divide-y divide-ink-100 px-5 pb-3">
         <Row k="Name" v={cand.name} c={conf('name')} /><Row k="Email" v={cand.email} c={conf('email')} /><Row k="Phone" v={cand.phone} c={conf('phone')} /><Row k="Location" v={cand.location} c={conf('location')} /><Row k="Experience" v={`${cand.experience.length} roles`} c={conf('dates')} />
       </div></Card>
       <Card className="lg:col-span-2"><CardHeader title="Experience (structured)" /><div className="divide-y divide-ink-100 px-5 pb-3">
         {cand.experience.map((e) => <div key={e.title + e.company} className="grid gap-1 py-3 text-sm sm:grid-cols-4"><span className="font-medium sm:col-span-2">{e.title}</span><span>{e.company}</span><span className="text-ink-500">{fmtMonth(e.start)} – {fmtMonth(e.end)}</span><span className="text-xs text-ink-500 sm:col-span-4">{e.bullets.length} achievement lines · {e.bullets.filter((b) => /\d/.test(b)).length} quantified</span></div>)}
       </div></Card>
-      <Card><CardHeader title="Education" /><div className="px-5 pb-4">{cand.education.map((e) => <div key={e.school} className="text-sm"><Row k="Degree" v={`${e.degree} ${e.field}`} c={conf('degree')} /><Row k="Institution" v={e.school} c={97} /><Row k="Years" v={`${e.start}–${e.end}`} c={93} /><Row k="CGPA" v={e.cgpa} c={conf('gpa')} /></div>)}</div></Card>
+      <Card><CardHeader title="Education" /><div className="px-5 pb-4">{cand.education.map((e) => <div key={e.school} className="text-sm"><Row k="Degree" v={`${e.degree} ${e.field}`} c={conf('degree')} /><Row k="Institution" v={e.school} c={conf('degree')} /><Row k="Years" v={`${e.start}–${e.end}`} c={conf('degree')} /><Row k="CGPA" v={e.cgpa} c={conf('gpa')} /></div>)}</div></Card>
       <Card className="lg:col-span-2"><CardHeader title="Skills (normalized)" subtitle={`${cand.skills.length} skills mapped to the taxonomy`} /><div className="flex flex-wrap gap-1.5 px-5 pb-5">{cand.skills.map((s) => <Badge key={s}>{s}</Badge>)}</div>
         <div className="border-t border-ink-100 px-5 py-3"><p className="label">Certifications</p>{cand.certifications.length ? cand.certifications.map((c) => <p key={c.name} className="text-sm">{c.name} · {c.issuer} ({c.year})</p>) : <p className="text-sm text-ink-500">None found</p>}</div>
       </Card>
@@ -177,23 +199,62 @@ function InterviewKit({ cand, job }) {
 }
 
 function Notes({ app }) {
+  return isLive('pipeline') ? <LiveNotes app={app} /> : <DemoNotes app={app} />;
+}
+
+// Team notes and the activity timeline, saved on the server. "@Name" notifies that teammate.
+function LiveNotes({ app }) {
+  const { toast } = useApp();
+  const qc = useQueryClient();
+  const [text, setText] = useState('');
+  const notesQ = useQuery({ queryKey: ['notes', app.id], queryFn: () => api.applications.notes(app.id) });
+  const actQ = useQuery({ queryKey: ['activity', app.id, app.stage, app.subStage], queryFn: () => api.applications.activity(app.id) });
+  const add = useMutation({
+    mutationFn: (t) => api.applications.addNote(app.id, t),
+    onSuccess: (r) => {
+      setText('');
+      qc.invalidateQueries({ queryKey: ['notes', app.id] }); qc.invalidateQueries({ queryKey: ['activity', app.id] });
+      toast(r.note.mentions.length ? `Note added · ${r.note.mentions.length} teammate${r.note.mentions.length > 1 ? 's' : ''} notified` : 'Note added');
+    },
+    onError: (e) => toast(e.message || 'Couldn’t save the note', 'error'),
+  });
+  const submit = () => { if (text.trim() && !add.isPending) add.mutate(text.trim()); };
+  const list = notesQ.data?.notes || [];
+  return (
+    <div className="grid gap-6 lg:grid-cols-3">
+      <Card className="lg:col-span-2">
+        <CardHeader title="Internal notes" subtitle="Visible to your hiring team only. Type @ and a teammate’s name to notify them." />
+        <div className="space-y-3 px-5">
+          {list.map((n) => <div key={n.id} className="flex gap-3"><Avatar name={n.by} size="sm" /><div className="flex-1 rounded-lg bg-ink-50 p-3"><p className="text-xs"><span className="font-medium">{n.by}</span> <span className="text-ink-400">· {daysAgo(n.at)}</span></p><p className="mt-1 whitespace-pre-wrap text-sm text-ink-700">{n.text}</p></div></div>)}
+          {notesQ.isLoading && <p className="text-sm text-ink-400">Loading notes…</p>}
+          {!notesQ.isLoading && !list.length && <p className="text-sm text-ink-500">No notes yet.</p>}
+        </div>
+        <div className="flex gap-2 p-5"><input aria-label="New note" className="input" maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a note… e.g. @Faisal can you review?" onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} /><Button variant="primary" icon={Send} aria-label="Add note" disabled={!text.trim() || add.isPending} onClick={submit} /></div>
+      </Card>
+      <Card><CardHeader title="Activity" /><ol className="space-y-3 px-5 pb-5">{[...(actQ.data?.activity || [])].reverse().map((a, i) => (
+        <li key={i} className="flex gap-3 text-sm"><span className={cx('mt-1.5 h-2 w-2 shrink-0 rounded-full', a.kind === 'note' ? 'bg-ai-400' : 'bg-brand-400')} /><div><p className="text-ink-700">{a.kind === 'note' ? `Note: ${a.text.slice(0, 80)}${a.text.length > 80 ? '…' : ''}` : a.text}</p><p className="text-xs text-ink-400">{fmtDate(a.at)}{a.by ? ` · ${a.by}` : ''}</p></div></li>
+      ))}</ol></Card>
+    </div>
+  );
+}
+
+function DemoNotes({ app }) {
   const { notes, addNote, toast } = useApp();
   const [text, setText] = useState('');
   const list = notes[app.id] || [];
   const activity = [
     { at: app.appliedAt, text: `Applied via ${app.source}` },
-    { at: app.appliedAt, text: 'AI screening completed — match score, tier and summary generated' },
     ...(app.updatedAt !== app.appliedAt ? [{ at: app.updatedAt, text: `Moved to ${app.stage}` }] : []),
   ];
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <Card className="lg:col-span-2">
-        <CardHeader title="Internal notes" subtitle="Visible to your hiring team only. Use @name to mention." />
+        <CardHeader title="Internal notes" subtitle="Prototype: notes are kept in this browser tab only." />
         <div className="space-y-3 px-5">
           {list.map((n, i) => <div key={i} className="flex gap-3"><Avatar name={n.by} size="sm" /><div className="flex-1 rounded-lg bg-ink-50 p-3"><p className="text-xs"><span className="font-medium">{n.by}</span> <span className="text-ink-400">· {daysAgo(n.at)}</span></p><p className="mt-1 text-sm text-ink-700">{n.text}</p></div></div>)}
           {!list.length && <p className="text-sm text-ink-500">No notes yet.</p>}
         </div>
-        <div className="flex gap-2 p-5"><input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a note… e.g. @Faisal can you review?" onKeyDown={(e) => { if (e.key === 'Enter' && text) { addNote(app.id, RECRUITER.name, text); setText(''); } }} /><Button variant="primary" icon={Send} onClick={() => { if (text) { addNote(app.id, RECRUITER.name, text); setText(''); toast('Note added'); } }} /></div>
+        <div className="flex gap-2 p-5"><input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a note…" onKeyDown={(e) => { if (e.key === 'Enter' && text) { addNote(app.id, RECRUITER.name, text); setText(''); } }} /><Button variant="primary" icon={Send} onClick={() => { if (text) { addNote(app.id, RECRUITER.name, text); setText(''); toast('Note added'); } }} /></div>
       </Card>
       <Card><CardHeader title="Activity" /><ol className="space-y-3 px-5 pb-5">{activity.reverse().map((a, i) => <li key={i} className="flex gap-3 text-sm"><span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-400" /><div><p className="text-ink-700">{a.text}</p><p className="text-xs text-ink-400">{fmtDate(a.at)}</p></div></li>)}</ol></Card>
     </div>
@@ -215,6 +276,7 @@ export function ScheduleModal({ open, onClose, app, cand, job }) {
         <Field label="Location"><Select value={f.mode} onChange={(v) => setF({ ...f, mode: v })} options={['Google Meet', 'Zoom', 'On-site · Nexora HQ, Gulberg']} /></Field>
         <Field label="Interviewers"><Select value={f.interviewers[0]} onChange={(v) => setF({ ...f, interviewers: [v] })} options={['Faisal Rehman', 'Talha Butt', 'Imran Shah', 'Bilal Ahmed']} /></Field>
         <div className="sm:col-span-2 rounded-lg bg-ai-50 p-3 text-xs text-ai-900"><AITag className="mr-1" />An AI interview kit for this candidate will be attached to the interviewer’s scorecard.</div>
+        {isLive('pipeline') && <p className="sm:col-span-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800"><b>Demo.</b> The interview itself isn’t saved until Phase 7; moving the candidate to Interview is saved.</p>}
       </div>
     </Modal>
   );

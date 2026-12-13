@@ -25,7 +25,9 @@ const applicationSchema = new mongoose.Schema({
   resumeId: { type: mongoose.Schema.Types.ObjectId, ref: 'Resume', default: null },
   answers: [{ _id: false, q: String, a: String }],
   appliedAt: { type: Date, default: Date.now },
-  history: [{ _id: false, stage: String, at: Date, by: String, reason: String }],
+  // Custom pipeline stage (from the job's pipeline template); always maps onto `stage`, which drives the rules.
+  subStage: { type: String, default: null },
+  history: [{ _id: false, stage: String, subStage: String, at: Date, by: String, reason: String }],
   seedKey: { type: String, index: true, sparse: true },
 }, { timestamps: true });
 

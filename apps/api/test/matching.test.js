@@ -120,7 +120,8 @@ describe.skipIf(!dbUri)('matching (C4) and job-description AI', () => {
     const res = await api().post('/api/ai/jd/pool').set(auth(owner)).send({ requirements: { mustHave: ['Node.js', 'MongoDB'], niceToHave: [], minYears: 1 }, focus: ['backend'] });
     expect(res.status).toBe(200);
     expect(Object.keys(res.body).sort()).toEqual(['possible', 'strong', 'total']);
-    const sent = call.mock.calls.find(([p]) => p === '/v1/match/batch')[1].body.candidates;
+    // Pick the preview's own call (background rescoring from earlier tests can also call /v1/match/batch).
+    const sent = call.mock.calls.find(([p, o]) => p === '/v1/match/batch' && o.body.jobs?.[0]?.id === 'draft')[1].body.candidates;
     expect(sent.every((c) => c.talentPool === true)).toBe(true);
     expect(res.body.total).toBe(sent.length);
   });

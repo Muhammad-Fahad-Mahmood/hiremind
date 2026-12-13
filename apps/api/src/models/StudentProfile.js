@@ -20,7 +20,7 @@ const profileSchema = new mongoose.Schema({
   certifications: [{ _id: false, name: String, issuer: String, year: String }],
   links: { portfolio: String, github: String, linkedin: String },
   expectedSalary: Number,
-  preferences: { workModes: [String], cities: [String], minSalary: Number },
+  preferences: { workModes: [String], cities: [String], minSalary: Number, targetRoles: [String], availableFrom: String },
   profileVersion: { type: Number, default: 1 }, // bumps on edit; match scores are cached per version
   seedKey: { type: String, index: true, sparse: true },
 }, { timestamps: true });
