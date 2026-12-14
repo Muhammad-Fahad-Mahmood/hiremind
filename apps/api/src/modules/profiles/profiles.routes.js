@@ -3,10 +3,10 @@ import { z } from 'zod';
 import { asyncHandler } from '../../lib/asyncHandler.js';
 import { validate } from '../../middleware/validate.js';
 import { authenticate, authorize } from '../../middleware/auth.js';
-import { StudentProfile, User, Application, Session } from '../../models/index.js';
+import { StudentProfile, User, Application, Session, Demographic } from '../../models/index.js';
 import { normalizeSkills } from '../../lib/skillsClient.js';
 import { audit } from '../../lib/audit.js';
-import { notFound, badRequest } from '../../lib/errors.js';
+import { notFound, badRequest, forbidden } from '../../lib/errors.js';
 import { publicUser } from '../auth/auth.service.js';
 import { enqueueRescore } from '../matching/matching.service.js';
 
@@ -77,6 +77,7 @@ router.patch('/settings', validate({ body: z.object({
   Object.assign(req.user, basic);
   if (consent) {
     req.user.consent = { ...req.user.consent.toObject(), ...consent };
+    if (consent.demographics === false) await Demographic.deleteOne({ userId: req.user._id }); // withdrawing consent deletes the data
     await audit(req, 'privacy.consent_change', { targetType: 'user', targetId: req.user._id, meta: consent });
   }
   if (notificationPrefs) req.user.notificationPrefs = { ...req.user.notificationPrefs.toObject(), ...notificationPrefs };
@@ -84,12 +85,25 @@ router.patch('/settings', validate({ body: z.object({
   res.json({ user: publicUser(req.user) });
 }));
 
+// Optional diversity data (A5): only with consent, stored apart from the profile, used only in aggregate fairness reports.
+const demoBody = z.object({ gender: z.enum(['Woman', 'Man', 'Non-binary', 'Prefer not to say']), disability: z.enum(['Yes', 'No', 'Prefer not to say']), firstGeneration: z.enum(['Yes', 'No', 'Prefer not to say']) }).partial().strict();
+const demoDto = (d) => ({ gender: d?.gender || 'Prefer not to say', disability: d?.disability || 'Prefer not to say', firstGeneration: d?.firstGeneration || 'Prefer not to say' });
+router.get('/demographics', asyncHandler(async (req, res) => {
+  res.json({ consent: !!req.user.consent?.demographics, demographics: req.user.consent?.demographics ? demoDto(await Demographic.findOne({ userId: req.user._id }).lean()) : null });
+}));
+router.put('/demographics', validate({ body: demoBody }), asyncHandler(async (req, res) => {
+  if (req.user.role !== 'student') throw forbidden('Only students can share diversity data.');
+  if (!req.user.consent?.demographics) throw badRequest('Turn on “Share optional diversity data” first.');
+  const d = await Demographic.findOneAndUpdate({ userId: req.user._id }, { $set: req.body }, { upsert: true, new: true }).lean();
+  res.json({ consent: true, demographics: demoDto(d) });
+}));
+
 // Data export (blueprint privacy rights): everything we hold about the user, as JSON.
 router.get('/export', asyncHandler(async (req, res) => {
-  const [profile, applications] = await Promise.all([StudentProfile.findOne({ userId: req.user._id }).lean(), Application.find({ candidateId: req.user._id }).lean()]);
+  const [profile, applications, demographics] = await Promise.all([StudentProfile.findOne({ userId: req.user._id }).lean(), Application.find({ candidateId: req.user._id }).lean(), Demographic.findOne({ userId: req.user._id }).select('-_id gender disability firstGeneration').lean()]);
   await audit(req, 'privacy.export', { targetType: 'user', targetId: req.user._id });
   res.setHeader('Content-Disposition', 'attachment; filename="hiremind-my-data.json"');
-  res.json({ exportedAt: new Date(), user: publicUser(req.user), profile, applications });
+  res.json({ exportedAt: new Date(), user: publicUser(req.user), profile, applications, ...(demographics ? { demographics } : {}) });
 }));
 
 // Account deletion request: the account is disabled now; data is erased by the retention job within 30 days (Phase 12).
@@ -98,6 +112,7 @@ router.delete('/', validate({ body: z.object({ confirm: z.literal('DELETE') }) }
   req.user.status = 'deleted'; req.user.deletionRequestedAt = new Date();
   await req.user.save();
   await Session.updateMany({ userId: req.user._id, revokedAt: null }, { revokedAt: new Date() });
+  await Demographic.deleteOne({ userId: req.user._id }); // diversity data goes at once, not after 30 days
   await audit(req, 'privacy.delete_request', { targetType: 'user', targetId: req.user._id });
   res.status(202).json({ message: 'Your account is closed and your data will be deleted within 30 days.' });
 }));

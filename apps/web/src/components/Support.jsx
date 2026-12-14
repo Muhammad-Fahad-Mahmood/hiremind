@@ -3,12 +3,11 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Flag, LifeBuoy, Send, Plus, ShieldAlert } from 'lucide-react';
-import { api, isLive } from '../api';
+import { api } from '../api';
 import { useApp } from '../store/AppStore';
 import { Card, CardHeader, Button, Badge, StatusBadge, Modal, Field, Select, PageHeader, EmptyState, Skeleton } from './ui';
 import { cx } from '../lib/format';
 
-export const supportLive = () => isLive('support');
 
 const REASONS = {
   job: ['Asks for money', 'Fake or misleading', 'Discriminatory', 'Spam', 'Other'],
@@ -24,7 +23,7 @@ export function ReportButton({ targetType, targetId, label, name, size = 'sm', v
   const [reason, setReason] = useState(REASONS[targetType][0]);
   const [detail, setDetail] = useState('');
   const [busy, setBusy] = useState(false);
-  if (!supportLive() || !targetId) return null;
+  if (!targetId) return null;
   const submit = async () => {
     setBusy(true);
     try {
@@ -52,8 +51,7 @@ export function ReportButton({ targetType, targetId, label, name, size = 'sm', v
 export function SupportPage({ role }) {
   const { toast } = useApp();
   const qc = useQueryClient();
-  const live = supportLive();
-  const { data, isLoading, error } = useQuery({ queryKey: ['my-support'], queryFn: () => api.support.mine(), enabled: live });
+  const { data, isLoading, error } = useQuery({ queryKey: ['my-support'], queryFn: () => api.support.mine() });
   const [compose, setCompose] = useState(false);
   const [form, setForm] = useState({ subject: '', body: '' });
   const [sel, setSel] = useState(null);
@@ -77,7 +75,6 @@ export function SupportPage({ role }) {
     try { await api.support.message(t.id, reply.trim()); setReply(''); await refresh(); } catch (e) { toast(e.message, 'bad'); } finally { setBusy(false); }
   };
 
-  if (!live) return <div className="space-y-5"><PageHeader title="Help & support" /><EmptyState icon={LifeBuoy} title="Support isn’t connected" body="Turn on the support module to contact the HireMind team from here." /></div>;
   return (
     <div className="space-y-5">
       <PageHeader title="Help & support" subtitle={`Ask the HireMind team about your account${role === 'recruiter' ? ', verification or billing' : ', resumes or applications'}. We usually reply within a working day.`}

@@ -12,7 +12,7 @@ import { logger } from '../../lib/logger.js';
 import { badRequest, notFound, forbidden } from '../../lib/errors.js';
 import { publicId, isoDate, byPublicId, escapeRegex } from '../../lib/ids.js';
 import { config } from '../../config.js';
-import { moderateJob, moderateNowOrLater, companyRiskSafe, setCompanyStatus, runAnomalyScan, anomalySeries, raiseFlag } from './trust.service.js';
+import { HOLD_THRESHOLD, REVIEW_THRESHOLD, moderateJob, moderateNowOrLater, companyRiskSafe, setCompanyStatus, runAnomalyScan, anomalySeries, raiseFlag } from './trust.service.js';
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
 const note = z.string().trim().max(500);
@@ -44,7 +44,7 @@ adminTrust.get('/moderation', authorize('job.moderate'), validate({ query: z.obj
   const companies = new Map((await Company.find({ _id: { $in: jobs.map((j) => j.companyId) } })).map((c) => [String(c._id), c]));
   const counts = { queue: await Job.countDocuments({ 'moderation.status': { $in: ['pending', 'review'] } }), held: await Job.countDocuments({ 'moderation.status': 'pending' }) };
   const model = await aiClient.call('/v1/risk/model', { timeoutMs: 2000 }).catch(() => null);
-  res.json({ items: jobs.map((j) => modItem(j, companies.get(String(j.companyId)))), counts, thresholds: { hold: Number(process.env.MODERATION_HOLD_THRESHOLD || 50), review: Number(process.env.MODERATION_REVIEW_THRESHOLD || 40) },
+  res.json({ items: jobs.map((j) => modItem(j, companies.get(String(j.companyId)))), counts, thresholds: { hold: HOLD_THRESHOLD(), review: REVIEW_THRESHOLD() },
     model: model && { version: model.version, system: model.system, metrics: model.metrics } });
 }));
 
@@ -311,7 +311,7 @@ adminTrust.post('/tickets/:id/reply', authorize('support.manage'), validate({ bo
   const user = await User.findById(t.userId).select('role email name status');
   if (user) {
     await notify(user._id, { type: 'ticket', title: `HireMind support replied: ${t.subject}`, body: req.body.text.slice(0, 160), to: supportPath(user.role) });
-    if (user.status === 'active') await sendMail({ to: user.email, subject: `Re: ${t.subject} [${ticketNo(t.number)}]`, title: 'HireMind support', body: req.body.text.replace(/\n/g, '<br>') });
+    if (user.status === 'active') await sendMail({ kind: 'support.reply', to: user.email, subject: `Re: ${t.subject} [${ticketNo(t.number)}]`, title: 'HireMind support', body: req.body.text.replace(/\n/g, '<br>') });
   }
   await audit(req, 'ticket.reply', { targetType: 'ticket', targetId: t._id, target: ticketNo(t.number), meta: { status: t.status } });
   res.json({ item: ticketDto(t) });

@@ -1,3 +1,4 @@
+import { settings } from '../../lib/settings.js';
 import { Job, Company } from '../../models/index.js';
 import { publicId, byPublicId, isoDate } from '../../lib/ids.js';
 import { notFound } from '../../lib/errors.js';
@@ -15,7 +16,7 @@ export function toJobDto(job, company, extra = {}) {
       mustHave: job.requirements?.mustHave || [], niceToHave: job.requirements?.niceToHave || [], minYears: job.requirements?.minYears ?? 0,
       educationLevel: job.requirements?.educationLevel || '', educationFields: job.requirements?.educationFields || [],
     },
-    weights: job.weights?.skills != null ? job.weights : { skills: 40, semantic: 25, experience: 20, education: 10, constraints: 5 },
+    weights: job.weights?.skills != null ? job.weights : settings().matching.weights,
     screening: job.screening || [], moderation: moderationDto(job), version: job.version, updatedAt: job.updatedAt, requirementsConfirmed: !!job.requirements?.confirmedAt, pipelineTemplateId: job.pipelineTemplateId || null, ...extra,
   };
 }

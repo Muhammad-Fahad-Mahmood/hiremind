@@ -1,9 +1,13 @@
+// Platform analytics and AI operations. Figures come from the database (API aggregations) and the AI call log.
 import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, ComposedChart } from 'recharts';
-import { Download, TrendingUp, AlertTriangle, Check, X } from 'lucide-react';
+import { Download, Check, X, Plus } from 'lucide-react';
+import { api } from '../../api';
 import { useApp } from '../../store/AppStore';
-import { Card, CardHeader, Stat, AIPanel, Tabs, Button, Badge, StatusBadge, Table, Th, Td, PageHeader } from '../../components/ui';
-import { platformMonthly, aiOps, kpis, subscriptions } from '../../data/admin';
+import { Card, CardHeader, Stat, AIPanel, Tabs, Button, Badge, StatusBadge, Table, Th, Td, PageHeader, Skeleton, EmptyState, Menu, Modal, Field } from '../../components/ui';
+import { saveBlob } from '../../lib/download';
+import { Insights, pkr } from './Overview';
 
 const ax = { tick: { fontSize: 11, fill: '#71717f' }, axisLine: false, tickLine: false };
 const tip = { contentStyle: { fontSize: 12, borderRadius: 8 } };
@@ -11,37 +15,42 @@ const tip = { contentStyle: { fontSize: 12, borderRadius: 8 } };
 export function AnalyticsPage() {
   const { toast } = useApp();
   const [tab, setTab] = useState('growth');
-  const perJob = platformMonthly.map((m) => ({ month: m.month, apj: +(m.applications / m.jobs).toFixed(1), callsPerApp: +(m.aiCalls / m.applications).toFixed(1) }));
-  const revenue = [{ m: 'Jun', mrr: 1.21 }, { m: 'Jul', mrr: 1.33 }, { m: 'Aug', mrr: 1.46 }, { m: 'Sep', mrr: 1.58 }, { m: 'Oct', mrr: 1.74 }, { m: 'Nov', mrr: 1.85 }];
+  const m = useQuery({ queryKey: ['admin', 'metrics', 12], queryFn: () => api.admin.metrics(12), staleTime: 30_000 });
+  const brief = useQuery({ queryKey: ['admin', 'briefing'], queryFn: () => api.admin.briefing(false), staleTime: 5 * 60_000 });
+  const exportCsv = async (type, label) => {
+    try { saveBlob(await api.admin.report(type), `hiremind-${type}.csv`); toast(`${label} downloaded (CSV)`); } catch (e) { toast(e.message, 'bad'); }
+  };
+  const d = m.data;
   return (
     <div className="space-y-5">
-      <PageHeader title="Analytics & reports" subtitle="Platform-wide usage, engagement, AI and revenue" actions={<Button icon={Download} onClick={() => toast('Monthly platform report exported (PDF)')}>Export report</Button>} />
-      <AIPanel title="Operational trends" subtitle="What changed in the last 30 days and why it matters">
-        <div className="grid gap-3 md:grid-cols-3">
-          {[
-            { icon: TrendingUp, c: 'text-emerald-600', t: 'Applications per job up 10%', b: '21.0 vs 19.1 last month. AI recommendations drive the rise; manual search applications are flat.' },
-            { icon: AlertTriangle, c: 'text-amber-500', t: 'Recruiter response time slipping at 3 companies', b: 'Finlytic, Datavine and Orbit Labs take 9+ days to move applicants. Consider an SLA reminder email.' },
-            { icon: TrendingUp, c: 'text-emerald-600', t: 'Student activation healthy', b: '71% of new students upload a resume in their first session (up from 58% in August, after the auto-fill launch).' },
-          ].map((i) => <div key={i.t} className="flex gap-3 rounded-lg bg-white p-3 ring-1 ring-ink-100"><i.icon className={`mt-0.5 h-4 w-4 shrink-0 ${i.c}`} /><div><p className="text-sm font-medium">{i.t}</p><p className="mt-0.5 text-xs text-ink-600">{i.b}</p></div></div>)}
-        </div>
+      <PageHeader title="Analytics & reports" subtitle="Platform-wide usage, engagement, AI and revenue, computed from the database"
+        actions={<Menu trigger={<Button icon={Download}>Export CSV</Button>} items={[
+          { label: 'Platform growth by month', onClick: () => exportCsv('monthly', 'Platform growth by month') },
+          { label: 'Companies, plans and usage', onClick: () => exportCsv('companies', 'Companies, plans and usage') },
+          { label: 'AI usage and cost (30 days)', onClick: () => exportCsv('ai-usage', 'AI usage and cost') },
+        ]} />} />
+      <AIPanel title="Operational trends" subtitle="This week against last week, and what needs attention">
+        <Insights data={brief.data} loading={brief.isLoading} />
       </AIPanel>
       <Tabs value={tab} onChange={setTab} tabs={[{ key: 'growth', label: 'Growth' }, { key: 'engagement', label: 'Engagement' }, { key: 'revenue', label: 'Revenue' }]} />
-      {tab === 'growth' && (
+      {m.isError && <Card><EmptyState title="Couldn’t load analytics" body={m.error.message} /></Card>}
+      {m.isLoading && <Skeleton className="h-64" />}
+      {d && tab === 'growth' && (
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card><CardHeader title="Students and recruiters" /><div className="h-64 px-2 pb-3"><ResponsiveContainer><ComposedChart data={platformMonthly} margin={{ left: -6, right: 0 }}><CartesianGrid stroke="#eeeef1" vertical={false} /><XAxis dataKey="month" {...ax} /><YAxis yAxisId="l" {...ax} /><YAxis yAxisId="r" orientation="right" {...ax} /><Tooltip {...tip} /><Legend wrapperStyle={{ fontSize: 11 }} /><Bar yAxisId="l" dataKey="students" name="Students" fill="#1f7a72" radius={[4, 4, 0, 0]} /><Line yAxisId="r" dataKey="recruiters" name="Recruiters" stroke="#f59e0b" strokeWidth={2} /></ComposedChart></ResponsiveContainer></div></Card>
-          <Card><CardHeader title="Jobs posted per month" /><div className="h-64 px-2 pb-3"><ResponsiveContainer><BarChart data={platformMonthly} margin={{ left: -20 }}><CartesianGrid stroke="#eeeef1" vertical={false} /><XAxis dataKey="month" {...ax} /><YAxis {...ax} /><Tooltip {...tip} /><Bar dataKey="jobs" name="Jobs" fill="#565664" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div></Card>
+          <Card><CardHeader title="New students and recruiters per month" /><div className="h-64 px-2 pb-3"><ResponsiveContainer><ComposedChart data={d.series} margin={{ left: -6, right: 0 }}><CartesianGrid stroke="#eeeef1" vertical={false} /><XAxis dataKey="month" {...ax} /><YAxis yAxisId="l" allowDecimals={false} {...ax} /><YAxis yAxisId="r" orientation="right" allowDecimals={false} {...ax} /><Tooltip {...tip} /><Legend wrapperStyle={{ fontSize: 11 }} /><Bar yAxisId="l" dataKey="newStudents" name="New students" fill="#1f7a72" radius={[4, 4, 0, 0]} /><Line yAxisId="r" dataKey="newRecruiters" name="New recruiters" stroke="#f59e0b" strokeWidth={2} /></ComposedChart></ResponsiveContainer></div></Card>
+          <Card><CardHeader title="Jobs posted per month" /><div className="h-64 px-2 pb-3"><ResponsiveContainer><BarChart data={d.series} margin={{ left: -20 }}><CartesianGrid stroke="#eeeef1" vertical={false} /><XAxis dataKey="month" {...ax} /><YAxis allowDecimals={false} {...ax} /><Tooltip {...tip} /><Bar dataKey="jobs" name="Jobs" fill="#565664" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div></Card>
         </div>
       )}
-      {tab === 'engagement' && (
+      {d && tab === 'engagement' && (
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card><CardHeader title="Applications per job" /><div className="h-64 px-2 pb-3"><ResponsiveContainer><LineChart data={perJob} margin={{ left: -20, right: 10 }}><CartesianGrid stroke="#eeeef1" vertical={false} /><XAxis dataKey="month" {...ax} /><YAxis {...ax} /><Tooltip {...tip} /><Line dataKey="apj" name="Applications / job" stroke="#1f7a72" strokeWidth={2} /></LineChart></ResponsiveContainer></div></Card>
-          <Card><CardHeader title="AI calls per application" subtitle="Stable ratio = predictable AI cost" /><div className="h-64 px-2 pb-3"><ResponsiveContainer><LineChart data={perJob} margin={{ left: -20, right: 10 }}><CartesianGrid stroke="#eeeef1" vertical={false} /><XAxis dataKey="month" {...ax} /><YAxis domain={[6, 10]} {...ax} /><Tooltip {...tip} /><Line dataKey="callsPerApp" name="AI calls / application" stroke="#7c3aed" strokeWidth={2} /></LineChart></ResponsiveContainer></div></Card>
+          <Card><CardHeader title="Applications per job posted" /><div className="h-64 px-2 pb-3"><ResponsiveContainer><LineChart data={d.series} margin={{ left: -20, right: 10 }}><CartesianGrid stroke="#eeeef1" vertical={false} /><XAxis dataKey="month" {...ax} /><YAxis {...ax} /><Tooltip {...tip} /><Line dataKey="appsPerJob" name="Applications / job" stroke="#1f7a72" strokeWidth={2} connectNulls /></LineChart></ResponsiveContainer></div></Card>
+          <Card><CardHeader title="AI calls per application" subtitle="A stable ratio means predictable AI cost" /><div className="h-64 px-2 pb-3"><ResponsiveContainer><LineChart data={d.series} margin={{ left: -20, right: 10 }}><CartesianGrid stroke="#eeeef1" vertical={false} /><XAxis dataKey="month" {...ax} /><YAxis {...ax} /><Tooltip {...tip} /><Line dataKey="aiCallsPerApp" name="AI calls / application" stroke="#7c3aed" strokeWidth={2} connectNulls /></LineChart></ResponsiveContainer></div></Card>
         </div>
       )}
-      {tab === 'revenue' && (
+      {d && tab === 'revenue' && (
         <div className="grid gap-6 lg:grid-cols-3">
-          <Card className="lg:col-span-2"><CardHeader title="Monthly recurring revenue (PKR millions)" /><div className="h-64 px-2 pb-3"><ResponsiveContainer><BarChart data={revenue} margin={{ left: -20 }}><CartesianGrid stroke="#eeeef1" vertical={false} /><XAxis dataKey="m" {...ax} /><YAxis {...ax} /><Tooltip {...tip} /><Bar dataKey="mrr" name="MRR (M PKR)" fill="#1f7a72" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div></Card>
-          <div className="space-y-4"><Stat label="Paying companies" value="76" hint="of 137" /><Stat label="LLM cost as % of MRR" value="16.9%" hint={`PKR ${kpis.aiCostMonth / 1000}k / ${kpis.mrr / 1e6}M`} /><Stat label="Past due" value={subscriptions.filter((s) => s.status === 'Past due').length} hint="subscriptions" /></div>
+          <Card className="lg:col-span-2"><CardHeader title="Monthly recurring revenue by plan (PKR)" subtitle="Active and past-due subscriptions at today’s plan prices" /><div className="h-64 px-2 pb-3"><ResponsiveContainer><BarChart data={d.revenue.byPlan} margin={{ left: 0 }}><CartesianGrid stroke="#eeeef1" vertical={false} /><XAxis dataKey="plan" {...ax} /><YAxis {...ax} /><Tooltip {...tip} /><Bar dataKey="mrr" name="MRR (PKR)" fill="#1f7a72" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div></Card>
+          <div className="space-y-4"><Stat label="MRR" value={pkr(d.kpis.mrr)} /><Stat label="Paying companies" value={d.kpis.payingCompanies} hint={`of ${d.kpis.companies}`} /><Stat label="Past due" value={d.kpis.pastDue} hint="subscriptions" /><Stat label="LLM spend this month" value={`US$ ${d.ai.costUsdThisMonth}`} hint={`≈ ${pkr(d.ai.costUsdThisMonth * d.ai.usdToPkr)} · budget US$ ${d.ai.budgetUsd}`} /></div>
         </div>
       )}
     </div>
@@ -50,44 +59,68 @@ export function AnalyticsPage() {
 
 export function AIOpsPage() {
   const { toast } = useApp();
-  const [queue, setQueue] = useState(aiOps.unmappedSkills);
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['admin', 'ai-services'], queryFn: () => api.admin.aiServices(), staleTime: 30_000 });
+  const tax = useQuery({ queryKey: ['admin', 'taxonomy'], queryFn: () => api.admin.taxonomyQueue() });
+  const [mapTo, setMapTo] = useState(null);
+  const decide = async (item, body, msg) => {
+    try { await api.admin.decideSkill(item.id, body); await qc.invalidateQueries({ queryKey: ['admin', 'taxonomy'] }); toast(msg); setMapTo(null); } catch (e) { toast(e.message, 'bad'); }
+  };
+  const d = q.data;
+  if (q.isError) return <div className="space-y-6"><PageHeader title="AI operations" /><Card><EmptyState title="Couldn’t load AI operations" body={q.error.message} /></Card></div>;
   return (
     <div className="space-y-6">
-      <PageHeader title="AI operations" subtitle="Health, cost and versions of every AI service. Every AI result stores the model and prompt version that produced it." />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="AI calls (Nov)" value="121,300" delta="+16%" />
-        <Stat label="LLM spend (Nov)" value="PKR 312k" delta="+16%" hint="in line with volume" />
-        <Stat label="Resume parse failures" value="2.1%" hint="11% on two-column templates" />
-        <Stat label="Summary faithfulness" value="97.4%" hint="claims with valid citation (sampled)" />
-      </div>
+      <PageHeader title="AI operations" subtitle="Health, cost and versions of every AI feature. Every AI call is logged with its duration, outcome and LLM tokens." />
+      {!d ? <Skeleton className="h-24" /> : (
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4" data-testid="ai-ops-stats">
+          <Stat label="AI calls this month" value={d.month.calls.toLocaleString()} hint={`${d.month.failures} failed · ${d.month.llmCalls} used an LLM`} />
+          <Stat label="LLM spend this month" value={`US$ ${d.month.costUsd}`} hint={d.month.budgetUsd ? `${d.month.budgetUsedPct}% of US$ ${d.month.budgetUsd} budget` : 'no budget set'} />
+          <Stat label="Resume parse failures" value={d.month.parseFailureRate == null ? '—' : `${d.month.parseFailureRate}%`} hint={`${d.month.parseCalls} parses this month`} />
+          <Stat label="AI service" value={d.status === 'up' ? 'Online' : 'Offline'} hint={`v${d.version || '?'} · LLM: ${d.llmProvider || 'unknown'}${d.llmProvider === 'mock' ? ' (templates, no key)' : ''}`} />
+        </div>
+      )}
       <Card>
-        <CardHeader title="Services" />
-        <Table head={<><Th>Service</Th><Th>Version</Th><Th>Calls (24h)</Th><Th>p95 latency</Th><Th>Error rate</Th><Th>Status</Th></>}>
-          {aiOps.services.map((s) => <tr key={s.name}><Td className="font-medium">{s.name}</Td><Td><code className="rounded bg-ink-100 px-1.5 py-0.5 text-xs">{s.version}</code></Td><Td>{s.calls.toLocaleString()}</Td><Td>{s.p95}</Td><Td>{s.errorRate}%</Td><Td><StatusBadge status={s.status} /></Td></tr>)}
-        </Table>
+        <CardHeader title="Services" subtitle="Last 24 hours, from the API’s call log" />
+        {d && (d.services.length ? (
+          <Table head={<><Th>Feature</Th><Th>Calls</Th><Th>p95 latency</Th><Th>Error rate</Th><Th>Last error</Th><Th>Status</Th></>}>
+            {d.services.map((s) => <tr key={s.name}><Td className="font-medium">{s.name}</Td><Td>{s.calls.toLocaleString()}</Td><Td>{Math.round(s.p95Ms)} ms</Td><Td>{s.errorRate}%</Td><Td className="text-xs text-ink-500">{s.lastError ? `${new Date(s.lastError.at).toLocaleTimeString('en-GB', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit' })} · ${s.lastError.code || 'error'}` : '—'}</Td><Td><StatusBadge status={s.status} /></Td></tr>)}
+          </Table>
+        ) : <EmptyState title="No AI calls in the last 24 hours" />)}
       </Card>
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card><CardHeader title="Daily LLM cost (PKR) and summary latency (s)" /><div className="h-64 px-2 pb-3"><ResponsiveContainer><ComposedChart data={aiOps.daily} margin={{ left: -6, right: 0 }}><CartesianGrid stroke="#eeeef1" vertical={false} /><XAxis dataKey="day" {...ax} /><YAxis yAxisId="l" {...ax} /><YAxis yAxisId="r" orientation="right" domain={[3, 6]} {...ax} /><Tooltip {...tip} /><Legend wrapperStyle={{ fontSize: 11 }} /><Bar yAxisId="l" dataKey="cost" name="Cost (PKR)" fill="#c4b5fd" radius={[4, 4, 0, 0]} /><Line yAxisId="r" dataKey="latency" name="p95 latency (s)" stroke="#7c3aed" strokeWidth={2} /></ComposedChart></ResponsiveContainer></div></Card>
+        <Card><CardHeader title="Daily AI calls and p95 latency" subtitle="Last 14 days" /><div className="h-64 px-2 pb-3">{d && <ResponsiveContainer><ComposedChart data={d.daily} margin={{ left: -6, right: 0 }}><CartesianGrid stroke="#eeeef1" vertical={false} /><XAxis dataKey="day" {...ax} /><YAxis yAxisId="l" allowDecimals={false} {...ax} /><YAxis yAxisId="r" orientation="right" {...ax} /><Tooltip {...tip} /><Legend wrapperStyle={{ fontSize: 11 }} /><Bar yAxisId="l" dataKey="calls" name="Calls" fill="#c4b5fd" radius={[4, 4, 0, 0]} /><Line yAxisId="r" dataKey="p95Ms" name="p95 latency (ms)" stroke="#7c3aed" strokeWidth={2} /></ComposedChart></ResponsiveContainer>}</div></Card>
         <Card>
-          <CardHeader title="Skill taxonomy review queue" subtitle="Raw skills from resumes and jobs that the normalizer couldn’t map confidently" />
-          <div className="divide-y divide-ink-100">
-            {queue.map((u) => (
-              <div key={u.raw} className="flex items-center gap-3 px-5 py-3">
-                <div className="flex-1"><p className="text-sm"><code className="rounded bg-ink-100 px-1.5">{u.raw}</code> <span className="text-xs text-ink-500">· seen {u.count}×</span></p><p className="mt-0.5 text-xs text-ai-700">Suggested: {u.suggestion}</p></div>
-                <Button size="sm" icon={Check} onClick={() => { setQueue(queue.filter((x) => x.raw !== u.raw)); toast(`Mapped “${u.raw}”`); }}>Accept</Button>
-                <Button size="sm" variant="ghost" icon={X} onClick={() => setQueue(queue.filter((x) => x.raw !== u.raw))} />
+          <CardHeader title="Skill taxonomy review queue" subtitle="Skills from resumes and jobs the normalizer couldn’t map. Your decision applies to every later profile and job." />
+          <div className="divide-y divide-ink-100" data-testid="taxonomy-queue">
+            {(tax.data?.items || []).map((u) => (
+              <div key={u.id} className="flex items-center gap-3 px-5 py-3">
+                <div className="min-w-0 flex-1"><p className="text-sm"><code className="rounded bg-ink-100 px-1.5">{u.raw}</code> <span className="text-xs text-ink-500">· seen {u.count}×</span></p>{u.suggestions[0] && <p className="mt-0.5 text-xs text-ai-700">Suggested: {u.suggestions.join(', ')}</p>}</div>
+                {u.suggestions[0] && <Button size="sm" icon={Check} onClick={() => decide(u, { action: 'map', canonical: u.suggestions[0] }, `“${u.raw}” → ${u.suggestions[0]}`)}>Map</Button>}
+                <Menu trigger={<Button size="sm" variant="ghost" aria-label={`More actions for ${u.raw}`}>More</Button>} items={[
+                  { label: 'Map to another skill…', onClick: () => setMapTo({ item: u, value: '' }) },
+                  { label: 'Accept as a new skill', icon: Plus, onClick: () => decide(u, { action: 'new' }, `“${u.raw}” added as a skill`) },
+                  { label: 'Dismiss', icon: X, onClick: () => decide(u, { action: 'dismiss' }, 'Dismissed') },
+                ]} />
               </div>
             ))}
-            {!queue.length && <p className="px-5 py-6 text-sm text-ink-500">Queue is empty.</p>}
+            {tax.data && !tax.data.items.length && <p className="px-5 py-6 text-sm text-ink-500">Queue is empty.</p>}
           </div>
         </Card>
       </div>
       <Card className="p-5">
-        <p className="text-sm font-semibold">Evaluation benchmarks (last CI run)</p>
-        <div className="mt-3 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-          {[['Parsing F1 (skills)', '0.89', 'target ≥ 0.85'], ['Matching NDCG@10', '0.81', 'TF-IDF baseline 0.62'], ['JD skill extraction F1', '0.86', 'target ≥ 0.80'], ['NL search parse accuracy', '0.90', '40 test queries']].map(([k, v, h]) => <div key={k} className="rounded-lg bg-ink-50 p-3"><p className="text-xs text-ink-500">{k}</p><p className="text-xl font-semibold">{v}</p><p className="text-[11px] text-ink-400">{h}</p></div>)}
-        </div>
+        <p className="text-sm font-semibold">Component versions</p>
+        <p className="mt-0.5 text-xs text-ink-500">Stored results carry the version that produced them, so any score or summary can be traced and reproduced.</p>
+        <div className="mt-3 flex flex-wrap gap-2">{Object.entries(d?.versions || {}).map(([k, v]) => <Badge key={k}>{k}: {v}</Badge>)}</div>
+        {!!d?.benchmarks?.length && (
+          <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+            {d.benchmarks.map((b) => <div key={b.name} className="rounded-lg bg-ink-50 p-3"><p className="text-xs text-ink-500">{b.name}</p><p className="text-xl font-semibold">P {b.precision} · R {b.recall}</p><p className="text-[11px] text-ink-400">{b.note} ({b.n} posts)</p></div>)}
+            <div className="rounded-lg bg-ink-50 p-3 text-xs text-ink-500 sm:col-span-2 lg:col-span-3">Parsing, matching, JD extraction and search accuracy are measured in the Phase 11 evaluation and will appear here.</div>
+          </div>
+        )}
       </Card>
+      <Modal open={!!mapTo} onClose={() => setMapTo(null)} size="sm" title={`Map “${mapTo?.item.raw}”`} footer={<><Button onClick={() => setMapTo(null)}>Cancel</Button><Button variant="primary" disabled={!mapTo?.value.trim()} onClick={() => decide(mapTo.item, { action: 'map', canonical: mapTo.value.trim() }, `“${mapTo.item.raw}” → ${mapTo.value.trim()}`)}>Map</Button></>}>
+        {mapTo && <Field label="Canonical skill"><input className="input" value={mapTo.value} onChange={(e) => setMapTo({ ...mapTo, value: e.target.value })} placeholder="e.g. Kubernetes" /></Field>}
+      </Modal>
     </div>
   );
 }

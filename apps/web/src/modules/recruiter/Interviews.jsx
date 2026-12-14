@@ -7,9 +7,8 @@ import { api } from '../../api';
 import { useApplicants } from './helpers';
 import { Card, CardHeader, Button, Badge, Avatar, Segmented, Modal, Field, Select, PageHeader, StatusBadge, AITag, EmptyState } from '../../components/ui';
 import { ScheduleModal } from './CandidateProfile';
-import { interviewKit } from '../../lib/aiText';
-import { useInterviews, useRefreshInterviews, hiringLive, downloadIcs } from '../../lib/hiring';
-import { cx, fmtDate, TODAY } from '../../lib/format';
+import { useInterviews, useRefreshInterviews, downloadIcs } from '../../lib/hiring';
+import { cx, fmtDate } from '../../lib/format';
 
 const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const addDays = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -20,11 +19,10 @@ export default function Interviews() {
   const { interviews: ivs, loading } = useInterviews();
   const { toast } = useApp();
   const refresh = useRefreshInterviews();
-  const live = hiringLive();
   const all = useApplicants();
-  const today = live ? todayIso() : TODAY;
+  const today = todayIso();
   const [view, setView] = useState('Week');
-  const [week, setWeek] = useState(() => mondayOf(live ? todayIso() : '2026-11-30'));
+  const [week, setWeek] = useState(() => mondayOf(todayIso()));
   const [pick, setPick] = useState(false);
   const [pickApp, setPickApp] = useState('');
   const [schedFor, setSchedFor] = useState(null);
@@ -51,11 +49,11 @@ export default function Interviews() {
       </div>
       <StatusBadge status={iv.status} />
       <div className="flex flex-wrap gap-2">
-        {live && iv.status === 'Reschedule requested' && <Button size="sm" icon={CalendarClock} onClick={() => act(() => api.hiring.updateInterview(iv.id, { date: iv.rescheduleRequest.date, time: iv.rescheduleRequest.time }), 'New time confirmed · updated invite sent')}>Accept new time</Button>}
-        {live && !['Completed', 'Cancelled'].includes(iv.status) && <Button size="sm" variant="ghost" icon={Download} aria-label="Download calendar file" onClick={() => downloadIcs(iv.id)} />}
-        {live && !['Completed', 'Cancelled'].includes(iv.status) && !started(iv) && <Button size="sm" variant="ghost" icon={XCircle} onClick={() => act(() => api.hiring.updateInterview(iv.id, { status: 'Cancelled' }), 'Interview cancelled · candidate notified')}>Cancel</Button>}
+        {iv.status === 'Reschedule requested' && <Button size="sm" icon={CalendarClock} onClick={() => act(() => api.hiring.updateInterview(iv.id, { date: iv.rescheduleRequest.date, time: iv.rescheduleRequest.time }), 'New time confirmed · updated invite sent')}>Accept new time</Button>}
+        {!['Completed', 'Cancelled'].includes(iv.status) && <Button size="sm" variant="ghost" icon={Download} aria-label="Download calendar file" onClick={() => downloadIcs(iv.id)} />}
+        {!['Completed', 'Cancelled'].includes(iv.status) && !started(iv) && <Button size="sm" variant="ghost" icon={XCircle} onClick={() => act(() => api.hiring.updateInterview(iv.id, { status: 'Cancelled' }), 'Interview cancelled · candidate notified')}>Cancel</Button>}
         {iv.status !== 'Cancelled' && (iv.status === 'Completed' ? <Badge tone="good">{iv.scorecards?.length || iv.scorecardCount || 0} scorecards</Badge>
-          : <Button size="sm" icon={ClipboardCheck} disabled={live && !started(iv)} title={live && !started(iv) ? 'Available once the interview starts' : undefined} onClick={() => setFeedback(iv)}>Submit feedback</Button>)}
+          : <Button size="sm" icon={ClipboardCheck} disabled={!started(iv)} title={!started(iv) ? 'Available once the interview starts' : undefined} onClick={() => setFeedback(iv)}>Submit feedback</Button>)}
         {iv.status === 'Completed' && <Button size="sm" variant="ghost" onClick={() => setFeedback(iv)}>Update mine</Button>}
       </div>
     </div>
@@ -106,14 +104,13 @@ export default function Interviews() {
 }
 
 function FeedbackModal({ iv, onClose }) {
-  const { submitScorecard, toast, user } = useApp();
+  const { toast, user } = useApp();
   const refresh = useRefreshInterviews();
-  const live = hiringLive();
-  const kitQ = useQuery({ queryKey: ['interview-kit', iv.applicationId], queryFn: () => api.hiring.kit(iv.applicationId), enabled: live, retry: false });
-  const kit = live ? kitQ.data?.kit : interviewKit(iv.x.cand, iv.x.job);
-  // Live: the criteria come from the job's must-have skills (via the kit), so the form waits for them; if the AI service
-  // is down, a short generic scorecard is used instead.
-  const criteria = live ? (kit?.criteria || (kitQ.isError ? ['Problem solving', 'Communication', 'Role fit'] : null)) : ['Technical depth', 'Problem solving', 'Communication', 'Role fit'];
+  const kitQ = useQuery({ queryKey: ['interview-kit', iv.applicationId], queryFn: () => api.hiring.kit(iv.applicationId), retry: false });
+  const kit = kitQ.data?.kit;
+  // The criteria come from the job's must-have skills (via the kit), so the form waits for them; if the AI service
+  // is down (or interview kits are turned off), a short generic scorecard is used instead.
+  const criteria = kit?.criteria || (kitQ.isError ? ['Problem solving', 'Communication', 'Role fit'] : null);
   const mineBefore = (iv.scorecards || []).find((s) => s.by === user?.name);
   const [ratings, setRatings] = useState(mineBefore?.ratings || {});
   const [rec, setRec] = useState(mineBefore?.recommendation || 'Yes');
@@ -121,7 +118,6 @@ function FeedbackModal({ iv, onClose }) {
   const [busy, setBusy] = useState(false);
   const complete = !!criteria && criteria.every((c) => ratings[c]);
   const submit = async () => {
-    if (!live) { submitScorecard(iv.id, { by: 'Bilal Ahmed', recommendation: rec, ratings, notes }); toast('Scorecard submitted'); return onClose(); }
     setBusy(true);
     try {
       await api.hiring.scorecard(iv.id, { ratings: Object.fromEntries(criteria.map((c) => [c, ratings[c]])), recommendation: rec, notes });
@@ -142,7 +138,7 @@ function FeedbackModal({ iv, onClose }) {
         </div>
         <div className="rounded-xl bg-ai-50/60 p-4 ring-1 ring-ai-100">
           <p className="flex items-center gap-2 text-sm font-semibold"><AITag />Questions for this interview</p>
-          {!kit ? <p className="mt-3 text-sm text-ink-500">Loading the kit…</p> : <ol className="mt-3 space-y-2.5 text-sm">{kit.technical.slice(0, 4).map((q, i) => <li key={i}><p className="text-ink-800">{i + 1}. {q.q}</p><p className="text-xs text-ink-500">{q.rubric}</p></li>)}</ol>}
+          {kitQ.isError ? <p className="mt-3 text-sm text-ink-500">No interview kit for this interview ({kitQ.error.message})</p> : !kit ? <p className="mt-3 text-sm text-ink-500">Loading the kit…</p> : <ol className="mt-3 space-y-2.5 text-sm">{kit.technical.slice(0, 4).map((q, i) => <li key={i}><p className="text-ink-800">{i + 1}. {q.q}</p><p className="text-xs text-ink-500">{q.rubric}</p></li>)}</ol>}
         </div>
       </div>
     </Modal>

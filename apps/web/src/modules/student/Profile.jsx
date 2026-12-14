@@ -6,16 +6,14 @@ import { useApp } from '../../store/AppStore';
 import { Card, CardHeader, Button, Avatar, Tabs, Modal, Field, Badge, AITag, Toggle, SkillChip } from '../../components/ui';
 import { fmtMonth } from '../../lib/format';
 import { yearsOfExperience } from '../../lib/matching';
-import { api, isLive } from '../../api';
+import { api } from '../../api';
 
 // Canonical skill list the AI normalizer maps to (subset of the taxonomy, C3).
-const TAXONOMY = { reactjs: 'React', 'react.js': 'React', nodejs: 'Node.js', node: 'Node.js', express: 'Express.js', mongo: 'MongoDB', mongodb: 'MongoDB', docker: 'Docker', redis: 'Redis', aws: 'AWS', ts: 'TypeScript', typescript: 'TypeScript', jest: 'Jest', k8s: 'Kubernetes', kubernetes: 'Kubernetes', postgres: 'PostgreSQL', postgresql: 'PostgreSQL', microservices: 'Microservices', graphql: 'GraphQL' };
-const normalize = (raw) => TAXONOMY[raw.trim().toLowerCase()] || raw.trim().replace(/\b\w/g, (c) => c.toUpperCase());
 
 export default function Profile() {
   const { me, updateCandidate, toast, resumes } = useApp();
-  // Latest resume the student confirmed into their profile (live), or the prototype's demo resume.
-  const filledFrom = isLive('resumes') ? [...resumes].filter((r) => r.confirmedAt).sort((a, b) => b.confirmedAt.localeCompare(a.confirmedAt))[0] : me.id === 'cand-001' ? { name: 'resume v3', parse: { fields: 31, confidence: 0.94 } } : null;
+  // Latest resume the student confirmed into their profile.
+  const filledFrom = [...resumes].filter((r) => r.confirmedAt).sort((a, b) => b.confirmedAt.localeCompare(a.confirmedAt))[0];
   const [tab, setTab] = useState('experience');
   const [editBasics, setEditBasics] = useState(false);
   const [addExp, setAddExp] = useState(false);
@@ -28,21 +26,14 @@ export default function Profile() {
     const typed = skillInput.trim();
     if (!typed) return;
     setSkillInput('');
-    if (isLive('profiles')) {
-      // The API normalizes skills through the AI taxonomy and returns what each input mapped to.
-      try {
-        const r = await updateCandidate(me.id, (c) => ({ skills: [...new Set([...c.skills, typed])] }));
-        const hit = r?.normalization?.results?.find((x) => x.input.trim() === typed);
-        const name = hit?.canonical || typed;
-        setLastNorm(hit?.status === 'unmapped' ? `“${typed}” isn’t in the skill taxonomy yet — saved as typed and sent for review` : hit?.status === 'unavailable' ? 'AI service offline — saved as typed' : typed !== name ? `“${typed}” → ${name}` : null);
-        toast(`${name} added · match scores will update`, 'ai');
-      } catch { /* toast shown by the store */ }
-      return;
-    }
-    const n = normalize(typed);
-    if (!me.skills.includes(n)) updateCandidate(me.id, (c) => ({ skills: [...new Set([...c.skills, n])] })).catch(() => {});
-    setLastNorm(typed !== n ? `“${typed}” → ${n}` : null);
-    toast(`${n} added · match scores updated`, 'ai');
+    // The API normalizes skills through the AI taxonomy and returns what each input mapped to.
+    try {
+      const r = await updateCandidate(me.id, (c) => ({ skills: [...new Set([...c.skills, typed])] }));
+      const hit = r?.normalization?.results?.find((x) => x.input.trim() === typed);
+      const name = hit?.canonical || typed;
+      setLastNorm(hit?.status === 'unmapped' ? `“${typed}” isn’t in the skill taxonomy yet — saved as typed and sent for review` : hit?.status === 'unavailable' ? 'AI service offline — saved as typed' : typed !== name ? `“${typed}” → ${name}` : null);
+      toast(`${name} added · match scores will update`, 'ai');
+    } catch { /* toast shown by the store */ }
   };
 
   return (
@@ -186,14 +177,12 @@ function Preferences() {
   const [roles, setRoles] = useState((prefs.targetRoles || (me.headline ? [me.headline] : [])).join(', '));
   const [available, setAvailable] = useState(prefs.availableFrom || '');
   const save = async () => {
-    if (isLive('profiles')) {
-      try {
-        await updateCandidate(me.id, { relocate: p.relocate, preferences: { workModes: [p.remote && 'Remote', p.hybrid && 'Hybrid', p.onsite && 'On-site'].filter(Boolean), cities: cities.split(',').map((c) => c.trim()).filter(Boolean), minSalary: Number(minSalary.replace(/\D/g, '')) || 0,
-          targetRoles: roles.split(',').map((r) => r.trim()).filter(Boolean), availableFrom: available.trim() } });
-        const r = await api.profiles.settings({ consent: { talentPool: p.pool } });
-        auth?.patchUser?.(r.user); // keep Settings → Privacy in step without a reload
-      } catch { return; }
-    }
+    try {
+      await updateCandidate(me.id, { relocate: p.relocate, preferences: { workModes: [p.remote && 'Remote', p.hybrid && 'Hybrid', p.onsite && 'On-site'].filter(Boolean), cities: cities.split(',').map((c) => c.trim()).filter(Boolean), minSalary: Number(minSalary.replace(/\D/g, '')) || 0,
+        targetRoles: roles.split(',').map((r) => r.trim()).filter(Boolean), availableFrom: available.trim() } });
+      const r = await api.profiles.settings({ consent: { talentPool: p.pool } });
+      auth?.patchUser?.(r.user); // keep Settings → Privacy in step without a reload
+    } catch { return; }
     toast('Preferences saved · recommendations refreshed', 'ai');
   };
   return (

@@ -1,3 +1,4 @@
+import { feature } from '../lib/settings.js';
 import { User } from '../models/User.js';
 import { verifyAccessToken } from '../lib/tokens.js';
 import { unauthorized, forbidden } from '../lib/errors.js';
@@ -24,6 +25,14 @@ export async function authenticate(req, _res, next) {
 }
 
 // authorize('perm.a', 'perm.b') — user needs ALL listed permissions.
+// Feature flags (Configuration page): a turned-off feature answers 403 FEATURE_OFF with a message the UI can show.
+export const requireFeature = (name) => (_req, _res, next) => {
+  if (feature(name)) return next();
+  const err = forbidden('This feature is turned off by the platform administrator.');
+  err.code = 'FEATURE_OFF';
+  return next(err);
+};
+
 export const authorize = (...perms) => (req, _res, next) => {
   if (!req.user) return next(unauthorized());
   const missing = perms.filter((p) => !can(req.user, p));

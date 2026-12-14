@@ -12,7 +12,7 @@ const SHOW_DEMO = (import.meta.env.VITE_SHOW_DEMO_ACCOUNTS ?? 'true') !== 'false
 const DEMO_PASSWORD = 'Demo@12345';
 const DEMO = [
   { role: 'Student', email: 'ayesha.khan@mail.example.com', who: 'Ayesha Khan' },
-  { role: 'Recruiter', email: 'bilal.ahmed@nexora.example.com', who: 'Bilal Ahmed · Nexora (owner)' },
+  { role: 'Recruiter', email: 'bilal.ahmed@nexora.example.com', who: 'Bilal Ahmed · company owner' },
   { role: 'Admin', email: 'sana.mirza@hiremind.example.com', who: 'Sana Mirza' },
 ];
 
@@ -60,14 +60,6 @@ export function Login() {
 
   if (auth.status === 'loading') return <FullPageSpinner />;
   if (auth.status === 'authed') return <Navigate to={safeNext(params.get('next')) || homeFor(auth.user)} replace />;
-
-  if (auth.status === 'demo') {
-    return (
-      <AuthLayout title="Sign in" subtitle="Prototype mode: authentication is off (VITE_LIVE_MODULES=none).">
-        <div className="space-y-2">{DEMO.map((d) => <Button key={d.role} className="w-full" onClick={() => nav(`/${d.role.toLowerCase()}`)}>Continue as {d.role}</Button>)}</div>
-      </AuthLayout>
-    );
-  }
 
   const submit = async (e) => {
     e.preventDefault(); setBusy(true); setError(null);

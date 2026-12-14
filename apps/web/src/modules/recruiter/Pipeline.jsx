@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Sparkles, GripVertical } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { api, isLive } from '../../api';
+import { api } from '../../api';
 import { useApp } from '../../store/AppStore';
 import { useApplicants, useMyJobs } from './helpers';
 import { Select, Avatar, PageHeader, Badge } from '../../components/ui';
 import { MatchPill } from '../../components/ai/Match';
 import { RejectModal, blindName, useBlind, BlindButton } from './shared';
-import { STAGES } from '../../data/activity';
+import { STAGES } from '../../lib/constants';
 import { tierStyle } from '../../lib/matching';
 import { cx, daysAgo, TODAY } from '../../lib/format';
 
@@ -21,16 +21,15 @@ export const columnOf = (template, app) => (app.stage === 'Rejected' ? 'rejected
 export default function Pipeline() {
   const [params, setParams] = useSearchParams();
   const jobs = useMyJobs().filter((j) => j.status !== 'Draft');
-  const jobId = params.get('job') || 'job-101';
+  const jobId = params.get('job') || jobs.find((j) => j.status === 'Open')?.id || jobs[0]?.id || '';
   const all = useApplicants(jobId);
   const { moveApplication, toast } = useApp();
   const [dragId, setDragId] = useState(null);
   const [over, setOver] = useState(null);
   const [reject, setReject] = useState(null);
   const [blind] = useBlind();
-  const live = isLive('pipeline');
-  const pipeQ = useQuery({ queryKey: ['job-pipeline', jobId], queryFn: () => api.recruiting.jobPipeline(jobId), enabled: live, retry: false });
-  const template = (live && pipeQ.data?.template) || STANDARD;
+  const pipeQ = useQuery({ queryKey: ['job-pipeline', jobId], queryFn: () => api.recruiting.jobPipeline(jobId), enabled: !!jobId, retry: false });
+  const template = pipeQ.data?.template || STANDARD;
   const cols = [...template.stages, { key: 'rejected', label: 'Rejected', base: 'Rejected' }];
 
   const move = (x, col) => {

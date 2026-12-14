@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../api';
 import { useApp } from '../store/AppStore';
 import { matchCandidateToJob } from './matching';
 import { companyOf } from './lookup';
@@ -25,4 +27,13 @@ export function useSkillGaps() {
     });
     return Object.values(counts).sort((a, b) => b.must * 2 + b.jobs.length - (a.must * 2 + a.jobs.length));
   }, [list]);
+}
+
+// Platform feature flags (admin → Configuration). Until they load, everything counts as on; a turned-off feature is
+// hidden in the UI and its API answers FEATURE_OFF anyway.
+export function useFeatures() {
+  const { user } = useApp();
+  const q = useQuery({ queryKey: ['features'], queryFn: () => api.platform.features(), enabled: !!user, staleTime: 60_000 });
+  const f = q.data?.features || {};
+  return (name) => f[name] !== false;
 }

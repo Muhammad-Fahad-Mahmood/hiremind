@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Pencil, ChevronDown, Check, X, GitCompare, Users, Sparkles, Filter } from 'lucide-react';
+import { ArrowLeft, Pencil, ChevronDown, Check, X, GitCompare, Users, Sparkles } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
 import { useApplicants } from './helpers';
-import { Card, CardHeader, Button, Badge, StatusBadge, Avatar, Tabs, AIPanel, AITag, Segmented, SearchInput, Toggle, EmptyState, SkillChip } from '../../components/ui';
-import { MatchPill, MatchBreakdown } from '../../components/ai/Match';
+import { Card, CardHeader, Button, Badge, StatusBadge, Avatar, Tabs, AIPanel, AITag, Segmented, SearchInput, EmptyState, SkillChip } from '../../components/ui';
+import { MatchPill } from '../../components/ai/Match';
 import { RejectModal, StageSelect, EvidenceList, RecBadge, blindName, MiniBars, useBlind, BlindButton, useEvaluation } from './shared';
 import { useQuery } from '@tanstack/react-query';
-import { api, isLive } from '../../api';
+import { api } from '../../api';
 import { tierStyle } from '../../lib/matching';
 import { cx, fmtDate, salaryRange, daysAgo } from '../../lib/format';
 
@@ -26,7 +26,7 @@ export default function JobApplicants() {
   const [blind] = useBlind();
   const [reject, setReject] = useState(null);
   // Live: the server's screening summary (over everyone who applied, scored with the AI engine).
-  const rankingQ = useQuery({ queryKey: ['ranking', id, all.length, all.map((x) => x.app.stage).join()], queryFn: () => api.jobs.ranking(id, { pageSize: 1 }), enabled: isLive('pipeline'), retry: false });
+  const rankingQ = useQuery({ queryKey: ['ranking', id, all.length, all.map((x) => x.app.stage).join()], queryFn: () => api.jobs.ranking(id, { pageSize: 1 }), retry: false });
 
   const list = useMemo(() => all.filter((x) => (tier === 'All' || x.ev.match.tier === tier)
     && (stage === 'All' || (stage === 'Active' ? x.app.stage !== 'Rejected' : x.app.stage === stage))
@@ -101,7 +101,7 @@ export default function JobApplicants() {
                     <span className="w-5 text-center text-xs font-semibold text-ink-400">{i + 1}</span>
                     {blind ? <div className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-200 text-xs text-ink-500">?</div> : <Avatar name={x.cand.name} size="sm" />}
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2"><span className="truncate text-sm font-medium">{blindName(x.cand, blind)}</span><span className={cx('rounded px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset', tierStyle[m.tier])}>{m.tier}</span>{x.cand.id === 'cand-001' && !blind && <Badge tone="info">Applied via HireMind</Badge>}</div>
+                      <div className="flex flex-wrap items-center gap-2"><span className="truncate text-sm font-medium">{blindName(x.cand, blind)}</span><span className={cx('rounded px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset', tierStyle[m.tier])}>{m.tier}</span></div>
                       <p className="truncate text-xs text-ink-500">{x.cand.headline} · {m.years} yrs{!blind && ` · ${x.cand.location}`} · applied {daysAgo(x.app.appliedAt)}</p>
                       <p className="mt-1 hidden truncate text-xs text-ink-600 md:block"><Sparkles className="mr-1 inline h-3 w-3 text-ai-500" />{m.missingMust.length ? `Has ${m.matched.filter((s) => job.requirements.mustHave.includes(s)).length}/${job.requirements.mustHave.length} must-haves; missing ${m.missingMust.join(', ')}` : `All ${job.requirements.mustHave.length} must-haves covered${m.matched.filter((s) => job.requirements.niceToHave.includes(s)).length ? ` + ${m.matched.filter((s) => job.requirements.niceToHave.includes(s)).join(', ')}` : ''}`}</p>
                     </div>

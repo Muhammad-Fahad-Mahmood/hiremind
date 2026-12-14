@@ -18,6 +18,7 @@ from pydantic import BaseModel, ValidationError
 from app.config import Settings, get_settings
 from app.llm.providers import AnthropicProvider, GeminiProvider, LLMError, OpenAIProvider, RetryableError
 from app.llm.redact import redact
+from app.ops.metrics import registry
 
 RECORDINGS = Path(__file__).parent / "recordings"
 __all__ = ["Gateway", "LLMError", "LLMResult", "MockProvider", "Prompt", "build_provider", "get_gateway"]
@@ -105,6 +106,7 @@ class Gateway:
         input_hash = hashlib.sha256(f"{prompt.id}:{prompt.version}:{user}".encode()).hexdigest()
         if input_hash in self._cache:
             hit = self._cache[input_hash]
+            registry.record_llm(prompt.id, hit.provider, hit.model, 0.0, True, cached=True)
             return LLMResult(**{**hit.__dict__, "cached": True})
 
         json_schema = schema.model_json_schema() if schema else None
@@ -113,6 +115,7 @@ class Gateway:
         for attempt in range(self.max_retries + 1):
             try:
                 raw = self.provider.complete(prompt.id, prompt.system, user, json_schema)
+                self._record(prompt, user, raw, started, ok=True)
                 output = schema.model_validate_json(raw).model_dump() if schema else raw
                 result = LLMResult(output, self.provider.name, self.provider.model, prompt.id, prompt.version, input_hash,
                                    meta={"attempts": attempt + 1, "ms": round((time.monotonic() - started) * 1000)})
@@ -124,9 +127,20 @@ class Gateway:
                 last_error = e
             except RetryableError as e:  # timeout, rate limit, server error: back off, then retry
                 last_error = e
+                self._record(prompt, user, "", started, ok=False)
                 if attempt < self.max_retries:
                     time.sleep(self.backoff * (2 ** attempt))
+        if not isinstance(last_error, RetryableError):
+            registry.record_llm(prompt.id, self.provider.name, self.provider.model, 0.0, False)
         raise LLMError(f"Prompt '{prompt.id}' failed after {self.max_retries + 1} attempts: {last_error}")
+
+
+    def _record(self, prompt: Prompt, user: str, raw: str, started: float, ok: bool) -> None:
+        """Token use as the provider reported it, else estimated at ~4 characters per token."""
+        usage = getattr(self.provider, "last_usage", None)
+        tin, tout = usage if usage else ((len(prompt.system) + len(user)) // 4, len(raw) // 4)
+        registry.record_llm(prompt.id, self.provider.name, self.provider.model, (time.monotonic() - started) * 1000, ok,
+                            tokens_in=tin, tokens_out=tout if ok else 0)
 
 
 _gateway: Gateway | None = None

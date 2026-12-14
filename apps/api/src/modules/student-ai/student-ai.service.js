@@ -1,6 +1,7 @@
 // Student AI (Phase 7): resume analysis (C6), rewrites (A4), recommendations (C7), career assistant, Job Match Lab,
 // student dashboard and the weekly recommendations digest. The AI service does the work; this layer gathers the
 // student's data, caches deterministic results and records feedback.
+import { feature } from '../../lib/settings.js';
 import { Application, Job, Resume, ResumeReport, RecoFeedback, StudentProfile, User, Notification } from '../../models/index.js';
 import { aiClient } from '../../lib/aiClient.js';
 import { AppError, notFound } from '../../lib/errors.js';
@@ -179,6 +180,7 @@ const weekdayHour = (d) => {
 
 // Sends each opted-in student their top new job picks, at most once every 6 days. Returns how many were sent.
 export async function runWeeklyDigest(now = new Date()) {
+  if (!feature('recommendations')) return { sent: 0, considered: 0, disabled: true };
   const cutoff = new Date(now.getTime() - 6 * 864e5);
   const students = await User.find({ role: 'student', status: 'active', 'notificationPrefs.digest': { $ne: false }, $or: [{ lastDigestAt: null }, { lastDigestAt: { $lt: cutoff } }] });
   let sent = 0;

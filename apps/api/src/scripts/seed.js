@@ -3,14 +3,14 @@
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { connectDb, disconnectDb } from '../db.js';
-import { User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult, Note, FeedbackEvent, Evaluation, ResumeReport, RecoFeedback, RewriteDecision, Invitation, Thread, Message, EmailTemplate } from '../models/index.js';
+import { User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult, Note, FeedbackEvent, Evaluation, ResumeReport, RecoFeedback, RewriteDecision, Invitation, Thread, Message, EmailTemplate, Demographic, AiCall, EmailLog, Broadcast, SkillAlias } from '../models/index.js';
 import { hashPassword } from '../lib/password.js';
-import { companies } from '../../../web/src/data/companies.js';
-import { jobs } from '../../../web/src/data/jobs.js';
-import { candidates } from '../../../web/src/data/candidates.js';
-import { applications, interviews, team, notifications, messageThreads } from '../../../web/src/data/activity.js';
-import { recruitersTable, auditLogs } from '../../../web/src/data/admin.js';
-import { resumes as demoResumes } from '../../../web/src/data/studentAI.js';
+import { companies } from './seed-data/companies.js';
+import { jobs } from './seed-data/jobs.js';
+import { candidates } from './seed-data/candidates.js';
+import { applications, interviews, team, notifications, messageThreads } from './seed-data/activity.js';
+import { recruitersTable, auditLogs, subscriptions } from './seed-data/admin.js';
+import { resumes as demoResumes } from './seed-data/studentAI.js';
 import { seedTrust } from './seed-trust.js';
 
 // Every seeded account signs in with this password (demo data only — never used in production).
@@ -28,8 +28,16 @@ const seedDeadline = (d) => {
   return t && new Date(t.getTime() + shift * 864e5);
 };
 
+// Subscription status and renewal date from the prototype's subscriptions table (paid companies); others default.
+const SUB_STATUS = { Active: 'active', 'Past due': 'past_due', Trial: 'trial', Cancelled: 'cancelled' };
+function subscriptionFor(name) {
+  const s = subscriptions.find((x) => x.company === name);
+  return s ? { status: SUB_STATUS[s.status] || 'active', renewsAt: seedDeadline(s.renews) } : { status: 'active' };
+}
+
 export async function seed({ reset = true } = {}) {
-  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult, Note, FeedbackEvent, Evaluation, ResumeReport, RecoFeedback, RewriteDecision, Invitation, Thread, Message, EmailTemplate].map((M) => M.deleteMany({})));
+  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult, Note, FeedbackEvent, Evaluation, ResumeReport, RecoFeedback, RewriteDecision, Invitation, Thread, Message, EmailTemplate, Demographic, AiCall, EmailLog, Broadcast, SkillAlias].map((M) => M.deleteMany({})));
+  if (reset) await mongoose.connection.collection('settings').deleteMany({}); // platform settings back to defaults
   const passwordHash = await hashPassword(DEMO_PASSWORD);
 
   // Companies
@@ -37,6 +45,7 @@ export async function seed({ reset = true } = {}) {
     name: c.name, initials: c.initials, color: c.color, industry: c.industry, size: c.size, founded: c.founded, location: c.location,
     website: c.website, about: c.about, benefits: c.benefits, techStack: c.techStack, rating: c.rating ?? undefined, plan: c.plan,
     verification: { status: c.verified ? 'verified' : VERIFY_MAP[c.verification] || 'unverified' }, seedKey: c.id,
+    subscription: subscriptionFor(c.name),
   })));
   const companyId = Object.fromEntries(companyDocs.map((d) => [d.seedKey, d._id]));
 
@@ -56,6 +65,11 @@ export async function seed({ reset = true } = {}) {
     email: c.email, name: c.name, role: 'student', emailVerified: true, passwordHash, consent: { talentPool: c.talentPool, aiProcessing: true, demographics: false }, seedKey: c.id,
   })));
   const userId = Object.fromEntries(studentUsers.map((u) => [u.seedKey, u._id]));
+  // Optional diversity data (A5) for the fairness report: most demo students consented; the rest didn't share it.
+  // The demo student (cand-001) keeps it off, so the Settings toggle starts in its default state.
+  const consenting = studentUsers.filter((u, i) => u.seedKey !== 'cand-001' && i % 5 !== 4);
+  await User.updateMany({ _id: { $in: consenting.map((u) => u._id) } }, { 'consent.demographics': true });
+  await Demographic.insertMany(consenting.map((u, i) => ({ userId: u._id, gender: ['Woman', 'Man', 'Man', 'Woman', 'Prefer not to say'][i % 5], disability: i % 7 === 3 ? 'Yes' : i % 3 === 0 ? 'Prefer not to say' : 'No', firstGeneration: i % 2 ? 'Yes' : 'No' })));
   const profiles = await StudentProfile.insertMany(candidates.map((c) => ({
     userId: userId[c.id], headline: c.headline, summary: c.summary, location: c.location, phone: c.phone, relocate: c.relocate,
     focus: c.focus, skills: c.skills, education: c.education, experience: c.experience, projects: c.projects, certifications: c.certifications,

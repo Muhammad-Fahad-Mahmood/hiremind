@@ -1,18 +1,13 @@
-import { useMemo, useState } from 'react';
-import { Plus, X, ClipboardPaste } from 'lucide-react';
+import { useState } from 'react';
+import { X, ClipboardPaste } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
 import { useStudentMatches } from '../../lib/hooks';
-import { Card, CardHeader, Button, Badge, AIPanel, SkillChip, ScoreRing, Bar, PageHeader, useAIJob, AIProgress, CompanyLogo, Tabs } from '../../components/ui';
+import { Card, Button, Badge, AIPanel, SkillChip, ScoreRing, Bar, PageHeader, useAIJob, AIProgress, CompanyLogo, Tabs } from '../../components/ui';
 import { MatchBreakdown, SkillEvidence, MatchScore } from '../../components/ai/Match';
 import { readiness } from './JobDetail';
-import { matchCandidateToJob } from '../../lib/matching';
-import { jobs as allJobs } from '../../data/jobs';
-import { candidates } from '../../data/candidates';
 import { api } from '../../api';
-import { studentAILive } from './studentAI';
 
 // Known skill vocabulary (taxonomy subset) used to extract requirements from pasted text.
-const VOCAB = [...new Set([...allJobs.flatMap((j) => [...j.requirements.mustHave, ...j.requirements.niceToHave]), ...candidates.flatMap((c) => c.skills)])];
 const SAMPLE = `Backend Engineer – Payments (Lahore, hybrid)
 We are looking for an engineer with 2+ years of experience building APIs in Node.js and TypeScript.
 Requirements: strong Node.js, Express.js, PostgreSQL, REST APIs, Docker, Git. Experience with Kafka or Redis is a plus.
@@ -21,7 +16,8 @@ Nice to have: AWS, Jest, Microservices. BS in Computer Science or related field.
 export default function MatchLab() {
   const list = useStudentMatches();
   const [tab, setTab] = useState('compare');
-  const [ids, setIds] = useState(['job-101', 'job-201', 'job-208']);
+  // Starts with your three best matches.
+  const [ids, setIds] = useState(() => list.slice(0, 3).map((x) => x.job.id));
   const picked = ids.map((id) => list.find((x) => x.job.id === id)).filter(Boolean);
   const { resumes } = useApp();
   const res = resumes.find((r) => r.isDefault);
@@ -83,30 +79,20 @@ const mostCommonGap = (picked) => {
 };
 
 function PasteJD() {
-  const { me, toast } = useApp();
-  const live = studentAILive();
+  const { toast } = useApp();
   const [text, setText] = useState('');
   const [result, setResult] = useState(null);
   const [state, run] = useAIJob();
   const analyze = () => {
-    if (live) {
-      // Live: the AI service reads the job description (same extractor as the recruiter's job editor) and scores you.
-      const req = api.studentAI.external(text);
-      req.catch(() => {});
-      return run(['Reading job description', 'Extracting requirements', 'Separating must-have from nice-to-have', 'Scoring your profile'], async () => {
-        try {
-          const r = await req;
-          setResult({ job: r.job, match: r.match, unknown: r.job.unmapped || [] });
-        } catch (e) { toast(e.message, 'bad'); }
-      }, 300);
-    }
-    const found = VOCAB.filter((s) => new RegExp(`\\b${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\\.js', '(\\.js)?')}\\b`, 'i').test(text));
-    const niceIdx = text.toLowerCase().search(/nice to have|a plus|bonus/);
-    const nice = found.filter((s) => niceIdx > -1 && text.toLowerCase().indexOf(s.toLowerCase().replace('.js', '')) > niceIdx);
-    const must = found.filter((s) => !nice.includes(s));
-    const yrs = +(text.match(/(\d+)\+?\s*years?/i)?.[1] || 1);
-    const job = { id: 'ext', title: text.split('\n')[0].slice(0, 70) || 'Pasted job', location: 'Lahore', workMode: /remote/i.test(text) ? 'Remote' : 'Hybrid', focus: ['backend', 'apis'], weights: { skills: 40, semantic: 25, experience: 20, education: 10, constraints: 5 }, requirements: { mustHave: must, niceToHave: nice, minYears: yrs, educationLevel: 'Bachelor', educationFields: ['Computer Science', 'Software Engineering'] } };
-    run(['Reading job description', 'Extracting requirements', 'Separating must-have from nice-to-have', 'Scoring your profile'], () => setResult({ job, match: matchCandidateToJob(me, job), unknown: (text.match(/Kafka|Kotlin|Rust/gi) || []) }), 500);
+    // The AI service reads the job description (same extractor as the recruiter's job editor) and scores you.
+    const req = api.studentAI.external(text);
+    req.catch(() => {});
+    return run(['Reading job description', 'Extracting requirements', 'Separating must-have from nice-to-have', 'Scoring your profile'], async () => {
+      try {
+        const r = await req;
+        setResult({ job: r.job, match: r.match, unknown: r.job.unmapped || [] });
+      } catch (e) { toast(e.message, 'bad'); }
+    }, 300);
   };
   return (
     <div className="grid gap-6 lg:grid-cols-2">

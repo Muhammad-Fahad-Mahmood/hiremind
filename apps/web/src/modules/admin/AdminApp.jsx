@@ -1,26 +1,16 @@
 import { Routes, Route } from 'react-router-dom';
 import { LayoutDashboard, BarChart3, Cpu, Users, Building2, Flag, CreditCard, ShieldAlert, LifeBuoy, MessageCircle, SlidersHorizontal, KeyRound, Megaphone, ScrollText, Activity, Lock } from 'lucide-react';
 import AppShell from '../../components/layout/AppShell';
-import { useApp } from '../../store/AppStore';
+import { useAuth } from '../../auth/AuthProvider';
 import Overview from './Overview';
 import { AnalyticsPage, AIOpsPage } from './Insights';
-import { UsersPage, CompaniesPage } from './People';
-import { ModerationPage, RiskPage, TicketsPage, ComplaintsPage } from './Trust';
+import { UsersPage } from './People';
 import { LiveModerationPage, LiveCompaniesPage, LiveRiskPage, LiveTicketsPage, LiveComplaintsPage, useTrustBadges } from './TrustLive';
-import { isLive } from '../../api';
 import { SubscriptionsPage, ConfigPage, RolesPage, NotificationsAdminPage, AuditPage, ActivityPage, SecurityPage } from './System';
 
 export default function AdminApp() {
-  const { tickets, moderation, verifications, riskFlags, complaints } = useApp();
-  const modLive = isLive('moderation'); const supLive = isLive('support');
-  const live = useTrustBadges(modLive, supLive);
-  const badge = {
-    verifications: modLive ? live.verifications : verifications.filter((v) => !v.decision).length,
-    moderation: modLive ? live.moderation : moderation.filter((m) => !m.decision).length,
-    risk: modLive ? live.risk : riskFlags.filter((r) => r.status === 'Open').length,
-    tickets: supLive ? live.tickets : tickets.filter((t) => t.status !== 'Resolved').length,
-    complaints: supLive ? live.complaints : complaints.filter((c) => ['Open', 'Investigating'].includes(c.status)).length,
-  };
+  const { user } = useAuth();
+  const badge = useTrustBadges();
   const nav = [
     { items: [{ to: '/admin', end: true, label: 'Overview', icon: LayoutDashboard }] },
     { title: 'Insights', items: [
@@ -48,18 +38,18 @@ export default function AdminApp() {
     ] },
   ];
   return (
-    <AppShell nav={nav} role="admin" panelLabel="Platform administration" user={{ name: 'Sana Mirza', sub: 'Super Admin' }}>
+    <AppShell nav={nav} role="admin" panelLabel="Platform administration" user={{ name: user?.name || '', sub: 'Super Admin' }}>
       <Routes>
         <Route index element={<Overview />} />
         <Route path="analytics" element={<AnalyticsPage />} />
         <Route path="ai-ops" element={<AIOpsPage />} />
         <Route path="users" element={<UsersPage />} />
-        <Route path="companies" element={modLive ? <LiveCompaniesPage /> : <CompaniesPage />} />
-        <Route path="moderation" element={modLive ? <LiveModerationPage /> : <ModerationPage />} />
+        <Route path="companies" element={<LiveCompaniesPage />} />
+        <Route path="moderation" element={<LiveModerationPage />} />
         <Route path="subscriptions" element={<SubscriptionsPage />} />
-        <Route path="risk" element={modLive ? <LiveRiskPage /> : <RiskPage />} />
-        <Route path="support" element={supLive ? <LiveTicketsPage /> : <TicketsPage />} />
-        <Route path="complaints" element={supLive ? <LiveComplaintsPage /> : <ComplaintsPage />} />
+        <Route path="risk" element={<LiveRiskPage />} />
+        <Route path="support" element={<LiveTicketsPage />} />
+        <Route path="complaints" element={<LiveComplaintsPage />} />
         <Route path="config" element={<ConfigPage />} />
         <Route path="roles" element={<RolesPage />} />
         <Route path="notifications" element={<NotificationsAdminPage />} />

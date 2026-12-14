@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 // In-app notifications. Pushed live over Socket.IO; also emailed when the user's preferences allow.
 const notificationSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  type: { type: String, enum: ['status', 'application', 'interview', 'ai', 'system', 'deadline', 'risk', 'verify', 'ticket', 'message', 'invitation'], default: 'system' },
+  type: { type: String, enum: ['status', 'application', 'interview', 'ai', 'system', 'deadline', 'risk', 'verify', 'ticket', 'message', 'invitation', 'announcement'], default: 'system' },
   title: { type: String, required: true },
   body: String,
   to: String, // in-app path to open, e.g. /student/applications

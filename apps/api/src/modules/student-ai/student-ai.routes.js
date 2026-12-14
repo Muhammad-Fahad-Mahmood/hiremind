@@ -4,7 +4,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { asyncHandler } from '../../lib/asyncHandler.js';
 import { validate } from '../../middleware/validate.js';
-import { authenticate, authorize } from '../../middleware/auth.js';
+import { authenticate, authorize, requireFeature } from '../../middleware/auth.js';
 import { badRequest } from '../../lib/errors.js';
 import { RewriteDecision } from '../../models/index.js';
 import { applyProfilePatch } from '../profiles/profiles.routes.js';
@@ -20,12 +20,12 @@ router.get('/resume-analysis/history', asyncHandler(async (req, res) => {
   res.json({ history: await svc.analysisHistory(req.user) });
 }));
 
-router.post('/rewrites', validate({ body: z.object({ targetRole: z.string().trim().max(80).optional() }).strict() }), asyncHandler(async (req, res) => {
+router.post('/rewrites', requireFeature('resumeRewrite'), validate({ body: z.object({ targetRole: z.string().trim().max(80).optional() }).strict() }), asyncHandler(async (req, res) => {
   res.json(await svc.rewritesFor(req.user, req.body.targetRole));
 }));
 
 const PLACEHOLDER = /\[[^\]]{1,80}\]/;
-router.post('/rewrites/apply', validate({ body: z.object({
+router.post('/rewrites/apply', requireFeature('resumeRewrite'), validate({ body: z.object({
   kind: z.enum(['summary', 'bullet']), decision: z.enum(['accepted', 'dismissed']).default('accepted'),
   before: z.string().max(1200).optional(), suggested: z.string().max(1200).optional(), text: z.string().trim().max(1200).optional(), method: z.string().max(20).optional(),
 }).strict() }), asyncHandler(async (req, res) => {
@@ -56,7 +56,7 @@ router.post('/tailor', validate({ body: z.object({ jobId: z.string().max(40) }).
   res.json(await svc.tailorFor(req.user, req.body.jobId));
 }));
 
-router.get('/recommendations', validate({ query: z.object({ limit: z.coerce.number().int().min(1).max(50).default(20) }) }), asyncHandler(async (req, res) => {
+router.get('/recommendations', requireFeature('recommendations'), validate({ query: z.object({ limit: z.coerce.number().int().min(1).max(50).default(20) }) }), asyncHandler(async (req, res) => {
   res.json(await svc.recommendationsFor(req.user, { limit: req.query.limit }));
 }));
 router.put('/recommendations/:jobId/feedback', validate({ body: z.object({ value: z.enum(['up', 'down']).nullable() }).strict() }), asyncHandler(async (req, res) => {

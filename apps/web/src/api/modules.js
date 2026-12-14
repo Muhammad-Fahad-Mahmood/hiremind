@@ -26,6 +26,8 @@ export const profiles = {
     return res.blob();
   },
   deleteAccount: () => http('/me', { method: 'DELETE', body: { confirm: 'DELETE' } }),
+  demographics: () => http('/me/demographics'),
+  saveDemographics: (body) => http('/me/demographics', { method: 'PUT', body }),
 };
 
 export const skills = {
@@ -35,6 +37,7 @@ export const skills = {
 
 export const companies = {
   mine: () => http('/companies/me'),
+  plan: () => http('/companies/me/plan'),
   update: (patch) => http('/companies/me', { method: 'PATCH', body: patch }),
   submitVerification: (documentIds) => http('/companies/me/verification', { method: 'POST', body: { documentIds } }),
   members: () => http('/companies/me/members'),
@@ -61,6 +64,40 @@ export const admin = {
   setStatus: (id, status, reason) => http(`/admin/users/${id}/status`, { method: 'PATCH', body: { status, reason } }),
   impersonate: (id, reason) => http(`/admin/users/${id}/impersonate`, { method: 'POST', body: { reason } }),
   audit: (params) => http(`/admin/audit?${qs(params)}`),
+  metrics: (months) => http(`/admin/metrics?${qs({ months })}`),
+  briefing: (refresh) => http(`/admin/briefing?${qs({ refresh: refresh ? 'true' : undefined })}`),
+  aiServices: () => http('/admin/ai/services'),
+  taxonomyQueue: () => http('/admin/taxonomy/queue'),
+  decideSkill: (id, body) => http(`/admin/taxonomy/queue/${id}`, { method: 'POST', body }),
+  plans: () => http('/admin/plans'),
+  savePlan: (id, body) => http(`/admin/plans/${id}`, { method: 'PUT', body }),
+  subscriptions: (params) => http(`/admin/subscriptions?${qs(params)}`),
+  saveSubscription: (companyId, body) => http(`/admin/subscriptions/${companyId}`, { method: 'PATCH', body }),
+  config: () => http('/admin/config'),
+  saveConfig: (body) => http('/admin/config', { method: 'PUT', body }),
+  roles: () => http('/admin/roles'),
+  saveRoles: (roles) => http('/admin/roles', { method: 'PUT', body: { roles } }),
+  broadcasts: () => http('/admin/broadcasts'),
+  sendBroadcast: (body) => http('/admin/broadcasts', { method: 'POST', body }),
+  emails: () => http('/admin/emails'),
+  system: () => http('/admin/system'),
+  security: () => http('/admin/security'),
+  saveSecurity: (body) => http('/admin/security', { method: 'PUT', body }),
+  unlock: (id) => http(`/admin/security/unlock/${id}`, { method: 'POST' }),
+  // CSV report as a Blob (signed-in request, then a local download link).
+  report: (type) => http(`/admin/reports/${type}`, { raw: true }).then((r) => r.blob()),
+};
+
+export const analytics = {
+  recruiter: (params) => http(`/analytics/recruiter?${qs(params)}`),
+  fairness: (params) => http(`/analytics/recruiter/fairness?${qs(params)}`),
+  reports: () => http('/reports'),
+  report: (type, weeks) => http(`/reports/${type}?${qs({ weeks })}`, { raw: true }).then((r) => r.blob()),
+  schedule: (type, frequency) => http(`/reports/${type}/schedule`, { method: 'PUT', body: { frequency } }),
+};
+
+export const platform = {
+  features: () => http('/config/public'),
 };
 
 export const jobs = {

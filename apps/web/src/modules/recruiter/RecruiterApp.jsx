@@ -1,11 +1,10 @@
 import { Routes, Route } from 'react-router-dom';
 import { LayoutDashboard, Briefcase, SquareKanban, Users, GitCompare, CalendarDays, MessageSquare, BarChart3, Building2, UserPlus, FileText, Settings, Bell, LifeBuoy } from 'lucide-react';
-import { SupportPage, supportLive } from '../../components/Support';
+import { SupportPage } from '../../components/Support';
 import AppShell from '../../components/layout/AppShell';
 import NotificationsPage from '../../components/NotificationsPage';
 import { useApp } from '../../store/AppStore';
-import { RECRUITER } from './helpers';
-import { hiringLive, useUnreadMessages } from '../../lib/hiring';
+import { useUnreadMessages } from '../../lib/hiring';
 import Overview from './Overview';
 import Jobs from './Jobs';
 import JobApplicants from './JobApplicants';
@@ -20,7 +19,7 @@ import Analytics from './Analytics';
 import { CompanyPage, TeamPage, ReportsPage, SettingsPage } from './Workspace';
 
 export default function RecruiterApp() {
-  const { notifications, threads, user, company } = useApp();
+  const { notifications, user, company } = useApp();
   const unreadMsgs = useUnreadMessages();
   const nav = [
     { items: [{ to: '/recruiter', end: true, label: 'Overview', icon: LayoutDashboard }] },
@@ -30,7 +29,7 @@ export default function RecruiterApp() {
       { to: '/recruiter/candidates', label: 'Candidates', icon: Users, ai: true },
       { to: '/recruiter/compare', label: 'Compare', icon: GitCompare, ai: true },
       { to: '/recruiter/interviews', label: 'Interviews', icon: CalendarDays },
-      { to: '/recruiter/messages', label: 'Messages', icon: MessageSquare, badge: hiringLive() ? unreadMsgs : threads.filter((t) => t.unread).length },
+      { to: '/recruiter/messages', label: 'Messages', icon: MessageSquare, badge: unreadMsgs },
       { to: '/recruiter/analytics', label: 'Analytics', icon: BarChart3, ai: true },
     ] },
     { title: 'Workspace', items: [
@@ -38,12 +37,12 @@ export default function RecruiterApp() {
       { to: '/recruiter/team', label: 'Team', icon: UserPlus },
       { to: '/recruiter/reports', label: 'Reports', icon: FileText },
       { to: '/recruiter/notifications', label: 'Notifications', icon: Bell, badge: notifications.recruiter.filter((n) => !n.read).length },
-      ...(supportLive() ? [{ to: '/recruiter/support', label: 'Help & support', icon: LifeBuoy }] : []),
+      { to: '/recruiter/support', label: 'Help & support', icon: LifeBuoy },
       { to: '/recruiter/settings', label: 'Settings', icon: Settings },
     ] },
   ];
   return (
-    <AppShell nav={nav} role="recruiter" panelLabel={company?.name || 'Nexora Technologies'} user={{ name: user?.name || RECRUITER.name, sub: user?.title || RECRUITER.title }}>
+    <AppShell nav={nav} role="recruiter" panelLabel={company?.name || 'Recruiter'} user={{ name: user?.name || '', sub: user?.title || 'Recruiter' }}>
       <Routes>
         <Route index element={<Overview />} />
         <Route path="jobs" element={<Jobs />} />

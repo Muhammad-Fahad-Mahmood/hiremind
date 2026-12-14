@@ -1,3 +1,4 @@
+import { settings } from './settings.js';
 // Role-based access control. Routes check permissions, never role names (blueprint section 9).
 // A user's role key: "student", "admin", or "recruiter:<companyRole>".
 export const PERMISSIONS = {
@@ -30,5 +31,16 @@ export const ROLE_PERMISSIONS = {
 };
 
 export const roleKey = (user) => (user.role === 'recruiter' ? `recruiter:${user.companyRole || 'recruiter'}` : user.role);
-export const permissionsFor = (user) => ROLE_PERMISSIONS[roleKey(user)] || [];
+// Admins can edit role permissions (Roles & permissions); saved overrides replace the built-in list for that role.
+export const permissionsFor = (user) => { const key = roleKey(user); return settings().roles?.[key] || ROLE_PERMISSIONS[key] || []; };
+
+// Which permissions each panel's roles may be given: a company role can't be granted platform powers and vice versa.
+export const ROLE_SCOPE = {
+  student: ['profile.manage', 'job.apply'],
+  recruiter: ['company.view', 'company.manage', 'team.manage', 'job.create', 'job.publish', 'applicant.view', 'applicant.decide', 'scorecard.submit', 'talent.search', 'audit.view'],
+  admin: ['user.manage', 'company.verify', 'job.moderate', 'platform.config', 'audit.view', 'support.manage'],
+};
+export const ROLE_LABELS = { student: 'Student', 'recruiter:interviewer': 'Interviewer', 'recruiter:hiringManager': 'Hiring Manager', 'recruiter:recruiter': 'Recruiter', 'recruiter:owner': 'Company Owner', admin: 'Super Admin' };
+// Permissions a role must always keep, so nobody can lock the platform or a company out of its own settings.
+export const LOCKED = { admin: ['platform.config', 'user.manage'], 'recruiter:owner': ['company.view', 'company.manage', 'team.manage'], student: ['profile.manage'] };
 export const can = (user, permission) => permissionsFor(user).includes(permission);

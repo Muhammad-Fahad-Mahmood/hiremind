@@ -1,9 +1,8 @@
-// One in-memory store shared by all three panels, so an action in one panel shows up in the others
-// (e.g. a student applies → the recruiter sees a new ranked applicant → admin counts update).
-// In the real app each slice maps to an API module; components only call these actions.
+// The signed-in user's working set (profile, jobs, applications, resumes, notifications), loaded from the API and kept
+// fresh over the socket. Writes go through the API: the store updates optimistically, then takes the server's result,
+// or rolls back and shows the server's message if the request fails. Pages fetch everything else with react-query.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { CURRENT_STUDENT_ID } from '../data/candidates';
-import { api, isLive } from '../api';
+import { api } from '../api';
 import { connectRealtime } from '../api/realtime';
 import { useQueryClient } from '@tanstack/react-query';
 import { registerServerMatches } from '../lib/matching';
@@ -14,8 +13,6 @@ const Ctx = createContext(null);
 let seq = 100;
 const uid = (p) => `${p}-${++seq}`;
 
-// Writes go through the API when a module is live: the store updates optimistically, then takes the server's
-// result, or rolls back and shows the server's message if the request fails.
 const upsert = (list, item, matchId = item.id) => (list.some((x) => x.id === matchId) ? list.map((x) => (x.id === matchId ? item : x)) : [item, ...list]);
 const JOB_FIELDS = ['title', 'department', 'location', 'workMode', 'type', 'seniority', 'salary', 'openings', 'deadline', 'hiringManager', 'recruiter', 'summary', 'responsibilities', 'focus', 'requirements', 'weights', 'screening', 'requirementsConfirmed', 'pipelineTemplateId'];
 const jobBody = (job) => Object.fromEntries(JOB_FIELDS.filter((k) => job[k] !== undefined).map((k) => [k, k === 'salary' ? { min: +job.salary.min || 0, max: +job.salary.max || 0 } : k === 'deadline' ? job.deadline || null : job[k]]));
@@ -27,26 +24,15 @@ export function AppProvider({ children, user }) {
   const [candidates, setCandidates] = useState([]);
   const [jobs, setJobs] = useState([]);
   const [applications, setApplications] = useState([]);
-  const [interviews, setInterviews] = useState([]);
-  const [notes, setNotes] = useState({});
   const [notifications, setNotifications] = useState({ student: [], recruiter: [], admin: [] });
-  const [threads, setThreads] = useState([]);
-  const [savedJobIds, setSaved] = useState(['job-208', 'job-206', 'job-102']);
+  const [savedJobIds, setSaved] = useState([]);
   const [resumes, setResumes] = useState([]);
-  const [tickets, setTickets] = useState([]);
-  const [students, setStudents] = useState([]);
-  const [recruiters, setRecruiters] = useState([]);
-  const [verifications, setVerifications] = useState([]);
-  const [moderation, setModeration] = useState([]);
-  const [riskFlags, setRiskFlags] = useState([]);
-  const [complaints, setComplaints] = useState([]);
   const [toasts, setToasts] = useState([]);
   const [status, setStatus] = useState({ ready: false, error: null });
-  const [meId, setMeId] = useState(CURRENT_STUDENT_ID);
+  const [meId, setMeId] = useState(null);
   const [matchesRev, setMatchesRev] = useState(0); // bumps when server match scores arrive, so pages re-render
 
-  // Load initial data through the API layer (mock adapter until each module goes live).
-  // reload() runs it again, e.g. after blind review is switched (the API redacts candidates server-side).
+  // Loads the initial data. reload() runs it again, e.g. after blind review is switched (the API redacts candidates).
   const loadSeq = useRef(0);
   const load = useCallback(() => {
     const seq = ++loadSeq.current;
@@ -54,16 +40,12 @@ export function AppProvider({ children, user }) {
     return api.bootstrap(user).then((d) => {
       if (cancelled()) return;
       if (d.meId) setMeId(d.meId);
-      setCandidates(d.candidates); setJobs(d.jobs); setApplications(d.applications); setInterviews(d.interviews);
-      setNotes(d.notes); setNotifications(d.notifications); setThreads(d.threads); setResumes(d.resumes);
-      setTickets(d.tickets); setStudents(d.students); setRecruiters(d.recruiters); setRiskFlags(d.riskFlags); setComplaints(d.complaints);
-      if (d.savedJobIds) setSaved(d.savedJobIds);
-      setVerifications(d.verifications.map((v) => ({ ...v, decision: null })));
-      setModeration(d.moderation.map((m) => ({ ...m, decision: null })));
+      setCandidates(d.candidates); setJobs(d.jobs); setApplications(d.applications);
+      setNotifications(d.notifications); setResumes(d.resumes); setSaved(d.savedJobIds);
       setStatus({ ready: true, error: null });
       // Recruiters: applicant scores come with the applications list.
       if (d.applicantMatches) {
-        registerServerMatches(d.liveApplications.map((a) => ({ match: d.applicantMatches[a.id], cand: d.candidates.find((c) => c.id === a.candidateId), job: d.jobs.find((j) => j.id === a.jobId) })).filter((x) => x.cand && x.job));
+        registerServerMatches(d.applications.map((a) => ({ match: d.applicantMatches[a.id], cand: d.candidates.find((c) => c.id === a.candidateId), job: d.jobs.find((j) => j.id === a.jobId) })).filter((x) => x.cand && x.job));
         setMatchesRev((r) => r + 1);
       }
     }).catch((e) => !cancelled() && setStatus({ ready: false, error: e.message }));
@@ -77,11 +59,10 @@ export function AppProvider({ children, user }) {
   }, []);
 
   // Live updates: new notifications and application changes arrive over the socket.
-  const appsRef = useRef(applications); appsRef.current = applications;
   const candsRef = useRef(candidates); candsRef.current = candidates;
   const profileQueue = useRef(Promise.resolve());
   useEffect(() => {
-    if (!status.ready || !user || !(isLive('notifications') || isLive('applications') || isLive('resumes')) || auth?.status !== 'authed') return undefined;
+    if (!status.ready || !user || auth?.status !== 'authed') return undefined;
     return connectRealtime({
       'resume.progress': (p) => setResumes((l) => l.map((r) => (r.id === p.resumeId ? { ...r, step: p.step, ...(p.state ? { state: p.state } : {}), ...(p.error ? { error: p.error } : {}) } : r))),
       resume: (r) => setResumes((l) => upsert(l, r)),
@@ -97,7 +78,7 @@ export function AppProvider({ children, user }) {
       },
       notification: (n) => {
         setNotifications((all) => (all[role]?.some((x) => x.id === n.id) ? all : { ...all, [role]: [n, ...(all[role] || [])] }));
-        // Live pages that read from react-query refresh when something relevant happens on the other side.
+        // Pages that read from react-query refresh when something relevant happens on the other side.
         if (n.type === 'interview') { qc.invalidateQueries({ queryKey: ['interviews'] }); qc.invalidateQueries({ queryKey: ['recruiter-dashboard'] }); }
         if (n.type === 'message') { qc.invalidateQueries({ queryKey: ['threads'] }); qc.invalidateQueries({ queryKey: ['thread'] }); qc.invalidateQueries({ queryKey: ['unread-messages'] }); }
         if (n.type === 'invitation') qc.invalidateQueries({ queryKey: ['my-invitations'] });
@@ -115,11 +96,11 @@ export function AppProvider({ children, user }) {
   }, [status.ready, user, role, auth?.status]);
 
   // Students: fetch server scores (C4) for every open job; again whenever the profile changes.
-  const liveMatching = isLive('matching') && role === 'student' && !!user;
+  const isStudent = role === 'student' && !!user;
   const meRef = useRef(null);
   const jobsRef = useRef(jobs); jobsRef.current = jobs;
   const refreshMatches = useCallback(async () => {
-    if (!liveMatching) return;
+    if (!isStudent) return;
     try {
       const { matches, profileVersion } = await api.matching.mine();
       const cand = meRef.current;
@@ -128,19 +109,13 @@ export function AppProvider({ children, user }) {
       if (!cand || profileVersion !== cand.profileVersion) return;
       registerServerMatches(matches.map((m) => ({ match: m.match, cand, job: jobsRef.current.find((j) => j.id === m.jobId) })).filter((x) => x.job && x.match && x.job.version === matches.find((y) => y.jobId === x.job.id).jobVersion));
       setMatchesRev((r) => r + 1);
-    } catch { /* the local formula keeps working */ }
-  }, [liveMatching]);
+    } catch { /* the in-browser formula keeps working until the server answers */ }
+  }, [isStudent]);
   const me = candidates.find((c) => c.id === meId);
   meRef.current = me;
-  useEffect(() => { if (status.ready && me) refreshMatches(); }, [status.ready, me?.profileVersion, refreshMatches]);  
+  useEffect(() => { if (status.ready && me) refreshMatches(); }, [status.ready, me?.profileVersion, refreshMatches]);
 
   const fail = (e, rollback) => { rollback?.(); toast(e.message || 'Something went wrong', 'bad'); throw e; };
-  const liveApps = isLive('applications') && !!user;
-  const liveJobs = isLive('jobs') && !!user;
-  const liveNotes = isLive('notifications') && !!user;
-  const liveResumes = isLive('resumes') && role === 'student' && !!user;
-
-  const notify = (role, n) => setNotifications((all) => ({ ...all, [role]: [{ id: uid('n'), at: TODAY, read: false, ...n }, ...all[role]] }));
 
   const actions = {
     toast,
@@ -151,60 +126,36 @@ export function AppProvider({ children, user }) {
     async moveApplication(appId, stage, rejectionReason, subStage) {
       const prev = applications;
       setApplications((list) => list.map((a) => (a.id === appId ? { ...a, ...(stage ? { stage } : {}), subStage: subStage || null, rejectionReason: stage === 'Rejected' ? rejectionReason : undefined, updatedAt: TODAY } : a)));
-      if (liveApps) {
-        try {
-          const { application } = await api.applications.move(appId, stage, rejectionReason, subStage);
-          setApplications((list) => upsert(list, application));
-          return application;
-        } catch (e) { return fail(e, () => setApplications(prev)); }
-      }
-      const a = applications.find((x) => x.id === appId);
-      if (a?.candidateId === meId) {
-        const job = jobs.find((j) => j.id === a.jobId);
-        notify('student', { type: 'status', title: stage === 'Rejected' ? 'Application update' : `Application moved to ${stage}`, body: `${job?.title}`, to: '/student/applications' });
-      }
-      return null;
+      try {
+        const { application } = await api.applications.move(appId, stage, rejectionReason, subStage);
+        setApplications((list) => upsert(list, application));
+        return application;
+      } catch (e) { return fail(e, () => setApplications(prev)); }
     },
     async apply(jobId, resumeName, answers = []) {
-      if (liveApps) {
-        try {
-          const { application } = await api.applications.apply(jobId, resumeName, answers);
-          setApplications((list) => upsert(list, application));
-          return application.id;
-        } catch (e) { return fail(e); }
-      }
-      const id = uid('app');
-      setApplications((list) => [...list, { id, jobId, candidateId: meId, stage: 'Applied', appliedAt: TODAY, updatedAt: TODAY, source: 'Platform', resume: resumeName, answers }]);
-      const job = jobs.find((j) => j.id === jobId);
-      notify('recruiter', { type: 'ai', title: 'New applicant ranked: Ayesha Khan', body: `${job?.title} · AI screening complete`, to: `/recruiter/jobs/${jobId}` });
-      return id;
+      try {
+        const { application } = await api.applications.apply(jobId, resumeName, answers);
+        setApplications((list) => upsert(list, application));
+        return application.id;
+      } catch (e) { return fail(e); }
     },
     async withdraw(appId) {
       const prev = applications;
       setApplications((list) => list.map((a) => (a.id === appId ? { ...a, stage: 'Withdrawn', updatedAt: TODAY } : a)));
-      if (liveApps) {
-        try { const { application } = await api.applications.withdraw(appId); setApplications((list) => upsert(list, application)); } catch (e) { fail(e, () => setApplications(prev)); }
-      }
+      try { const { application } = await api.applications.withdraw(appId); setApplications((list) => upsert(list, application)); } catch (e) { fail(e, () => setApplications(prev)); }
     },
     async toggleSave(jobId) {
       const was = savedJobIds.includes(jobId);
       setSaved((s) => (was ? s.filter((x) => x !== jobId) : [...s, jobId]));
-      if (liveJobs) {
-        // Fire-and-forget from the UI: show the error and roll back, but don't rethrow.
-        try { await (was ? api.savedJobs.unsave(jobId) : api.savedJobs.save(jobId)); } catch (e) { try { fail(e, () => setSaved((s) => (was ? [...s, jobId] : s.filter((x) => x !== jobId)))); } catch { /* shown */ } }
-      }
+      // Fire-and-forget from the UI: show the error and roll back, but don't rethrow.
+      try { await (was ? api.savedJobs.unsave(jobId) : api.savedJobs.save(jobId)); } catch (e) { try { fail(e, () => setSaved((s) => (was ? [...s, jobId] : s.filter((x) => x !== jobId)))); } catch { /* shown */ } }
     },
-    addNote(appId, by, text) { setNotes((n) => ({ ...n, [appId]: [...(n[appId] || []), { by, at: TODAY, text }] })); },
     async markRead(role, id) {
       setNotifications((all) => ({ ...all, [role]: all[role].map((n) => (id === 'all' || n.id === id ? { ...n, read: true } : n)) }));
-      if (liveNotes) await (id === 'all' ? api.notifications.readAll() : api.notifications.read(id)).catch(() => {});
+      await (id === 'all' ? api.notifications.readAll() : api.notifications.read(id)).catch(() => {});
     },
     // Creates or updates a job (and publishes it when status is Open). Returns the saved job.
     async saveJob(job) {
-      if (!liveJobs) {
-        setJobs((list) => (list.some((j) => j.id === job.id) ? list.map((j) => (j.id === job.id ? job : j)) : [job, ...list]));
-        return job;
-      }
       try {
         const exists = job.id && jobs.some((j) => j.id === job.id && !String(j.id).startsWith('job-new-'));
         let saved = exists ? (await api.jobs.update(job.id, jobBody(job))).job : (await api.jobs.create(jobBody(job))).job;
@@ -217,62 +168,46 @@ export function AppProvider({ children, user }) {
         return withCount;
       } catch (e) { return fail(e); }
     },
-    // A job that isn't in the store yet (e.g. opened from a link): fetch it once when jobs are live.
+    // A job that isn't in the store yet (e.g. opened from a link): fetch it once.
     async loadJob(id) {
-      if (!liveJobs) return null;
       try { const { job } = await api.jobs.get(id); setJobs((list) => upsert(list, job)); return job; } catch { return null; }
     },
-    newJobId: () => (liveJobs ? `job-new-${++seq}` : uid('job')),
+    newJobId: () => `job-new-${++seq}`,
     async setJobStatus(jobId, status) {
       const prev = jobs;
       setJobs((list) => list.map((j) => (j.id === jobId ? { ...j, status, posted: status === 'Open' && !j.posted ? TODAY : j.posted } : j)));
-      if (liveJobs) {
-        try { const { job } = await api.jobs.setStatus(jobId, status); setJobs((list) => list.map((j) => (j.id === jobId ? { ...job, applicants: j.applicants } : j))); return job; } catch (e) { return fail(e, () => setJobs(prev)); }
-      }
-      return null;
+      try { const { job } = await api.jobs.setStatus(jobId, status); setJobs((list) => list.map((j) => (j.id === jobId ? { ...job, applicants: j.applicants } : j))); return job; } catch (e) { return fail(e, () => setJobs(prev)); }
     },
-    scheduleInterview(iv) {
-      setInterviews((l) => [...l, { id: uid('int'), status: 'Scheduled', ...iv }]);
-      const a = applications.find((x) => x.id === iv.applicationId);
-      if (a?.candidateId === meId) notify('student', { type: 'interview', title: 'New interview scheduled', body: `${iv.type} interview on ${iv.date} at ${iv.time}`, to: '/student/interviews' });
-    },
-    submitScorecard(intId, card) { setInterviews((l) => l.map((i) => (i.id === intId ? { ...i, status: 'Completed', scorecards: [...(i.scorecards || []), card] } : i))); },
-    // Live profiles: saves through the API (skills get normalized there) and returns the server's result.
-    // Profile saves run one at a time, each built from the latest saved profile, so quick successive edits
-    // (e.g. adding several skills) never overwrite each other. `patch` may be a function of the current profile.
+    // Saves the student's own profile through the API (skills get normalized there) and returns the server's result.
+    // Saves run one at a time, each built from the latest saved profile, so quick successive edits (e.g. adding several
+    // skills) never overwrite each other. `patch` may be a function of the current profile.
     updateCandidate(id, patch) {
       const resolve = (c) => (typeof patch === 'function' ? patch(c) : patch);
-      if (isLive('profiles') && id === meId) {
-        const run = profileQueue.current.then(async () => {
-          const current = candsRef.current.find((c) => c.id === id);
-          const body = resolve(current);
-          setCandidates((l) => l.map((c) => (c.id === id ? { ...c, ...body } : c)));
-          try {
-            const r = await api.profiles.update(body);
-            candsRef.current = candsRef.current.map((c) => (c.id === id ? r.profile : c)); // next queued save builds on this
-            setCandidates((l) => l.map((c) => (c.id === id ? r.profile : c)));
-            return r;
-          } catch (e) {
-            setCandidates((l) => l.map((c) => (c.id === id ? current : c)));
-            toast(e.message, 'bad');
-            throw e;
-          }
-        });
-        profileQueue.current = run.catch(() => {});
-        return run;
-      }
-      setCandidates((l) => l.map((c) => (c.id === id ? { ...c, ...resolve(c) } : c)));
-      return Promise.resolve(null);
+      if (id !== meId) return Promise.resolve(null);
+      const run = profileQueue.current.then(async () => {
+        const current = candsRef.current.find((c) => c.id === id);
+        const body = resolve(current);
+        setCandidates((l) => l.map((c) => (c.id === id ? { ...c, ...body } : c)));
+        try {
+          const r = await api.profiles.update(body);
+          candsRef.current = candsRef.current.map((c) => (c.id === id ? r.profile : c)); // next queued save builds on this
+          setCandidates((l) => l.map((c) => (c.id === id ? r.profile : c)));
+          return r;
+        } catch (e) {
+          setCandidates((l) => l.map((c) => (c.id === id ? current : c)));
+          toast(e.message, 'bad');
+          throw e;
+        }
+      });
+      profileQueue.current = run.catch(() => {});
+      return run;
     },
-
     // A profile the server already saved (e.g. after applying an AI rewrite): replace the local copy.
     setMyProfile(profile) {
       candsRef.current = candsRef.current.map((c) => (c.id === profile.id ? profile : c));
       setCandidates((l) => l.map((c) => (c.id === profile.id ? profile : c)));
     },
-
-    addResume(r) { setResumes((l) => [r, ...l.map((x) => (r.isDefault ? { ...x, isDefault: false } : x))]); },
-    // Live resumes: upload starts background parsing; progress and the result arrive over the socket.
+    // Resumes: upload starts background parsing; progress and the result arrive over the socket.
     async uploadResume(file) {
       try { const { resume } = await api.resumes.upload(file); setResumes((l) => upsert(l, resume)); return resume; } catch (e) { return fail(e); }
     },
@@ -290,30 +225,19 @@ export function AppProvider({ children, user }) {
     async setDefaultResume(id) {
       const prev = resumes;
       setResumes((l) => l.map((x) => ({ ...x, isDefault: x.id === id })));
-      if (liveResumes) { try { await api.resumes.setDefault(id); } catch (e) { fail(e, () => setResumes(prev)); } }
+      try { await api.resumes.setDefault(id); } catch (e) { fail(e, () => setResumes(prev)); }
     },
     async deleteResume(id) {
       const prev = resumes;
       setResumes((l) => l.filter((x) => x.id !== id));
-      if (liveResumes) {
-        try { await api.resumes.remove(id); setResumes((await api.resumes.list()).resumes); } catch (e) { fail(e, () => setResumes(prev)); }
-      }
+      try { await api.resumes.remove(id); setResumes((await api.resumes.list()).resumes); } catch (e) { fail(e, () => setResumes(prev)); }
     },
-    sendMessage(threadId, from, text) { setThreads((l) => l.map((t) => (t.id === threadId ? { ...t, unread: false, messages: [...t.messages, { from, at: `${TODAY} now`, text }] } : t))); },
-    updateTicket(id, patch) { setTickets((l) => l.map((t) => (t.id === id ? { ...t, ...patch } : t))); },
-    setStudentStatus(id, status) { setStudents((l) => l.map((u) => (u.id === id ? { ...u, status } : u))); },
-    setRecruiterStatus(id, status) { setRecruiters((l) => l.map((u) => (u.id === id ? { ...u, status } : u))); },
-    decideVerification(id, decision) { setVerifications((l) => l.map((v) => (v.id === id ? { ...v, decision } : v))); },
-    moderate(id, decision) { setModeration((l) => l.map((m) => (m.id === id ? { ...m, decision } : m))); },
-    resolveRisk(id, status) { setRiskFlags((l) => l.map((r) => (r.id === id ? { ...r, status } : r))); },
-    updateComplaint(id, status) { setComplaints((l) => l.map((c) => (c.id === id ? { ...c, status } : c))); },
   };
 
   const value = useMemo(() => ({
-    candidates, jobs, applications, interviews, notes, notifications, threads, savedJobIds, resumes, tickets,
-    students, recruiters, verifications, moderation, riskFlags, complaints, toasts, me, meId, user, matchesRev, company: auth?.company || null, myCompanyId: auth?.company ? (auth.company.legacyId || auth.company.id) : 'comp-001', ...actions,
-   
-  }), [candidates, jobs, applications, interviews, notes, notifications, threads, savedJobIds, resumes, tickets, students, recruiters, verifications, moderation, riskFlags, complaints, toasts, meId, user, auth?.company, matchesRev]);
+    candidates, jobs, applications, notifications, savedJobIds, resumes, toasts, me, meId, user, matchesRev,
+    company: auth?.company || null, myCompanyId: auth?.company ? (auth.company.legacyId || auth.company.id) : null, ...actions,
+  }), [candidates, jobs, applications, notifications, savedJobIds, resumes, toasts, meId, user, auth?.company, matchesRev]);
 
   if (!status.ready) return <BootScreen error={status.error} />;
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

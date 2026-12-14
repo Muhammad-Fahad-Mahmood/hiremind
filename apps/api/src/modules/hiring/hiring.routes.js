@@ -4,7 +4,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { asyncHandler } from '../../lib/asyncHandler.js';
 import { validate } from '../../middleware/validate.js';
-import { authenticate, authorize } from '../../middleware/auth.js';
+import { authenticate, authorize, requireFeature } from '../../middleware/auth.js';
 import { badRequest, forbidden, notFound, AppError } from '../../lib/errors.js';
 import { aiClient } from '../../lib/aiClient.js';
 import { audit } from '../../lib/audit.js';
@@ -38,7 +38,7 @@ const filtersSchema = z.object({
 }).strict(); // only these filters exist: nothing about gender, age, religion…
 
 // q alone: the AI interprets it (blocked if it asks for a protected characteristic). filters: the recruiter edited the chips.
-searchRoutes.post('/candidates', validate({ body: z.object({ q: z.string().trim().max(300).default(''), filters: filtersSchema.optional() }).strict() }), asyncHandler(async (req, res) => {
+searchRoutes.post('/candidates', requireFeature('nlSearch'), validate({ body: z.object({ q: z.string().trim().max(300).default(''), filters: filtersSchema.optional() }).strict() }), asyncHandler(async (req, res) => {
   const { q } = req.body;
   let filters = req.body.filters;
   let interpretation = null;
@@ -286,7 +286,7 @@ interviewRoutes.post('/:id/scorecards', authorize('scorecard.submit'), validate(
 
 // Interview kit for an application (recruiter) — questions with rubrics and scorecard criteria.
 export const kitRoutes = Router();
-kitRoutes.get('/:id/interview-kit', authenticate, authorize('scorecard.submit'), asyncHandler(async (req, res) => {
+kitRoutes.get('/:id/interview-kit', authenticate, authorize('scorecard.submit'), requireFeature('interviewKits'), asyncHandler(async (req, res) => {
   const app = await findApplication(req.params.id);
   const job = await findJob(String(app.jobId));
   if (!sameCompany(req.user, job)) throw notFound('Application not found');

@@ -3,13 +3,11 @@ import { Check, X, Copy, RefreshCw, ArrowRight, Target } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useApp } from '../../store/AppStore';
 import { api } from '../../api';
-import { Card, Button, Badge, Tabs, AIPanel, AITag, Select, PageHeader, useAIJob, AIProgress, SkillChip } from '../../components/ui';
+import { Card, Button, Badge, Tabs, AIPanel, AITag, Select, PageHeader, SkillChip } from '../../components/ui';
 import { MatchScore } from '../../components/ai/Match';
-import { summaryRewrites, bulletRewrites } from '../../data/studentAI';
-import { useStudentMatches } from '../../lib/hooks';
-import { findEvidence } from '../../lib/matching';
+import { useStudentMatches, useFeatures } from '../../lib/hooks';
 import { cx } from '../../lib/format';
-import { studentAILive, useAnalysis, useRefreshStudentAI } from './studentAI';
+import { useAnalysis, useRefreshStudentAI } from './studentAI';
 
 const PH = /(\[[^\]]+\])/;
 const hasPlaceholder = (t) => PH.test(t);
@@ -17,12 +15,11 @@ const Highlight = ({ text }) => text.split(PH).map((p, j) => (p.startsWith('[') 
 
 export default function ResumeImprove() {
   const [tab, setTab] = useState('summary');
-  const live = studentAILive();
   return (
     <div className="space-y-6">
       <PageHeader title="AI Resume Improvement" subtitle="Rewrites grounded in your own resume. The AI never invents numbers: it leaves [placeholders] for you to fill in." />
       <Tabs value={tab} onChange={setTab} tabs={[{ key: 'summary', label: 'Professional summary', ai: true }, { key: 'bullets', label: 'Experience & achievements', ai: true }, { key: 'job', label: 'Tailor to a job', ai: true }]} />
-      {live ? <LiveImprove tab={tab} /> : <DemoImprove tab={tab} />}
+      <LiveImprove tab={tab} />
     </div>
   );
 }
@@ -49,8 +46,14 @@ function useApply() {
 }
 
 function LiveImprove({ tab }) {
+  const feature = useFeatures();
+  if (tab === 'job') return <TailorToJob />;
+  if (!feature('resumeRewrite')) return <Card className="p-8 text-center text-sm text-ink-500" data-testid="feature-off">AI resume rewriting is turned off by the platform administrator. Tailoring to a job still works.</Card>;
+  return <Rewrites tab={tab} />;
+}
+
+function Rewrites({ tab }) {
   const q = useRewrites();
-  if (tab === 'job') return <TailorToJob live />;
   if (q.isLoading) return <Card className="p-8 text-center text-sm text-ink-500">Writing suggestions from your resume…</Card>;
   if (q.isError) return <Card className="p-8 text-center text-sm text-rose-700">{q.error.message}</Card>;
   const meta = q.data.meta;
@@ -148,60 +151,17 @@ function LiveBullets({ data }) {
 
 // ---------- prototype (no API) ----------
 
-function DemoImprove({ tab }) {
-  const { me, updateCandidate, toast } = useApp();
-  const [chosen, setChosen] = useState(null);
-  const [decisions, setDecisions] = useState({});
-  const [gen, run] = useAIJob();
-  const [variant, setVariant] = useState(0);
-  if (tab === 'job') return <TailorToJob />;
-  if (tab === 'summary') {
-    return (
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="p-5 lg:col-span-2"><p className="text-xs font-medium uppercase tracking-wide text-ink-500">Current summary</p><p className="mt-2 text-sm text-ink-700">{me.summary}</p></Card>
-        <div className="space-y-3 lg:col-span-3">
-          <div className="flex items-center justify-between"><p className="flex items-center gap-2 text-sm font-semibold"><AITag />Suggested rewrites</p><Button size="sm" icon={RefreshCw} onClick={() => run(['Reading your experience', 'Selecting strongest evidence', 'Writing 3 variants'], () => setVariant((v) => v + 1), 450)}>Regenerate</Button></div>
-          <AIProgress state={gen} />
-          {!gen.running && summaryRewrites.map((s, i) => {
-            const idx = (i + variant) % summaryRewrites.length; const r = summaryRewrites[idx];
-            return (
-              <Card key={r.tone} className={cx('p-4', chosen === idx && 'ring-2 ring-ai-300')}>
-                <Badge tone="ai">{r.tone}</Badge><p className="mt-2 text-sm text-ink-800">{r.text}</p>
-                <Button size="sm" className="mt-3" variant={chosen === idx ? 'ai' : 'aiSoft'} icon={Check} onClick={() => { setChosen(idx); updateCandidate(me.id, { summary: r.text }); toast('Summary updated on your profile', 'ai'); }}>{chosen === idx ? 'Applied' : 'Use this'}</Button>
-              </Card>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="space-y-4">
-      {bulletRewrites.map((b, i) => (
-        <Card key={i} className="p-5">
-          <p className="text-xs font-medium text-ink-600">{b.section}</p>
-          <p className="mt-2 text-sm text-ink-600">{b.before}</p>
-          <p className="mt-2 text-sm text-ink-900"><Highlight text={b.after} /></p>
-          <div className="mt-3 flex gap-2"><Button size="sm" variant="ghost" onClick={() => setDecisions({ ...decisions, [i]: 'dismissed' })}>Dismiss</Button><Button size="sm" variant="aiSoft" icon={Check} onClick={() => { setDecisions({ ...decisions, [i]: 'accepted' }); toast('Rewrite accepted (prototype)', 'ai'); }}>Accept</Button>{decisions[i] && <Badge>{decisions[i]}</Badge>}</div>
-        </Card>
-      ))}
-    </div>
-  );
-}
-
 // ---------- tailor to a job ----------
 
-function TailorToJob({ live }) {
+function TailorToJob() {
   const { me } = useApp();
   const list = useStudentMatches();
   const [jobId, setJobId] = useState(list[0]?.job.id);
   const item = list.find((x) => x.job.id === jobId) || list[0];
-  const q = useQuery({ queryKey: ['tailor', jobId, me?.profileVersion], queryFn: () => api.studentAI.tailor(jobId), enabled: !!live && !!jobId, retry: false });
+  const q = useQuery({ queryKey: ['tailor', jobId, me?.profileVersion], queryFn: () => api.studentAI.tailor(jobId), enabled: !!jobId, retry: false });
   if (!item) return <Card className="p-8 text-center text-sm text-ink-500">No open jobs to tailor for.</Card>;
   const { match, company } = item;
-  const local = { missing: match.missing, emphasize: match.skills.filter((s) => s.status === 'match' && s.must).map((s) => ({ skill: s.skill, ...findEvidence(me, s.skill) })).filter((x) => x.where !== 'Skills section'),
-    summary: `Working with ${match.matched.slice(0, 3).join(', ')}. Looking to join ${company.name}${match.missingMust.length ? `, and actively learning ${match.missingMust.join(', ')}` : ''}.` };
-  const t = live ? q.data : local;
+  const t = q.data;
   return (
     <div className="space-y-4">
       <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
@@ -209,8 +169,8 @@ function TailorToJob({ live }) {
         <div className="flex-1"><p className="text-sm font-medium">Tailor your resume for</p><Select value={jobId} onChange={setJobId} options={list.map((x) => ({ value: x.job.id, label: `${x.job.title} · ${x.company.name}` }))} className="mt-1 max-w-lg" /></div>
         <MatchScore match={match} size={64} />
       </Card>
-      {live && q.isLoading && <Card className="p-6 text-center text-sm text-ink-500">Reading the job…</Card>}
-      {live && q.isError && <Card className="p-6 text-center text-sm text-rose-700">{q.error.message}</Card>}
+      {q.isLoading && <Card className="p-6 text-center text-sm text-ink-500">Reading the job…</Card>}
+      {q.isError && <Card className="p-6 text-center text-sm text-rose-700">{q.error.message}</Card>}
       {t && (
         <div className="grid gap-4 lg:grid-cols-3">
           <AIPanel title="Keywords to add (only if true)" footer={false}>

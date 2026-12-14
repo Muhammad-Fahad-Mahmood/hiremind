@@ -1,4 +1,5 @@
-// Applications, interviews, notes, notifications, messages and team — shared by all three panels.
+// Demo data for the database seed (npm run seed). It started as the prototype's mock data set; the web app no longer
+// contains any of it (Phase 10). Applications, interviews, notes, notifications, messages and team.
 export const STAGES = ['Applied', 'Screening', 'Shortlisted', 'Interview', 'Offer', 'Hired'];
 export const studentStatus = { Applied: 'Applied', Screening: 'Under review', Shortlisted: 'Shortlisted', Interview: 'Interview', Offer: 'Offer', Hired: 'Hired', Rejected: 'Not selected' };
 export const REJECTION_REASONS = ['Skills mismatch', 'Insufficient experience', 'Location / work mode', 'Salary expectations', 'Position filled', 'Candidate withdrew', 'Other'];

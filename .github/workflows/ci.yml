@@ -39,6 +39,7 @@ jobs:
       - run: npm run lint -w @hiremind/web
       - run: npm test -w @hiremind/web
       - run: npm run build -w @hiremind/web
+      - run: npm run check:no-mock -w @hiremind/web
 
   e2e:
     runs-on: ubuntu-latest

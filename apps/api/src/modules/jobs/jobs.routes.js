@@ -1,3 +1,4 @@
+import { assertCanPublish } from '../../lib/billing.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import { asyncHandler } from '../../lib/asyncHandler.js';
@@ -128,6 +129,7 @@ router.post('/:id/status', authorize('job.publish'), validate({ body: z.object({
     if (job.moderation?.status === 'removed') throw badRequest('This job was removed by HireMind and can’t be published again.');
     if (company?.verification?.status !== 'verified') throw forbidden('Your company must be verified before you can publish jobs. Submit verification documents in Company settings.');
     if (!job.requirements?.mustHave?.length) throw badRequest('Add at least one must-have skill before publishing.');
+    if (job.status !== 'Open') await assertCanPublish(job.companyId, job._id);
     if (!job.requirements.confirmedAt) throw badRequest('Review and confirm the requirements in the job editor before publishing.');
     // Discriminatory wording (gender, age, religion…) can't be published. If the AI service is down this check is skipped.
     try {

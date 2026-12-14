@@ -1,6 +1,6 @@
 // Trust & safety demo data (Phase 9): held scam posts, risk flags, support tickets and complaints from the prototype.
 import { Company, Job, User, RiskFlag, Ticket, Complaint, Counter } from '../models/index.js';
-import { riskFlags, tickets, complaints } from '../../../web/src/data/admin.js';
+import { riskFlags, tickets, complaints } from './seed-data/admin.js';
 
 const at = (s) => new Date(`${s.length === 10 ? `${s}T09:00` : s.replace(' ', 'T')}:00+05:00`);
 

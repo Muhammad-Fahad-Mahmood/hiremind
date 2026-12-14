@@ -51,6 +51,7 @@ class _HttpProvider:
         self.api_key = api_key
         self.model = model or DEFAULT_MODELS[self.name]
         self.client = client or httpx.Client(timeout=timeout)
+        self.last_usage: tuple[int, int] | None = None  # (input, output) tokens of the last call, when the provider reports them
 
     def _post(self, url: str, **kw) -> dict:
         try:
@@ -71,6 +72,8 @@ class AnthropicProvider(_HttpProvider):
             body["tools"] = [{"name": "emit_result", "description": "Return the extracted result.", "input_schema": schema}]
             body["tool_choice"] = {"type": "tool", "name": "emit_result"}
         data = self._post(self.URL, json=body, headers={"x-api-key": self.api_key, "anthropic-version": "2023-06-01"})
+        u = data.get("usage") or {}
+        self.last_usage = (int(u.get("input_tokens", 0)), int(u.get("output_tokens", 0))) if u else None
         for block in data.get("content", []):
             if block.get("type") == "tool_use":
                 return json.dumps(block.get("input", {}))
@@ -87,6 +90,8 @@ class OpenAIProvider(_HttpProvider):
         if schema:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": prompt_id.replace(".", "_"), "schema": schema, "strict": False}}
         data = self._post(self.URL, json=body, headers={"Authorization": f"Bearer {self.api_key}"})
+        u = data.get("usage") or {}
+        self.last_usage = (int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0))) if u else None
         try:
             return _strip_fences(data["choices"][0]["message"]["content"] or "")
         except (KeyError, IndexError) as e:
@@ -102,6 +107,8 @@ class GeminiProvider(_HttpProvider):
         body = {"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"role": "user", "parts": [{"text": prompt}]}],
                 "generationConfig": {"temperature": 0, **({"responseMimeType": "application/json"} if schema else {})}}
         data = self._post(url, json=body, headers={"x-goog-api-key": self.api_key})
+        u = data.get("usageMetadata") or {}
+        self.last_usage = (int(u.get("promptTokenCount", 0)), int(u.get("candidatesTokenCount", 0))) if u else None
         try:
             return _strip_fences("".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"]))
         except (KeyError, IndexError) as e:

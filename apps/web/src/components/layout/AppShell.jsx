@@ -1,39 +1,12 @@
-// Shared shell for all three panels: sidebar, top bar, notifications, panel switcher, mobile drawer.
+// Shared shell for all three panels: sidebar, top bar, notifications, mobile drawer.
 import { useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
-import { api, isLive } from '../../api';
-import { NavLink, useNavigate, Link, useLocation } from 'react-router-dom';
-import { Bell, Menu as MenuIcon, X, Search, ChevronDown, LogOut, Repeat, Sparkles, MailWarning, UserCog } from 'lucide-react';
+import { api } from '../../api';
+import { NavLink, useNavigate, Link } from 'react-router-dom';
+import { Bell, Menu as MenuIcon, X, Search, ChevronDown, LogOut, Sparkles, MailWarning, UserCog } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
 import { Avatar, Menu, Toasts } from '../ui';
 import { cx, daysAgo } from '../../lib/format';
-
-// Pages whose changes still live only in this browser tab (they come back as they were after a refresh).
-// Shown only when the app runs against the real API, so testers know what is and isn't saved yet.
-const DEMO_PAGES = [
-  ['/recruiter/analytics', 'Analytics shows demo figures; live reports come in a later phase.'],
-  ['/recruiter/reports', 'Reports show demo figures; live reports come in a later phase.'],
-  ['/admin/companies', 'Verification decisions are demo actions for now: they aren’t saved yet.', 'moderation'],
-  ['/admin/moderation', 'Moderation decisions are demo actions for now: they aren’t saved yet.', 'moderation'],
-  ['/admin/risk', 'Risk flags are demo data; decisions aren’t saved yet.', 'moderation'],
-  ['/admin/support', 'Support tickets are demo data; replies aren’t saved yet.', 'support'],
-  ['/admin/complaints', 'Complaints are demo data; updates aren’t saved yet.', 'support'],
-  ['/admin/subscriptions', 'Subscriptions are demo data.'],
-  ['/admin/analytics', 'Platform analytics shows demo figures.'],
-  ['/admin/ai-ops', 'AI operations shows demo figures.'],
-  ['/admin/config', 'Configuration changes are demo actions for now: they aren’t saved yet.'],
-  ['/admin/notifications', 'Broadcast notifications are demo actions for now.'],
-  ['/admin/activity', 'Activity shows demo data. The audit log has the real record.'],
-  ['/admin/security', 'Security settings are demo actions for now.'],
-];
-function DemoBanner() {
-  const { pathname } = useLocation();
-  const auth = useAuth();
-  if (!auth?.live) return null;
-  const hit = DEMO_PAGES.find(([p, , mod]) => (pathname === p || pathname.startsWith(`${p}/`)) && !(mod && isLive(mod)));
-  if (!hit) return null;
-  return <p role="note" data-testid="demo-banner" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"><b>Demo page.</b> {hit[1]}</p>;
-}
 
 function Logo() {
   return (
@@ -109,9 +82,9 @@ function Notifications({ role }) {
 }
 
 function Banners() {
-  const { user, impersonatedBy, live } = useAuth();
+  const { user, impersonatedBy } = useAuth();
   const [sent, setSent] = useState(false);
-  if (!live || !user) return null;
+  if (!user) return null;
   return (
     <>
       {impersonatedBy && <div className="flex items-center justify-center gap-2 bg-amber-100 px-4 py-2 text-sm text-amber-900"><UserCog className="h-4 w-4" />Support session: you are viewing HireMind as {user.name}. All actions are logged.</div>}
@@ -130,10 +103,7 @@ export default function AppShell({ nav, role, panelLabel, user: panelUser, child
   const navigate = useNavigate();
   const auth = useAuth();
   const user = auth.user ? { name: auth.user.name, sub: panelUser?.sub || auth.user.title || auth.user.role } : panelUser;
-  const signOut = async () => { await auth.logout(); navigate(auth.live ? '/login' : '/'); };
-  const panels = [
-    { label: 'Student panel', to: '/student' }, { label: 'Recruiter panel', to: '/recruiter' }, { label: 'Super Admin panel', to: '/admin' },
-  ];
+  const signOut = async () => { await auth.logout(); navigate('/login'); };
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-ink-200 bg-white lg:block"><Sidebar nav={nav} panelLabel={panelLabel} /></aside>
@@ -154,14 +124,12 @@ export default function AppShell({ nav, role, panelLabel, user: panelUser, child
             <input placeholder={role === 'student' ? 'Search jobs, companies, skills…' : role === 'recruiter' ? 'Search candidates, jobs…' : 'Search users, companies, tickets…'} className="input h-9 bg-ink-50 pl-8" />
           </div>
           <div className="flex-1 md:hidden" />
-          {!auth.live && <Menu trigger={<button className="hidden items-center gap-1.5 rounded-lg border border-dashed border-ink-300 px-2.5 py-1.5 text-xs font-medium text-ink-600 hover:bg-ink-50 sm:flex"><Repeat className="h-3.5 w-3.5" />Prototype: switch panel</button>}
-            items={panels.map((p) => ({ label: p.label, onClick: () => navigate(p.to) }))} />}
           <Notifications role={role} />
           <Menu trigger={<button className="flex items-center gap-2 rounded-lg p-1 hover:bg-ink-100"><Avatar name={user.name} size="sm" /><span className="hidden text-left sm:block"><span className="block text-sm font-medium leading-tight">{user.name}</span><span className="block text-[11px] leading-tight text-ink-500">{user.sub}</span></span><ChevronDown className="hidden h-4 w-4 text-ink-400 sm:block" /></button>}
-            items={[...(auth.live ? [] : panels.map((p) => ({ label: p.label, icon: Repeat, onClick: () => navigate(p.to) }))), ...(auth.live ? [] : ['-']), { label: 'Sign out', icon: LogOut, onClick: signOut }]} />
+            items={[{ label: 'Sign out', icon: LogOut, onClick: signOut }]} />
         </header>
         <Banners />
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 lg:px-8"><DemoBanner />{children}</main>
+        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 lg:px-8">{children}</main>
       </div>
       <Toasts />
     </div>

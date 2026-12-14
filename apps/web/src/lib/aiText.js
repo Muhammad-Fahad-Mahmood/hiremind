@@ -42,21 +42,3 @@ export function evaluate(cand, job) {
 
   return { match: m, strengths: strengths.slice(0, 4), weaknesses: weaknesses.slice(0, 4), recommendation, summary };
 }
-
-export function interviewKit(cand, job) {
-  const m = matchCandidateToJob(cand, job);
-  const cur = cand.experience[0] || { title: 'No work experience listed', company: 'no employer yet', start: '', end: null };
-  const technical = [];
-  m.missingMust.forEach((s) => technical.push({ q: `${s} is a core requirement but isn't on your resume. How would you approach learning it in your first month, and have you used anything similar?`, why: `Gap: ${s} (must-have)`, rubric: 'Strong: names a concrete related experience and a realistic plan. Weak: generic answer.' }));
-  m.skills.filter((s) => s.must && s.status === 'match').slice(0, 3).forEach((s) => {
-    const ev = findEvidence(cand, s.skill);
-    technical.push({ q: ev.where === 'Skills section' ? `Describe a production problem you solved using ${s.skill}.` : `Your resume says: “${ev.text}”. Walk me through the design decisions and what you would do differently.`, why: `Verify depth: ${s.skill}`, rubric: 'Strong: explains trade-offs, numbers and their own role. Weak: describes only the team’s work.' });
-  });
-  if (job.id === 'job-101') technical.push({ q: 'Design an endpoint that returns the live location of 5,000 delivery riders every 10 seconds. Where would you cache, and how would you model it in MongoDB?', why: 'Role scenario: dispatch platform', rubric: 'Strong: discusses caching (e.g. Redis), indexing, payload size and rate limits.' });
-  const behavioral = [
-    { q: `Tell me about a time a deadline at ${cur.company} slipped. What did you do?`, why: 'Ownership', rubric: 'Strong: specific situation, own actions, outcome.' },
-    { q: 'Describe a code review comment you disagreed with. How was it resolved?', why: 'Collaboration', rubric: 'Strong: respectful disagreement backed by evidence.' },
-    { q: 'What is something you learned in the last six months without being asked to?', why: 'Learning agility', rubric: 'Strong: concrete topic and how it was applied.' },
-  ];
-  return { technical: technical.slice(0, 6), behavioral };
-}

@@ -40,13 +40,13 @@ function useAct() {
 }
 
 // Sidebar badges.
-export function useTrustBadges(modLive, supLive) {
+export function useTrustBadges() {
   const opts = { staleTime: 30_000 };
-  const mod = useQuery({ queryKey: ['trust', 'moderation', 'queue'], queryFn: () => api.trust.moderation('queue'), enabled: modLive, ...opts });
-  const comp = useQuery({ queryKey: ['trust', 'companies', 'queue'], queryFn: () => api.trust.companies({ view: 'queue' }), enabled: modLive, ...opts });
-  const risk = useQuery({ queryKey: ['trust', 'risk', 'All'], queryFn: () => api.trust.risk('All'), enabled: modLive, ...opts });
-  const tix = useQuery({ queryKey: ['trust', 'tickets'], queryFn: () => api.trust.tickets(), enabled: supLive, ...opts });
-  const cmp = useQuery({ queryKey: ['trust', 'complaints'], queryFn: () => api.trust.complaints(), enabled: supLive, ...opts });
+  const mod = useQuery({ queryKey: ['trust', 'moderation', 'queue'], queryFn: () => api.trust.moderation('queue'), ...opts });
+  const comp = useQuery({ queryKey: ['trust', 'companies', 'queue'], queryFn: () => api.trust.companies({ view: 'queue' }), ...opts });
+  const risk = useQuery({ queryKey: ['trust', 'risk', 'All'], queryFn: () => api.trust.risk('All'), ...opts });
+  const tix = useQuery({ queryKey: ['trust', 'tickets'], queryFn: () => api.trust.tickets(), ...opts });
+  const cmp = useQuery({ queryKey: ['trust', 'complaints'], queryFn: () => api.trust.complaints(), ...opts });
   return {
     moderation: mod.data?.counts?.queue, verifications: comp.data?.counts?.pending, risk: risk.data?.items?.filter((f) => f.status === 'Open').length,
     tickets: tix.data?.items?.filter((t) => t.status !== 'Resolved').length, complaints: cmp.data?.items?.filter((c) => ['Open', 'Investigating'].includes(c.status)).length,
