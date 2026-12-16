@@ -4,7 +4,7 @@ import { signIn, signInAs, go, newPage } from './helpers';
 // Phase 10 (M4): analytics, fairness, reports and admin operations, all on live data. Every test restores what it
 // changes (tests run one at a time against the same database).
 
-test('admin overview: KPIs, briefing and queues come from the API', async ({ page }) => {
+test('W6: admin overview: KPIs, briefing and queues come from the API', async ({ page }) => {
   await signInAs(page, 'admin');
   await expect(page.getByTestId('admin-kpis')).toContainText('Students');
   await expect(page.getByTestId('admin-kpis')).not.toContainText('—', { timeout: 15_000 });

@@ -91,3 +91,25 @@ def test_jd_routes():
     c = client.post("/v1/jd/check", json={"title": "Ninja dev", "summary": "short", "responsibilities": [], "mustHave": ["A"], "salaryMin": 0}, headers=H).json()
     assert c["bias"][0]["word"].lower() == "ninja" and c["score"] < 50
     assert client.post("/v1/jd/parse", json={"text": "too short"}, headers=H).status_code == 422
+
+
+# ---------- Phase 11: gender rules are the same for every gender ----------
+
+@pytest.mark.parametrize("text", ["Female candidates preferred.", "Male candidates preferred.", "Women only.", "Men only.", "Ladies preferred",
+                                  "Gentlemen preferred", "Must be a woman", "Must be a man", "Preferably female", "Preferably male",
+                                  "Only female applicants", "Only male applicants", "Girls required", "Boys required"])
+def test_every_gender_requirement_blocks_publishing(text):
+    from app.jd.bias import bias_findings
+    assert any(f["severity"] == "block" for f in bias_findings(text)), text
+
+
+@pytest.mark.parametrize("text", ["We run women in tech meetups and men's mental health days.", "Our team of 12 men and women.",
+                                  "Men and women are equally welcome to apply.", "Build a menu for the women's clothing line."])
+def test_neutral_mentions_of_gender_do_not_block(text):
+    from app.jd.bias import bias_findings
+    assert not any(f["severity"] == "block" for f in bias_findings(text)), text
+
+
+def test_neutral_gender_words_are_treated_the_same_for_every_gender():
+    from app.jd.bias import bias_findings
+    assert bias_findings("Our male-led team welcomes everyone.") == bias_findings("Our female-led team welcomes everyone.") == []

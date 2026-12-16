@@ -12,7 +12,7 @@ Microsoft Excel, typing, English.
 
 Selected candidates must pay a refundable registration fee of PKR 15,000 to confirm their visa slot. Limited seats, apply within 24 hours. Contact us on WhatsApp 0300-5551234 for details.`;
 
-test('demo 1: a scam post is held automatically; an admin reviews it and suspends the company', async ({ browser }) => {
+test('W5: a scam post is held automatically; an admin reviews it and suspends the company', async ({ browser }) => {
   test.setTimeout(150_000);
   const title = `Remote Data Entry Clerk ${Date.now().toString(36).slice(-4).toUpperCase()}`;
   const scammer = await newPage(browser);

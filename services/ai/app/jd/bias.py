@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import re
 
+_G = r"(?:(?:fe)?males?|wom[ae]n|m[ae]n|ladies|lady|girls?|boys?|gentlem[ae]n|guys?)"
 LEXICON = [
     # (pattern, suggested replacement, why, severity)
-    (r"\bmale (?:candidates? )?only\b|\bonly male\b|\bmales? preferred\b", "", "Gender requirements are discriminatory and not allowed on HireMind.", "block"),
-    (r"\bfemale (?:candidates? )?only\b|\bonly female\b|\bfemales? preferred\b", "", "Gender requirements are discriminatory and not allowed on HireMind.", "block"),
-    (r"\bmale\b", "", "Gender requirements are discriminatory and not allowed on HireMind.", "block"),
+    # Gender, the same rules for every gender (Phase 11: "Female candidates preferred" and "Women only" used to pass
+    # while "male" was blocked). A gender word with a requirement or preference blocks; a neutral mention
+    # ("our female-led team", "women in tech meetups") doesn't, for any gender.
+    ((rf"\b(?:only|prefer(?:ably|red|ence for)?|must be|should be)\s+(?:a\s+)?{_G}\b(?:\s+(?:candidates?|applicants?))?"
+      rf"|\b{_G}\s+(?:(?:candidates?|applicants?)\s+)?(?:only|preferred|required|wanted|needed)\b"), "", "Gender requirements are discriminatory and not allowed on HireMind.", "block"),
     (r"\bage (?:limit|between|under|below)\b[^.\n]*|\bunder \d{2} years? (?:of age|old)\b|\bbelow \d{2} years?\b|\b\d{2}\s*-\s*\d{2} years? (?:of age|old)\b", "",
      "Age limits are discriminatory; describe the experience level instead.", "block"),
     (r"\b(?:unmarried|married|single) (?:candidates?|applicants?)\b", "", "Marital status must not be a requirement.", "block"),
