@@ -361,7 +361,7 @@ export function SettingsPage() {
         </Card>
       )}
       {tab === 'templates' && (
-        <div className="space-y-3"><DemoNote>Prototype: email templates aren’t saved yet (Phase 7 adds interviews and messaging).</DemoNote>{emailTemplates.map((t) => (
+        <div className="space-y-3"><DemoNote>Prototype: email templates aren’t saved yet (Phase 8 adds interviews and messaging).</DemoNote>{emailTemplates.map((t) => (
           <Card key={t.id} className="p-5"><div className="flex items-center justify-between"><p className="text-sm font-semibold">{t.name}</p><Button size="sm" onClick={() => toast('Template saved')}>Save</Button></div>
             <Field label="Subject"><input className="input mt-2" defaultValue={t.subject} /></Field>
             <div className="mt-2"><Field label="Body" hint="Variables: {{first_name}}, {{job_title}}, {{company}}, {{date}}, {{time}}, {{recruiter_name}}"><textarea rows={5} className="input font-mono text-xs" defaultValue={t.body} /></Field></div>

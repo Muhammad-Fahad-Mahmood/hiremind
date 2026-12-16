@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
-import { Bookmark, MapPin, Clock, Banknote } from 'lucide-react';
+import { Bookmark, MapPin, Clock, Banknote, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
 import { CompanyLogo, Badge } from '../../components/ui';
 import { MatchPill, WhyLine } from '../../components/ai/Match';
 import { cx, daysAgo, salaryRange } from '../../lib/format';
 
-export default function JobCard({ job, company, match, compact }) {
+// reco (optional): the recommendation for this job (reasons, liked); onFeedback(jobId, 'up'|'down'|null) shows thumbs.
+export default function JobCard({ job, company, match, compact, reco, onFeedback }) {
   const { savedJobIds, toggleSave, toast } = useApp();
   const saved = savedJobIds.includes(job.id);
   return (
@@ -31,7 +32,14 @@ export default function JobCard({ job, company, match, compact }) {
             {!compact && <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{daysAgo(job.posted)}</span>}
             {!compact && <Badge>{job.type}</Badge>}
           </div>
-          {!compact && <div className="mt-2.5"><WhyLine match={match} job={job} /></div>}
+          {!compact && (reco?.reasons?.length ? <p className="mt-2.5 text-xs text-ai-800" data-testid="reco-reasons">{reco.reasons.join(' · ')}</p> : <div className="mt-2.5"><WhyLine match={match} job={job} /></div>)}
+          {onFeedback && (
+            <div className="relative z-10 mt-2 flex items-center gap-1 text-[11px] text-ink-400">
+              <span>Good pick?</span>
+              <button type="button" aria-label={`More like ${job.title}`} aria-pressed={!!reco?.liked} onClick={() => onFeedback(job.id, reco?.liked ? null : 'up')} className={cx('rounded p-1 hover:bg-ink-100', reco?.liked && 'text-emerald-600')}><ThumbsUp className="h-3.5 w-3.5" /></button>
+              <button type="button" aria-label={`Fewer like ${job.title}`} onClick={() => onFeedback(job.id, 'down')} className="rounded p-1 hover:bg-ink-100"><ThumbsDown className="h-3.5 w-3.5" /></button>
+            </div>
+          )}
         </div>
       </div>
     </div>

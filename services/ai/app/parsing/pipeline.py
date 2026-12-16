@@ -16,6 +16,7 @@ import time
 from rapidfuzz import fuzz
 
 from app import taxonomy
+from app.analysis.layout import layout_facts
 from app.llm.gateway import Gateway, LLMError, Prompt
 from app.parsing.extract import Extracted, extract
 from app.parsing.rules import extract_rules
@@ -197,6 +198,7 @@ def parse(data: bytes, gateway: Gateway | None = None) -> dict:
         "confidence": confidence,
         "overallConfidence": round(sum(present) / len(present), 2) if present else 0,
         "fields": filled,
+        "layout": layout_facts(ex.lines, ex.method, ex.pages, ex.columns, ex.unreadable_glyphs),
         "warnings": warnings,
         "meta": {**meta, "parserVersion": PARSER_VERSION, "extraction": ex.method, "pages": ex.pages, "columns": ex.columns,
                  "ms": round((time.monotonic() - t0) * 1000), "steps": steps},

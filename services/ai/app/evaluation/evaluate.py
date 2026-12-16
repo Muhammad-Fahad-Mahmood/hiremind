@@ -135,7 +135,9 @@ PROMPT = Prompt(
 )
 
 
-_NUM = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*([kKmM])?(?![\w])")
+# A number, optionally with k/m (thousand/million) and a unit glued on ("9s", "420ms", "3x", "2 years"), so a claim
+# like "cut latency to 300ms" is checked like any other number.
+_NUM = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*([kKmM](?![a-zA-Z]))?(?:ms|s|x|h|hrs?|mins?|gb|mb|tb|yrs?|years?|months?)?(?![\w])", re.IGNORECASE)
 
 
 def numbers(text: str) -> dict[float, str]:

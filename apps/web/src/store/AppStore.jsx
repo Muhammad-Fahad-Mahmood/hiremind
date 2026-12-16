@@ -254,6 +254,12 @@ export function AppProvider({ children, user }) {
       return Promise.resolve(null);
     },
 
+    // A profile the server already saved (e.g. after applying an AI rewrite): replace the local copy.
+    setMyProfile(profile) {
+      candsRef.current = candsRef.current.map((c) => (c.id === profile.id ? profile : c));
+      setCandidates((l) => l.map((c) => (c.id === profile.id ? profile : c)));
+    },
+
     addResume(r) { setResumes((l) => [r, ...l.map((x) => (r.isDefault ? { ...x, isDefault: false } : x))]); },
     // Live resumes: upload starts background parsing; progress and the result arrive over the socket.
     async uploadResume(file) {

@@ -3,7 +3,7 @@
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { connectDb, disconnectDb } from '../db.js';
-import { User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult, Note, FeedbackEvent, Evaluation } from '../models/index.js';
+import { User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult, Note, FeedbackEvent, Evaluation, ResumeReport, RecoFeedback, RewriteDecision } from '../models/index.js';
 import { hashPassword } from '../lib/password.js';
 import { companies } from '../../../web/src/data/companies.js';
 import { jobs } from '../../../web/src/data/jobs.js';
@@ -28,7 +28,7 @@ const seedDeadline = (d) => {
 };
 
 export async function seed({ reset = true } = {}) {
-  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult, Note, FeedbackEvent, Evaluation].map((M) => M.deleteMany({})));
+  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult, Note, FeedbackEvent, Evaluation, ResumeReport, RecoFeedback, RewriteDecision].map((M) => M.deleteMany({})));
   const passwordHash = await hashPassword(DEMO_PASSWORD);
 
   // Companies

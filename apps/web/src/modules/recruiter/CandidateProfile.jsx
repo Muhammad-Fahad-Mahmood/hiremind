@@ -122,7 +122,7 @@ function Profile({ app, job, cand, nav, tab, setTab, reject, setReject, schedule
 
       {tab === 'feedback' && (
         <div className="space-y-4">
-          {isLive('pipeline') && <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800"><b>Demo.</b> Scorecards are sample data until Phase 7 (interviews).</p>}
+          {isLive('pipeline') && <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800"><b>Demo.</b> Scorecards are sample data until Phase 8 (interviews).</p>}
           {myIvs.flatMap((i) => (i.scorecards || []).map((s) => ({ ...s, iv: i }))).length === 0 ? <Card className="p-8 text-center text-sm text-ink-500">No scorecards yet. They appear here after interviewers submit feedback.</Card> :
             myIvs.flatMap((i) => (i.scorecards || []).map((s) => ({ ...s, iv: i }))).map((s) => (
               <Card key={s.by} className="p-5">
@@ -276,7 +276,7 @@ export function ScheduleModal({ open, onClose, app, cand, job }) {
         <Field label="Location"><Select value={f.mode} onChange={(v) => setF({ ...f, mode: v })} options={['Google Meet', 'Zoom', 'On-site · Nexora HQ, Gulberg']} /></Field>
         <Field label="Interviewers"><Select value={f.interviewers[0]} onChange={(v) => setF({ ...f, interviewers: [v] })} options={['Faisal Rehman', 'Talha Butt', 'Imran Shah', 'Bilal Ahmed']} /></Field>
         <div className="sm:col-span-2 rounded-lg bg-ai-50 p-3 text-xs text-ai-900"><AITag className="mr-1" />An AI interview kit for this candidate will be attached to the interviewer’s scorecard.</div>
-        {isLive('pipeline') && <p className="sm:col-span-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800"><b>Demo.</b> The interview itself isn’t saved until Phase 7; moving the candidate to Interview is saved.</p>}
+        {isLive('pipeline') && <p className="sm:col-span-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800"><b>Demo.</b> The interview itself isn’t saved until Phase 8; moving the candidate to Interview is saved.</p>}
       </div>
     </Modal>
   );

@@ -107,3 +107,4 @@ can override the default. Each phase switches more modules to live.
 | Phase 4 | resumes: upload, live parsing progress, review and confirm into the profile, download; recruiter resume tab |
 | Phase 5 | match scores from the AI service (cached, re-scored on edits); job editor AI: paste-a-JD extraction, Generate with AI, bias check, talent pool preview |
 | Phase 6 | recruiter AI: ranked applicants with screening summary, cited evaluations, compare; team notes with @mentions and activity; company pipeline stages; server-side blind review. Pages still on demo data show a “Demo page” note |
+| Phase 7 | student AI: résumé analysis (30-check rubric, ATS from the file's layout), résumé improvement (no invented numbers), recommendations with thumbs up/down, career assistant with what-if, Job Match Lab, live student overview, weekly digest |

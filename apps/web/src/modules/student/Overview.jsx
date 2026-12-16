@@ -8,7 +8,8 @@ import { MatchPill } from '../../components/ai/Match';
 import JobCard from './JobCard';
 import { companyOf } from '../../lib/lookup';
 import { studentStatus } from '../../data/activity';
-import { scoreHistory, resumeReport } from '../../data/studentAI';
+import { scoreHistory as DEMO_HISTORY, resumeReport } from '../../data/studentAI';
+import { studentAILive, useDashboard, useCareer, useAnalysis, useAnalysisHistory, useRecommendations } from './studentAI';
 import { fmtDate, daysAgo } from '../../lib/format';
 
 export default function Overview() {
@@ -18,9 +19,25 @@ export default function Overview() {
   const myApps = applications.filter((a) => a.candidateId === me.id);
   const active = myApps.filter((a) => !['Rejected', 'Withdrawn'].includes(a.stage));
   const myInterviews = interviews.filter((i) => myApps.some((a) => a.id === i.applicationId) && i.status === 'Scheduled');
-  const strong = matches.filter((m) => m.match.total >= 75);
+  const live = studentAILive();
+  const dash = useDashboard().data;
+  const career = useCareer().data;
+  const analysis = useAnalysis().data?.report;
+  const history = useAnalysisHistory().data?.history;
+  const reco = useRecommendations(4).data;
+  const strong = matches.filter((m) => m.match.tier === 'Strong');
   const profileChecks = [!!me.summary, me.experience.length > 0, me.education.length > 0, me.skills.length >= 8, me.projects.length > 0, me.certifications.length > 0, !!me.links?.github, false];
-  const profilePct = Math.round((profileChecks.filter(Boolean).length / profileChecks.length) * 100);
+  const profilePct = live && dash ? dash.completeness.pct : Math.round((profileChecks.filter(Boolean).length / profileChecks.length) * 100);
+  const missingProfile = live && dash ? dash.completeness.missing : ['Add your LinkedIn URL', 'Add links to your projects'];
+  // Live: score history per resume version, the score shown is the latest analysis.
+  const scoreHistory = live ? (history || []).map((h) => ({ version: h.version ? `v${h.version}` : 'Profile', overall: h.overall, ats: h.ats })) : DEMO_HISTORY;
+  const score = live ? analysis?.overall : resumeReport.overall;
+  const prev = scoreHistory.length > 1 ? scoreHistory[scoreHistory.length - 2].overall : null;
+  const delta = live ? (score != null && prev != null ? `${score - prev >= 0 ? '+' : ''}${score - prev}` : undefined) : '+7';
+  const topFix = live ? analysis?.recommendations?.[0] : null;
+  const weakest = live && analysis ? [...analysis.sections].filter((x) => x.score != null).sort((a, b) => a.score - b.score)[0] : null;
+  const picks = live && reco ? reco.items.map((r) => matches.find((x) => x.job.id === r.jobId) && { ...matches.find((x) => x.job.id === r.jobId), reco: r }).filter(Boolean) : matches.slice(0, 4);
+  const topGap = live ? career?.gaps?.[0] : gaps[0];
 
   return (
     <div className="space-y-6">
@@ -30,29 +47,29 @@ export default function Overview() {
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Resume score" value={resumeReport.overall} delta="+7" hint="vs previous version" icon={Gauge} ai />
+        <Stat label="Resume score" value={score ?? '—'} delta={delta} hint={delta ? 'vs previous version' : 'from the 30-check rubric'} icon={Gauge} ai />
         <Stat label="Strong job matches" value={strong.length} hint={`of ${matches.length} open jobs`} icon={TrendingUp} ai />
         <Stat label="Active applications" value={active.length} hint={`${myApps.length} total`} icon={Briefcase} />
         <Stat label="Upcoming interviews" value={myInterviews.length} hint={myInterviews[0] ? `Next: ${fmtDate(myInterviews[0].date)}` : 'None scheduled'} icon={CalendarDays} />
       </div>
 
-      <AIPanel title="Your career snapshot" subtitle={`Updated today from your profile, resume v3 and ${matches.length} open jobs.`}
+      <AIPanel title="Your career snapshot" subtitle={`From your profile and the ${matches.length} open jobs on HireMind.`}
         action={<Link to="/student/career"><Button size="sm" variant="aiSoft">Open Career Assistant</Button></Link>}>
         <div className="grid gap-4 md:grid-cols-3">
           <div className="rounded-lg bg-white p-3 ring-1 ring-ink-100">
             <p className="text-xs font-medium text-ink-500">Best-fit direction</p>
-            <p className="mt-1 text-sm font-semibold">Backend Engineer (Node.js)</p>
-            <p className="mt-1 text-xs text-ink-600">Your strongest evidence is 14 production APIs and MongoDB performance work. {matches[0].job.title} at {matches[0].company.name} is your top match ({matches[0].match.total}%).</p>
+            <p className="mt-1 text-sm font-semibold">{live ? career?.direction?.label || '—' : 'Backend Engineer (Node.js)'}</p>
+            <p className="mt-1 text-xs text-ink-600">{live ? career?.direction?.why || 'Loading…' : 'Your strongest evidence is 14 production APIs and MongoDB performance work.'} {matches[0] && `${matches[0].job.title} at ${matches[0].company.name} is your top match (${matches[0].match.total}%).`}</p>
           </div>
           <div className="rounded-lg bg-white p-3 ring-1 ring-ink-100">
             <p className="text-xs font-medium text-ink-500">Highest-impact skill to learn</p>
-            <p className="mt-1 text-sm font-semibold">{gaps[0]?.skill}</p>
-            <p className="mt-1 text-xs text-ink-600">Missing in {gaps[0]?.jobs.length} jobs where you are otherwise a near fit, and a must-have in {gaps[0]?.must} of them.</p>
+            <p className="mt-1 text-sm font-semibold">{topGap?.skill || 'None right now'}</p>
+            <p className="mt-1 text-xs text-ink-600">{topGap ? `Missing in ${topGap.jobs.length} jobs where you are otherwise a near fit, and a must-have in ${topGap.must} of them.` : 'No near-fit job is held back by a single missing skill.'}</p>
           </div>
           <div className="rounded-lg bg-white p-3 ring-1 ring-ink-100">
             <p className="text-xs font-medium text-ink-500">Quick win on your resume</p>
-            <p className="mt-1 text-sm font-semibold">Rewrite your summary</p>
-            <p className="mt-1 text-xs text-ink-600">Summary is your lowest section (64). A specific, role-targeted summary is the fastest way to lift your score.</p>
+            <p className="mt-1 text-sm font-semibold">{live ? (topFix ? topFix.text : 'Every check passes') : 'Rewrite your summary'}</p>
+            <p className="mt-1 text-xs text-ink-600">{live ? (topFix ? `${topFix.fix}${weakest ? ` Your lowest section is ${weakest.name.toLowerCase()} (${weakest.score}).` : ''}` : 'Nothing to fix in the rubric.') : 'Summary is your lowest section (64). A specific, role-targeted summary is the fastest way to lift your score.'}</p>
           </div>
         </div>
       </AIPanel>
@@ -62,7 +79,7 @@ export default function Overview() {
           <Card>
             <CardHeader title="Recommended for you" subtitle="Ranked by explainable match score" action={<Link to="/student/jobs" className="flex items-center gap-1 text-xs font-medium text-brand-700">All jobs <ArrowRight className="h-3.5 w-3.5" /></Link>} />
             <div className="grid gap-3 px-5 pb-5 md:grid-cols-2">
-              {matches.slice(0, 4).map((m) => <JobCard key={m.job.id} {...m} />)}
+              {picks.map((m) => <JobCard key={m.job.id} {...m} />)}
             </div>
           </Card>
           <Card>
@@ -113,7 +130,7 @@ export default function Overview() {
           <Card className="p-5">
             <div className="flex items-center justify-between"><p className="flex items-center gap-2 text-sm font-semibold"><UserCheck className="h-4 w-4 text-ink-500" />Profile strength</p><span className="text-sm font-semibold">{profilePct}%</span></div>
             <Bar value={profilePct} className="mt-2" color="bg-brand-600" />
-            <ul className="mt-3 space-y-1 text-xs text-ink-600"><li>· Add your LinkedIn URL</li><li>· Add links to your projects</li></ul>
+            <ul className="mt-3 space-y-1 text-xs text-ink-600">{missingProfile.map((x) => <li key={x}>· {live ? `Add your ${x}` : x}</li>)}</ul>
             <Link to="/student/profile"><Button size="sm" className="mt-3">Complete profile</Button></Link>
           </Card>
         </div>

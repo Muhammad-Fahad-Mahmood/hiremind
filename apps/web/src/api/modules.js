@@ -144,3 +144,16 @@ export const recruiting = {
   jobPipeline: (jobId) => http(`/companies/me/pipeline/jobs/${encodeURIComponent(jobId)}`),
   setBlind: (blind) => http('/me/recruiter-prefs', { method: 'PATCH', body: { blind } }),
 };
+
+export const studentAI = {
+  analysis: (resumeId) => http(`/me/resume-analysis?${qs(resumeId ? { resumeId } : {})}`),
+  history: () => http('/me/resume-analysis/history'),
+  rewrites: (targetRole) => http('/me/rewrites', { method: 'POST', body: targetRole ? { targetRole } : {} }),
+  applyRewrite: (body) => http('/me/rewrites/apply', { method: 'POST', body }),
+  tailor: (jobId) => http('/me/tailor', { method: 'POST', body: { jobId } }),
+  recommendations: (limit) => http(`/me/recommendations?${qs(limit ? { limit } : {})}`),
+  feedback: (jobId, value) => http(`/me/recommendations/${encodeURIComponent(jobId)}/feedback`, { method: 'PUT', body: { value } }),
+  career: (whatIf) => http(`/me/career?${qs(whatIf?.length ? { whatIf: whatIf.join(',') } : {})}`),
+  external: (text) => http('/me/match-lab/external', { method: 'POST', body: { text } }),
+  dashboard: () => http('/me/dashboard'),
+};
