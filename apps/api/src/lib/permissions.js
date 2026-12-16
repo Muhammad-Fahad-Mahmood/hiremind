@@ -17,6 +17,7 @@ export const PERMISSIONS = {
   'job.moderate': 'Moderate job posts',
   'platform.config': 'Change platform configuration',
   'audit.view': 'View audit logs',
+  'support.manage': 'Handle support tickets and complaints',
 };
 
 export const ROLE_PERMISSIONS = {
@@ -25,7 +26,7 @@ export const ROLE_PERMISSIONS = {
   'recruiter:hiringManager': ['company.view', 'job.create', 'applicant.view', 'applicant.decide', 'scorecard.submit'],
   'recruiter:recruiter': ['company.view', 'job.create', 'job.publish', 'applicant.view', 'applicant.decide', 'scorecard.submit', 'talent.search'],
   'recruiter:owner': ['company.view', 'company.manage', 'team.manage', 'job.create', 'job.publish', 'applicant.view', 'applicant.decide', 'scorecard.submit', 'talent.search', 'audit.view'],
-  admin: ['user.manage', 'company.verify', 'job.moderate', 'platform.config', 'audit.view'],
+  admin: ['user.manage', 'company.verify', 'job.moderate', 'platform.config', 'audit.view', 'support.manage'],
 };
 
 export const roleKey = (user) => (user.role === 'recruiter' ? `recruiter:${user.companyRole || 'recruiter'}` : user.role);

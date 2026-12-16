@@ -10,6 +10,8 @@ import { sha256 } from '../../lib/tokens.js';
 import { badRequest, conflict, forbidden, notFound } from '../../lib/errors.js';
 import { companyRoleLabel, oneTime } from '../auth/auth.service.js';
 import { byPublicId } from '../../lib/ids.js';
+import { notify } from '../../lib/notify.js';
+import { companyRiskSafe } from '../trust/trust.service.js';
 
 const router = Router();
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
@@ -18,7 +20,7 @@ const ROLES = ['owner', 'recruiter', 'hiringManager', 'interviewer'];
 export const publicCompany = (c) => ({
   id: String(c._id), legacyId: c.seedKey || null, name: c.name, initials: c.initials, color: c.color, industry: c.industry, size: c.size,
   founded: c.founded, location: c.location, website: c.website, about: c.about, benefits: c.benefits, techStack: c.techStack, rating: c.rating,
-  verified: c.verification?.status === 'verified', verificationStatus: c.verification?.status || 'unverified', plan: c.plan, joined: c.createdAt,
+  verified: c.verification?.status === 'verified', verificationStatus: c.verification?.status || 'unverified', plan: c.plan, joined: c.createdAt, status: c.status || 'active',
 });
 
 // Public invitation lookup (used by the "accept invitation" page before the person has an account).
@@ -35,7 +37,7 @@ router.get('/me', authorize('company.view'), asyncHandler(async (req, res) => {
   const c = await Company.findById(req.user.companyId);
   if (!c) throw notFound('Company not found');
   const docs = await File.find({ companyId: c._id, purpose: 'verification-document' }).select('originalName size createdAt');
-  res.json({ company: { ...publicCompany(c), verification: { status: c.verification?.status, documents: docs.map((d) => ({ id: String(d._id), name: d.originalName, size: d.size, uploadedAt: d.createdAt })), decidedAt: c.verification?.decidedAt } } });
+  res.json({ company: { ...publicCompany(c), verification: { status: c.verification?.status, note: c.verification?.note || '', documents: docs.map((d) => ({ id: String(d._id), name: d.originalName, size: d.size, uploadedAt: d.createdAt })), decidedAt: c.verification?.decidedAt } } });
 }));
 
 const companyPatch = z.object({
@@ -59,8 +61,11 @@ router.post('/me/verification', authorize('company.manage'), validate({ body: z.
   if (c.verification?.status === 'verified') throw badRequest('Your company is already verified.');
   const docs = await File.countDocuments({ _id: { $in: req.body.documentIds }, companyId: c._id, purpose: 'verification-document' });
   if (docs !== req.body.documentIds.length) throw badRequest('Upload the documents first, then submit them for verification.');
-  c.verification = { ...(c.verification?.toObject?.() || {}), status: 'pending', documents: req.body.documentIds };
+  c.verification = { ...(c.verification?.toObject?.() || {}), status: 'pending', documents: req.body.documentIds, requestedAt: new Date(), note: '' };
   await c.save();
+  await companyRiskSafe(c); // scored for the admin queue; if the AI service is down it's scored when an admin opens the queue
+  const admins = (await User.find({ role: 'admin', status: 'active' }).select('_id')).map((u) => u._id);
+  await notify(admins, { type: 'verify', title: `Verification request: ${c.name}`, body: c.verification?.riskScore != null ? `Risk ${c.verification.riskScore}` : 'Waiting for review', to: '/admin/companies' });
   await audit(req, 'company.verification_request', { targetType: 'company', targetId: c._id, target: c.name, meta: { documents: docs } });
   res.json({ company: publicCompany(c) });
 }));

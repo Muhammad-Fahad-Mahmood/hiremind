@@ -11,9 +11,9 @@ Source of truth between build sessions. Each session reads this first and update
 | 5 · JD understanding (C2) + matching (C4) (M2) | Dec 5 | ✅ Complete (PR #5 open) | [PHASE-5](reports/PHASE-5.md) |
 | 6 · Recruiter AI (C5) + pipeline | Dec 13 | ✅ Complete (PR #6 open) | [PHASE-6](reports/PHASE-6.md) |
 | 7 · Student AI (C6, A4, C7) | Dec 13 | ✅ Complete (PR #7 open) | [PHASE-7](reports/PHASE-7.md) |
-| 8 · NL search (C8), interviews (A1), messages (M3) | Dec 14 | ✅ Complete (PR open) | [PHASE-8](reports/PHASE-8.md) |
-| 9 · Trust and safety (A6, A7) | Dec 9 | | |
-| 10 · Analytics, fairness, admin ops (M4) | Dec 10 | | |
+| 8 · NL search (C8), interviews (A1), messages (M3) | Dec 14 | ✅ Complete (PR #8 open) | [PHASE-8](reports/PHASE-8.md) |
+| 9 · Trust & safety: verification, moderation (A6), risk, tickets (A7) | Dec 14 | ✅ Complete (PR open) | [PHASE-9](reports/PHASE-9.md) |
+| 10 · Analytics, fairness, admin ops (M4) | Dec 10 | ⏳ Next | |
 | 11 · Hardening and AI evaluation | Dec 11 | | |
 | 12 · Deployment and delivery (M5) | Dec 12 | | |
 
@@ -76,12 +76,21 @@ Pages that are still demo show a yellow "Demo page" note (`DEMO_PAGES` in `compo
   Rediscovery queue on publish; reminder scheduler every 15 min (`POST /api/dev/reminders`). Web: `lib/hiring.js`
   (`useInterviews`, unread, .ics download), `components/Conversations.jsx` (both panels), socket notifications of type
   interview/message/invitation invalidate the matching react-query caches.
+- Phase 9: AI `app/trust/` (`fraud.py` rules + `textmodel.py` logistic regression trained by
+  `scripts/train_fraud_model.py` on `data/jobs_labelled.jsonl`, metrics in `data/fraud_model.json` incl. the blind set;
+  `risk.py` company risk + Isolation Forest + ticket triage/replies), `routes_trust.py` (`/v1/risk/{job,model,company,anomaly}`,
+  `/v1/tickets/{classify,reply}`). Hidden-text detection in `parsing/extract.py`. API `modules/trust`: `/api/admin/{moderation,
+  companies,risk,tickets,complaints}` and `/api/support/{tickets,reports}`; models in `models/Trust.js` (RiskFlag, Ticket,
+  Complaint, Counter); `Job.moderation` statuses approved/review/pending/hidden/removed + `companyHold`; `publicJobFilter()`
+  is the one definition of a public job; `Company.status` suspended blocks sign-in. Nightly anomaly scan 02:00 PKT.
+  `MODERATION_HOLD_THRESHOLD` (50) / `MODERATION_REVIEW_THRESHOLD` (40). Seed: `scripts/seed-trust.js` (Brightpath scam company).
+  JD paste keeps non-skill prose under requirement headings in the summary (so it is shown and risk-scored).
 - Parser: "(cid:N)" glyphs are cleaned and counted (`layout.unreadableGlyphs`); `numbers()` understands unit suffixes;
   JD rules read inline headings and "is a plus" sentences.
 - `api/index.js` merge now keeps live records over demo records with the same id (was the "reverts after refresh" bug).
 - Seed shifts job deadlines forward by the days since 2026-12-03 so open demo jobs stay open.
-- Contract: 100 paths in `packages/contracts/openapi.json` (v0.8.0).
-- Tests: API 197 (needs `MONGODB_URI_TEST`), web unit 9, AI 175, Playwright 43 (incl. W1 and reload-persistence tests).
+- Contract: 119 paths in `packages/contracts/openapi.json` (v0.9.0).
+- Tests: API 215 (needs `MONGODB_URI_TEST`), web unit 9, AI 201, Playwright 48 (incl. W1, Phase 9 demos, reload-persistence).
 - Dev: `npm run dev:ai` starts the AI service with the venv Python on 127.0.0.1 (scripts/dev-ai.mjs); AI `/health` reports parsing capabilities (pdf, docx, ocr). Dates shown to users use APP_TIMEZONE (Asia/Karachi).
 - Demo password for every seeded account: `Demo@12345`.
 
@@ -122,10 +131,10 @@ Pages that are still demo show a yellow "Demo page" note (`DEMO_PAGES` in `compo
 Push branch `phase-<n>` → open PR → CI green → update plan statuses → send the phase report **and a zip backup of the
 whole code (`git archive`, named `hiremind-phase-<n>.zip`)** to the PM.
 
-## Next session (Phase 9) starts with
+## Next session (Phase 10, Milestone M4) starts with
 
-1. Read this file and `docs/reports/PHASE-8.md`; check PRs #4 → #8 are merged in order.
-2. Trust and safety: company verification decisions, job moderation with /risk/job (fraud rules + a small logistic
-   regression, precision/recall on a held-out set), risk center (Isolation Forest on activity), support tickets with
-   /tickets/classify + suggested replies, complaints, "Report" and "Contact support" forms, hidden-text detection in resumes.
-3. Rule: nothing is suspended without an admin action. Remove each page from `DEMO_PAGES` as it goes live.
+1. Read this file and `docs/reports/PHASE-9.md`; check PRs #4 → #9 are merged in order.
+2. Analytics, fairness (A5: adverse-impact 4/5 rule report from `feedbackevents` + consented demographics), admin operations
+   (overview with AI briefing, analytics & reports with CSV, AI operations, subscriptions as config, configuration, roles &
+   permissions editor, notifications & email, system activity, security).
+3. Remove each page from `DEMO_PAGES` as it goes live; recruiter Analytics/Reports too.

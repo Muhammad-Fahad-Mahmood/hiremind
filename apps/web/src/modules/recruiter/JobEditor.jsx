@@ -147,8 +147,9 @@ export default function JobEditor() {
   const save = async (status) => {
     setSaving(true);
     try {
-      await saveJob({ ...job, requirementsConfirmed: confirmed, status: existing && status === 'Draft' ? job.status : status, posted: status === 'Open' ? job.posted || new Date().toISOString().slice(0, 10) : job.posted });
-      toast(status === 'Open' ? (existing?.status === 'Open' ? 'Changes saved' : 'Job published · AI is ranking applicants as they arrive') : existing ? 'Changes saved' : 'Draft saved');
+      const saved = await saveJob({ ...job, requirementsConfirmed: confirmed, status: existing && status === 'Draft' ? job.status : status, posted: status === 'Open' ? job.posted || new Date().toISOString().slice(0, 10) : job.posted });
+      if (saved?.moderation?.status === 'pending') toast('Job saved · it’s under review before students can see it. We’ll notify you.', 'ai');
+      else toast(status === 'Open' ? (existing?.status === 'Open' ? 'Changes saved' : 'Job published · AI is ranking applicants as they arrive') : existing ? 'Changes saved' : 'Draft saved');
       nav('/recruiter/jobs');
     } catch { /* the store already showed the server's message */ } finally { setSaving(false); }
   };

@@ -1,7 +1,7 @@
 // Shared shell for all three panels: sidebar, top bar, notifications, panel switcher, mobile drawer.
 import { useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
-import { api } from '../../api';
+import { api, isLive } from '../../api';
 import { NavLink, useNavigate, Link, useLocation } from 'react-router-dom';
 import { Bell, Menu as MenuIcon, X, Search, ChevronDown, LogOut, Repeat, Sparkles, MailWarning, UserCog } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
@@ -13,11 +13,11 @@ import { cx, daysAgo } from '../../lib/format';
 const DEMO_PAGES = [
   ['/recruiter/analytics', 'Analytics shows demo figures; live reports come in a later phase.'],
   ['/recruiter/reports', 'Reports show demo figures; live reports come in a later phase.'],
-  ['/admin/companies', 'Verification decisions are demo actions for now: they aren’t saved yet.'],
-  ['/admin/moderation', 'Moderation decisions are demo actions for now: they aren’t saved yet.'],
-  ['/admin/risk', 'Risk flags are demo data; decisions aren’t saved yet.'],
-  ['/admin/support', 'Support tickets are demo data; replies aren’t saved yet.'],
-  ['/admin/complaints', 'Complaints are demo data; updates aren’t saved yet.'],
+  ['/admin/companies', 'Verification decisions are demo actions for now: they aren’t saved yet.', 'moderation'],
+  ['/admin/moderation', 'Moderation decisions are demo actions for now: they aren’t saved yet.', 'moderation'],
+  ['/admin/risk', 'Risk flags are demo data; decisions aren’t saved yet.', 'moderation'],
+  ['/admin/support', 'Support tickets are demo data; replies aren’t saved yet.', 'support'],
+  ['/admin/complaints', 'Complaints are demo data; updates aren’t saved yet.', 'support'],
   ['/admin/subscriptions', 'Subscriptions are demo data.'],
   ['/admin/analytics', 'Platform analytics shows demo figures.'],
   ['/admin/ai-ops', 'AI operations shows demo figures.'],
@@ -30,7 +30,7 @@ function DemoBanner() {
   const { pathname } = useLocation();
   const auth = useAuth();
   if (!auth?.live) return null;
-  const hit = DEMO_PAGES.find(([p]) => pathname === p || pathname.startsWith(`${p}/`));
+  const hit = DEMO_PAGES.find(([p, , mod]) => (pathname === p || pathname.startsWith(`${p}/`)) && !(mod && isLive(mod)));
   if (!hit) return null;
   return <p role="note" data-testid="demo-banner" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"><b>Demo page.</b> {hit[1]}</p>;
 }

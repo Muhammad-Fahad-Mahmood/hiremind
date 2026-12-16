@@ -8,7 +8,8 @@ import { audit } from '../../lib/audit.js';
 import { escapeRegex } from '../../lib/ids.js';
 import { pageResult } from '../../lib/paginate.js';
 import { badRequest, forbidden, notFound } from '../../lib/errors.js';
-import { withCompanies, isPublic, findJob, sameCompany } from './jobs.service.js';
+import { withCompanies, isPublic, findJob, sameCompany, publicJobFilter } from './jobs.service.js';
+import { moderateNowOrLater } from '../trust/trust.service.js';
 import { toApplicationDto } from '../applications/applications.service.js';
 import { matchesForApplications, enqueueRescore } from '../matching/matching.service.js';
 import { aiClient } from '../../lib/aiClient.js';
@@ -49,7 +50,7 @@ const csv = (v) => (v ? v.split(',').map((s) => s.trim()).filter(Boolean) : []);
 // Public job search for students: open jobs only. Keyword search covers title, skills, department and company name.
 router.get('/', validate({ query: listQuery }), asyncHandler(async (req, res) => {
   const { q, workMode, type, location, minSalary, company, sort, page, pageSize } = req.query;
-  const filter = { status: 'Open', 'moderation.status': { $ne: 'rejected' } };
+  const filter = publicJobFilter();
   if (csv(workMode).length) filter.workMode = { $in: csv(workMode) };
   if (csv(type).length) filter.type = { $in: csv(type) };
   if (csv(location).length) filter.location = { $in: csv(location) };
@@ -105,8 +106,11 @@ router.patch('/:id', authorize('job.create'), validate({ body: jobBody }), async
   if (requirementsConfirmed) job.set('requirements.confirmedAt', new Date());
   else if (changed || requirementsConfirmed === false) job.set('requirements.confirmedAt', undefined); // changed requirements need confirming again
   job.version += 1;
+  if (job.moderation?.status === 'removed') throw badRequest('This job was removed by HireMind and can’t be edited.');
   await job.save();
   await enqueueRescore({ jobId: String(job._id) });
+  // Live jobs (and ones an admin hid for an edit) are risk-checked again after every change.
+  if (job.status !== 'Draft') await moderateNowOrLater(job, 'edit');
   const [dto] = await withCompanies([job]);
   res.json({ job: dto });
 }));
@@ -120,6 +124,8 @@ router.post('/:id/status', authorize('job.publish'), validate({ body: z.object({
   if (status === 'Paused' && job.status !== 'Open') throw badRequest('Only open jobs can be paused.');
   if (status === 'Open') {
     const company = await Company.findById(job.companyId);
+    if (company?.status === 'suspended') throw forbidden('Your company is suspended, so it can’t publish jobs.');
+    if (job.moderation?.status === 'removed') throw badRequest('This job was removed by HireMind and can’t be published again.');
     if (company?.verification?.status !== 'verified') throw forbidden('Your company must be verified before you can publish jobs. Submit verification documents in Company settings.');
     if (!job.requirements?.mustHave?.length) throw badRequest('Add at least one must-have skill before publishing.');
     if (!job.requirements.confirmedAt) throw badRequest('Review and confirm the requirements in the job editor before publishing.');
@@ -137,9 +143,12 @@ router.post('/:id/status', authorize('job.publish'), validate({ body: z.object({
   const from = job.status;
   job.status = status;
   await job.save();
-  if (status === 'Open') await enqueueRescore({ jobId: String(job._id) });
+  if (status === 'Open') {
+    await moderateNowOrLater(job, from === 'Draft' ? 'publish' : 'reopen'); // high risk → held for review before students see it
+    await enqueueRescore({ jobId: String(job._id) });
+  }
   // Rediscovery: tell the team which talent-pool students already fit the newly published job.
-  if (status === 'Open' && from === 'Draft') await enqueueRediscovery(job);
+  if (status === 'Open' && from === 'Draft' && isPublic(job)) await enqueueRediscovery(job);
   await audit(req, `job.${status === 'Open' ? (from === 'Draft' ? 'publish' : 'reopen') : status.toLowerCase()}`, { targetType: 'job', targetId: job._id, target: job.title, meta: { from, to: status } });
   const [dto] = await withCompanies([job]);
   res.json({ job: dto });

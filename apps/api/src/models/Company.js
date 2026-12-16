@@ -24,9 +24,17 @@ const companySchema = new mongoose.Schema({
     status: { type: String, enum: ['unverified', 'pending', 'verified', 'rejected'], default: 'unverified' },
     riskScore: Number,
     riskReasons: [String],
+    riskPositives: [String],
+    riskAt: Date,
     documents: [String],
+    requestedAt: Date,
     decidedAt: Date,
+    decidedByName: String,
+    note: String, // reason for a rejection / what's missing
   },
+  // Only an admin suspends a company (with a reason). Its jobs are hidden and its team can't sign in until reactivated.
+  status: { type: String, enum: ['active', 'suspended'], default: 'active' },
+  statusReason: String,
   seedKey: { type: String, index: true, sparse: true },
 }, { timestamps: true });
 

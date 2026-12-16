@@ -10,14 +10,14 @@ describe.skipIf(!dbUri)('admin user management and audit log', () => {
     const { token } = await login(ACCOUNTS.admin);
     const get = (q) => api().get(`/api/admin/users?${q}`).set('Authorization', `Bearer ${token}`);
     const students = await get('role=student&pageSize=50');
-    expect(students.body.total).toBe(15);
+    expect(students.body.total).toBe(17); // + the two students behind the seeded risk alerts
     expect(students.body.items.find((u) => u.email === ACCOUNTS.student)).toMatchObject({ city: 'Lahore', applications: 4, status: 'active' });
     const recruiters = await get('role=recruiter&pageSize=50');
     expect(recruiters.body.items.find((u) => u.email === ACCOUNTS.owner)).toMatchObject({ company: 'Nexora Technologies', companyRole: 'Company Owner', jobs: 5 });
     expect((await get('role=recruiter&status=flagged')).body.items.map((u) => u.name)).toEqual(['Kevin Marsh']);
     expect((await get('q=zainab')).body.items).toHaveLength(1);
     const p = await get('role=student&pageSize=5&page=2');
-    expect(p.body).toMatchObject({ page: 2, pages: 3 });
+    expect(p.body).toMatchObject({ page: 2, pages: 4 });
   });
 
   it('suspends with a reason, which blocks sign-in and live tokens, then reactivates', async () => {

@@ -185,3 +185,32 @@ export const hiring = {
   deleteTemplate: (id) => http(`/companies/me/email-templates/${id}`, { method: 'DELETE' }),
   dashboard: () => http('/recruiter/dashboard'),
 };
+
+// Trust & safety (Phase 9): admin moderation, verification, risk center, tickets, complaints.
+const enc = encodeURIComponent;
+export const trust = {
+  moderation: (view = 'queue') => http(`/admin/moderation?${qs({ view })}`),
+  decideJob: (id, decision, note) => http(`/admin/moderation/${enc(id)}`, { method: 'POST', body: { decision, ...(note ? { note } : {}) } }),
+  recheckJob: (id) => http(`/admin/moderation/${enc(id)}/recheck`, { method: 'POST' }),
+  companies: (params = {}) => http(`/admin/companies?${qs(params)}`),
+  companyRisk: (id) => http(`/admin/companies/${enc(id)}/risk`, { method: 'POST' }),
+  decideVerification: (id, decision, note) => http(`/admin/companies/${enc(id)}/verification`, { method: 'POST', body: { decision, ...(note ? { note } : {}) } }),
+  setCompanyStatus: (id, status, reason) => http(`/admin/companies/${enc(id)}/status`, { method: 'POST', body: { status, ...(reason ? { reason } : {}) } }),
+  risk: (status = 'All') => http(`/admin/risk?${qs({ status })}`),
+  scan: () => http('/admin/risk/scan', { method: 'POST' }),
+  decideFlag: (id, action, note) => http(`/admin/risk/${enc(id)}`, { method: 'POST', body: { action, ...(note ? { note } : {}) } }),
+  tickets: (params = {}) => http(`/admin/tickets?${qs(params)}`),
+  updateTicket: (id, patch) => http(`/admin/tickets/${enc(id)}`, { method: 'PATCH', body: patch }),
+  draftReply: (id) => http(`/admin/tickets/${enc(id)}/draft`, { method: 'POST' }),
+  reply: (id, text, status) => http(`/admin/tickets/${enc(id)}/reply`, { method: 'POST', body: { text, status } }),
+  complaints: () => http('/admin/complaints'),
+  updateComplaint: (id, status, note) => http(`/admin/complaints/${enc(id)}`, { method: 'PATCH', body: { status, ...(note ? { note } : {}) } }),
+};
+
+// Students and recruiters: contact support, report a job / company / user.
+export const support = {
+  mine: () => http('/support/tickets'),
+  create: (body) => http('/support/tickets', { method: 'POST', body }),
+  message: (id, text) => http(`/support/tickets/${enc(id)}/messages`, { method: 'POST', body: { text } }),
+  report: (body) => http('/support/reports', { method: 'POST', body }),
+};

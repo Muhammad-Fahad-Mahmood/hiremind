@@ -14,7 +14,7 @@ describe.skipIf(!uri)('seed (database)', () => {
     const second = await seed({ reset: true });
     expect(second).toEqual(first);
     expect(first.companies).toBe(11);
-    expect(first.jobs).toBe(13);
+    expect(first.jobs).toBe(15); // 13 prototype jobs + 2 held Brightpath scam posts (Phase 9)
     expect(first.studentprofiles).toBe(15);
     expect(first.applications).toBe(23);
 

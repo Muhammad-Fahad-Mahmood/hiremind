@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { config, isProd } from '../../config.js';
-import { User, StudentProfile, Company, Session, OneTimeToken } from '../../models/index.js';
+import { User, StudentProfile, Company, Session, OneTimeToken, AuditLog } from '../../models/index.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
 import { randomToken, sha256, signAccessToken } from '../../lib/tokens.js';
 import { emails } from '../../lib/mailer.js';
@@ -72,12 +72,23 @@ export async function register({ name, email, password, role, companyName, invit
   return { user, ...s };
 }
 
+async function assertCompanyActive(user) {
+  if (!user.companyId) return;
+  const c = await Company.findById(user.companyId).select('status statusReason');
+  if (c?.status === 'suspended') throw new AppError(403, 'COMPANY_SUSPENDED', `Your company’s account is suspended${c.statusReason ? `: ${c.statusReason}` : ''}. Contact support if you think this is a mistake.`);
+}
+
 export async function login({ email, password }, req) {
   const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash');
   const ok = user && (await verifyPassword(user.passwordHash, password));
-  if (!ok) throw unauthorized('Email or password is incorrect.');
+  if (!ok) {
+    // Failed sign-ins on a real account feed the nightly anomaly scan (credential stuffing). No account is locked by this.
+    if (user) await AuditLog.create({ actorName: 'System', actorRole: 'system', action: 'auth.login_failed', targetType: 'user', targetId: String(user._id), target: user.email, ip: req?.ip, userAgent: req?.get?.('user-agent') }).catch(() => {});
+    throw unauthorized('Email or password is incorrect.');
+  }
   if (user.status === 'suspended') throw new AppError(403, 'ACCOUNT_SUSPENDED', `This account is suspended${user.statusReason ? `: ${user.statusReason}` : ''}. Contact support.`);
   if (user.status === 'deleted') throw unauthorized('Email or password is incorrect.');
+  await assertCompanyActive(user);
   user.lastLoginAt = new Date();
   await user.save();
   return { user, ...(await issueSession(user, req)) };
@@ -95,6 +106,7 @@ export async function refresh(token, req) {
   if (session.expiresAt < new Date()) throw unauthorized('Session expired. Please sign in again.');
   const user = await User.findById(session.userId);
   if (!user || ['suspended', 'deleted'].includes(user.status)) throw unauthorized('Account is not active');
+  await assertCompanyActive(user);
   const next = await issueSession(user, req, session.family);
   session.revokedAt = new Date(); session.replacedBy = sha256(next.refreshToken);
   await session.save();

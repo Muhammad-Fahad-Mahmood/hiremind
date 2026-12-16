@@ -9,7 +9,7 @@ import { notify } from '../../lib/notify.js';
 import { logger } from '../../lib/logger.js';
 import { config } from '../../config.js';
 import { toCandidate } from '../profiles/profiles.routes.js';
-import { withCompanies, isPublic } from '../jobs/jobs.service.js';
+import { withCompanies, isPublic, publicJobFilter } from '../jobs/jobs.service.js';
 import { matchesForStudent } from '../matching/matching.service.js';
 import { toResumeDto } from '../resumes/resumes.service.js';
 
@@ -25,7 +25,7 @@ export async function profileOf(user) {
 
 // Open public jobs as the AI service expects them, plus the student's applied job ids.
 async function openJobs(user) {
-  const [jobs, apps] = await Promise.all([Job.find({ status: 'Open' }), Application.find({ candidateId: user._id }).select('jobId stage')]);
+  const [jobs, apps] = await Promise.all([Job.find(publicJobFilter()), Application.find({ candidateId: user._id }).select('jobId stage')]);
   const pub = jobs.filter(isPublic);
   const dtos = await withCompanies(pub);
   const appliedIds = new Set(apps.filter((a) => a.stage !== 'Withdrawn').map((a) => String(a.jobId)));
@@ -184,10 +184,10 @@ export async function runWeeklyDigest(now = new Date()) {
   let sent = 0;
   for (const u of students) {
     try {
+      u.lastDigestAt = now; // marked first, so a student whose picks can't be computed isn't retried every hour
+      await u.save();
       const { items } = await recommendationsFor(u, { limit: 5 });
       const picks = items.filter((x) => x.match.tier !== 'Weak').slice(0, 3);
-      u.lastDigestAt = now;
-      await u.save();
       if (!picks.length) continue;
       await notify(u._id, { type: 'ai', title: `Your weekly job picks: ${picks.length} match${picks.length > 1 ? 'es' : ''}`,
         body: picks.map((p) => `${p.job.title} at ${p.job.company?.name || 'a company'} (${p.match.total}%)`).join(' · '), to: '/student/jobs?sort=recommended',

@@ -12,6 +12,7 @@ import ResumeDocument from '../../components/ResumeDocument';
 import { interviewKit } from '../../lib/aiText';
 import { fmtDate, fmtMonth, daysAgo, cx, pkr } from '../../lib/format';
 import { useInterviews, useRefreshInterviews, hiringLive } from '../../lib/hiring';
+import { ReportButton } from '../../components/Support';
 
 export default function CandidateProfile() {
   const { appId } = useParams();
@@ -66,6 +67,7 @@ function Profile({ app, job, cand, nav, tab, setTab, reject, setReject, schedule
           <Button size="sm" icon={CalendarPlus} onClick={() => setSchedule(true)}>Schedule interview</Button>
           <Link to="/recruiter/messages"><Button size="sm" icon={MessageSquare}>Message</Button></Link>
           <Button size="sm" variant="danger" icon={X} onClick={() => setReject([{ app, cand, ev }])}>Reject</Button>
+          <ReportButton targetType="user" targetId={cand.userId || cand.id} name={cand.name} label="Report" />
         </div>
       </Card>
 

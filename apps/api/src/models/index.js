@@ -14,3 +14,4 @@ export { MatchResult } from './MatchResult.js';
 export { Note, FeedbackEvent, Evaluation } from './Collaboration.js';
 export { ResumeReport, RecoFeedback, RewriteDecision } from './StudentAI.js';
 export { Invitation, Interview, Thread, Message, EmailTemplate, DEFAULT_TEMPLATES } from './Hiring.js';
+export { RiskFlag, Ticket, Complaint, Counter, nextNumber } from './Trust.js';

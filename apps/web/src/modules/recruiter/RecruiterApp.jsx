@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
-import { LayoutDashboard, Briefcase, SquareKanban, Users, GitCompare, CalendarDays, MessageSquare, BarChart3, Building2, UserPlus, FileText, Settings, Bell } from 'lucide-react';
+import { LayoutDashboard, Briefcase, SquareKanban, Users, GitCompare, CalendarDays, MessageSquare, BarChart3, Building2, UserPlus, FileText, Settings, Bell, LifeBuoy } from 'lucide-react';
+import { SupportPage, supportLive } from '../../components/Support';
 import AppShell from '../../components/layout/AppShell';
 import NotificationsPage from '../../components/NotificationsPage';
 import { useApp } from '../../store/AppStore';
@@ -37,6 +38,7 @@ export default function RecruiterApp() {
       { to: '/recruiter/team', label: 'Team', icon: UserPlus },
       { to: '/recruiter/reports', label: 'Reports', icon: FileText },
       { to: '/recruiter/notifications', label: 'Notifications', icon: Bell, badge: notifications.recruiter.filter((n) => !n.read).length },
+      ...(supportLive() ? [{ to: '/recruiter/support', label: 'Help & support', icon: LifeBuoy }] : []),
       { to: '/recruiter/settings', label: 'Settings', icon: Settings },
     ] },
   ];
@@ -59,6 +61,7 @@ export default function RecruiterApp() {
         <Route path="team" element={<TeamPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="notifications" element={<NotificationsPage role="recruiter" />} />
+        <Route path="support" element={<SupportPage role="recruiter" />} />
         <Route path="settings" element={<SettingsPage />} />
       </Routes>
     </AppShell>

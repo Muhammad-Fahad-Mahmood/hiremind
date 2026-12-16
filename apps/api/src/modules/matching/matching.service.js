@@ -6,7 +6,7 @@ import { logger } from '../../lib/logger.js';
 import { emitToUser } from '../../lib/realtime.js';
 import { getQueue } from '../../lib/queue.js';
 import { toCandidate } from '../profiles/profiles.routes.js';
-import { withCompanies } from '../jobs/jobs.service.js';
+import { withCompanies, publicJobFilter } from '../jobs/jobs.service.js';
 import { publicId } from '../../lib/ids.js';
 
 export const ENGINE = '2.0.0';
@@ -63,7 +63,7 @@ export async function matchesForStudent(user, jobIds) {
   if (jobIds?.length) jobs = await Job.find({ $or: [{ _id: { $in: jobIds.filter((x) => /^[a-f\d]{24}$/i.test(x)) } }, { seedKey: { $in: jobIds } }] });
   else {
     const applied = (await Application.find({ candidateId: user._id }).select('jobId')).map((a) => a.jobId);
-    jobs = await Job.find({ $or: [{ status: 'Open' }, { _id: { $in: applied } }] });
+    jobs = await Job.find({ $or: [publicJobFilter(), { _id: { $in: applied } }] });
   }
   const scored = await scorePairs(jobs.map((job) => ({ profile, user, job })));
   return { profile, matches: jobs.map((job) => ({ jobId: publicId(job), jobVersion: job.version, match: scored.get(`${profile._id}|${job._id}`) ?? null })) };

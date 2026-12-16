@@ -44,7 +44,8 @@ export default function JobApplicants() {
       <button onClick={() => nav('/recruiter/jobs')} className="flex items-center gap-1 text-sm text-ink-500 hover:text-ink-800"><ArrowLeft className="h-4 w-4" />Jobs</button>
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-2"><h1 className="h-page">{job.title}</h1><StatusBadge status={job.status} /></div>
+          <div className="flex flex-wrap items-center gap-2"><h1 className="h-page">{job.title}</h1><StatusBadge status={job.status} />{job.moderation?.label && <Badge tone={job.moderation.status === 'pending' ? 'info' : 'bad'}>{job.moderation.label}</Badge>}</div>
+          {job.moderation?.label && <p role="status" className="mt-2 rounded-lg bg-ink-50 px-3 py-2 text-xs text-ink-700 ring-1 ring-ink-200">{job.moderation.status === 'pending' ? 'Our automated checks asked a HireMind admin to look at this job before students can see it. You don’t need to do anything; we’ll notify you.' : job.moderation.status === 'hidden' ? `A HireMind admin hid this job until it’s edited: ${job.moderation.note} Edit the job and it will be checked again.` : job.moderation.status === 'removed' ? `HireMind removed this job. ${job.moderation.note}` : 'Your company is suspended, so its jobs aren’t visible to students.'}</p>}
           <p className="mt-1 text-sm text-ink-500">{job.department} · {job.location} · {job.workMode} · {salaryRange(job.salary)} · posted {fmtDate(job.posted)} · hiring manager {job.hiringManager}</p>
         </div>
         <div className="flex gap-2"><Link to={`/recruiter/pipeline?job=${job.id}`}><Button>Pipeline view</Button></Link><Link to={`/recruiter/jobs/${job.id}/edit`}><Button icon={Pencil}>Edit job</Button></Link></div>

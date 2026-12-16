@@ -6,6 +6,7 @@ import { Card, CardHeader, CompanyLogo, Badge, SkillChip } from '../../component
 import { useStudentMatches } from '../../lib/hooks';
 import { companyById } from '../../data/companies';
 import JobCard from './JobCard';
+import { ReportButton } from '../../components/Support';
 
 export default function Company() {
   const { id } = useParams();
@@ -22,7 +23,7 @@ export default function Company() {
         <div className="h-24 bg-gradient-to-r from-brand-700 to-brand-500" />
         <div className="px-5 pb-5">
           <div className="-mt-7 flex items-end gap-4"><div className="rounded-xl bg-white p-1"><CompanyLogo company={company} size="lg" /></div></div>
-          <div className="mt-3 flex flex-wrap items-center gap-2"><h1 className="text-xl font-semibold">{company.name}</h1>{company.verified && <Badge tone="good"><CheckCircle2 className="h-3 w-3" />Verified employer</Badge>}</div>
+          <div className="mt-3 flex flex-wrap items-center gap-2"><h1 className="text-xl font-semibold">{company.name}</h1>{company.verified && <Badge tone="good"><CheckCircle2 className="h-3 w-3" />Verified employer</Badge>}<span className="ml-auto"><ReportButton targetType="company" targetId={company.id} name={company.name} label="Report company" /></span></div>
           <p className="text-sm text-ink-500">{company.industry}</p>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-600">
             <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-ink-400" />{company.location}</span>
