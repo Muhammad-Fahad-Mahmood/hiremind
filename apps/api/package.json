@@ -36,6 +36,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "autocannon": "^9.0.0",
     "eslint": "9",
     "globals": "^17.14.0",
     "socket.io-client": "^4.8.4",

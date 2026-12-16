@@ -11,7 +11,7 @@ const mockAI = () => vi.spyOn(aiClient, 'call').mockImplementation(async (path, 
   calls.push([path, body]);
   if (path === '/v1/analyze/resume') return { overall: body.candidate.summary.length > 100 ? 85 : 70, ats: body.layout ? 90 : null, sections: [], checks: Array.from({ length: 30 }, (_, i) => ({ id: `c${i}` })), recommendations: [], summaryLine: 'ok', version: '1.0.0' };
   if (path === '/v1/generate/rewrite') return { summaries: [{ tone: 'Concise', text: 'Backend engineer · [number] APIs' }], bullets: [], meta: { method: 'template' } };
-  if (path === '/v1/match/batch') return { engineVersion: '2.0.0', results: (body.pairs || body.candidates.flatMap((_, ci) => body.jobs.map((__, ji) => [ci, ji]))).map(([ci, ji]) => ({ candidateId: body.candidates[ci].id, jobId: body.jobs[ji].id, match: { total: 60 + (body.jobs[ji].id.charCodeAt(body.jobs[ji].id.length - 1) % 30), tier: 'Strong', components: [] } })) };
+  if (path === '/v1/match/batch') return { engineVersion: '2.1.0', results: (body.pairs || body.candidates.flatMap((_, ci) => body.jobs.map((__, ji) => [ci, ji]))).map(([ci, ji]) => ({ candidateId: body.candidates[ci].id, jobId: body.jobs[ji].id, match: { total: 60 + (body.jobs[ji].id.charCodeAt(body.jobs[ji].id.length - 1) % 30), tier: 'Strong', components: [] } })) };
   if (path === '/v1/recommend') {
     const down = new Set(body.feedback.down); const skip = new Set([...down, ...body.applied]);
     return { items: body.jobs.filter((j) => !skip.has(j.id)).map((j) => ({ jobId: j.id, score: body.matches[j.id]?.total ?? 0, match: { total: body.matches[j.id]?.total ?? 0, tier: (body.matches[j.id]?.total ?? 0) >= 80 ? 'Strong' : 'Possible' }, reasons: ['r'] })).sort((a, b) => b.score - a.score).slice(0, body.limit), version: '1.0.0' };

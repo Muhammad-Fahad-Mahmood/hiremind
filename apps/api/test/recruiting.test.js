@@ -6,7 +6,7 @@ import { Application, Notification, User, FeedbackEvent, Evaluation, Job } from 
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
 // AI stand-ins: score = 50 + 10 per must-have the candidate has; evaluations cite evidence ids and never use the name.
 const fakeBatch = (body) => ({
-  engineVersion: '2.0.0',
+  engineVersion: '2.1.0',
   results: (body.pairs || body.candidates.flatMap((_, ci) => body.jobs.map((__, ji) => [ci, ji]))).map(([ci, ji]) => {
     const c = body.candidates[ci]; const j = body.jobs[ji];
     const has = j.requirements.mustHave.filter((s) => c.skills.includes(s));

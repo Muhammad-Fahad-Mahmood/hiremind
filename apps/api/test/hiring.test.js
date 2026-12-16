@@ -17,7 +17,7 @@ const mockAI = () => vi.spyOn(aiClient, 'call').mockImplementation(async (path, 
   if (path === '/v1/search/rediscover') return { results: body.candidates.slice(0, 2).map((c) => ({ candidateId: c.id, total: 80, tier: 'Strong', missingMust: [] })) };
   if (path === '/v1/generate/interview-kit') return { technical: [{ q: 'Q1', why: 'Verify depth: Node.js', rubric: 'Strong: a. Weak: b.' }], behavioral: [{ q: 'B1', why: 'Ownership', rubric: 'Strong: c. Weak: d.' }], criteria: ['Node.js', 'Communication'], tips: ['T1'] };
   if (path === '/v1/generate/message') return { subject: 'S', body: `Hi ${body.context.firstName}, about ${body.context.jobTitle}${body.context.interview ? ` on ${body.context.interview.date} at ${body.context.interview.time}` : ''}.`, meta: { method: 'template' } };
-  if (path === '/v1/match/batch') return { engineVersion: '2.0.0', results: [] };
+  if (path === '/v1/match/batch') return { engineVersion: '2.1.0', results: [] };
   throw Object.assign(new Error(`unexpected ${path}`), { code: 'AI_UNREACHABLE' });
 });
 const tomorrow = (h = '11:00', days = 2) => ({ date: new Date(Date.now() + days * 864e5).toISOString().slice(0, 10), time: h });
