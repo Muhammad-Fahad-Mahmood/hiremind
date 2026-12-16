@@ -196,11 +196,11 @@ export function Field({ label, children, hint }) {
   return <label className="block"><span className="label">{label}</span>{children}{hint && <span className="mt-1 block text-[11px] text-ink-400">{hint}</span>}</label>;
 }
 
-export function Toggle({ checked, onChange, label, desc }) {
+export function Toggle({ checked, onChange, label, desc, disabled }) {
   return (
-    <label className="flex cursor-pointer items-start justify-between gap-4 py-2">
+    <label className={cx('flex items-start justify-between gap-4 py-2', disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer')}>
       <span><span className="block text-sm font-medium text-ink-800">{label}</span>{desc && <span className="block text-xs text-ink-500">{desc}</span>}</span>
-      <button type="button" onClick={() => onChange(!checked)} className={cx('relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors', checked ? 'bg-brand-600' : 'bg-ink-200')}>
+      <button type="button" role="switch" aria-checked={!!checked} aria-label={typeof label === 'string' ? label : undefined} disabled={disabled} onClick={() => !disabled && onChange(!checked)} className={cx('relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors', checked ? 'bg-brand-600' : 'bg-ink-200')}>
         <span className={cx('absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all', checked ? 'left-[18px]' : 'left-0.5')} />
       </button>
     </label>

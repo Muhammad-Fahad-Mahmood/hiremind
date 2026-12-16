@@ -7,9 +7,9 @@ import { toCandidate } from '../profiles/profiles.routes.js';
 function dto(a, job, user) {
   return {
     id: publicId(a), jobId: publicId(job), candidateId: user ? (user.seedKey || String(a.profileId)) : String(a.profileId),
-    stage: a.stage, rejectionReason: a.rejectionReason || undefined, source: a.source, resume: a.resumeName || '', answers: a.answers || [],
+    stage: a.stage, subStage: a.subStage || null, rejectionReason: a.rejectionReason || undefined, source: a.source, resume: a.resumeName || '', answers: a.answers || [],
     appliedAt: isoDate(a.appliedAt), updatedAt: isoDate(a.updatedAt),
-    history: (a.history || []).map((h) => ({ stage: h.stage, at: h.at, by: h.by || null, reason: h.reason || undefined })),
+    history: (a.history || []).map((h) => ({ stage: h.stage, subStage: h.subStage || undefined, at: h.at, by: h.by || null, reason: h.reason || undefined })),
   };
 }
 

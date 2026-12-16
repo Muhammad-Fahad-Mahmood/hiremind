@@ -36,7 +36,8 @@ export const profilePatch = z.object({
   certifications: z.array(z.object({ name: str(160), issuer: str(120), year: str(10) })).max(20).optional(),
   links: z.object({ portfolio: str(200).optional(), github: str(200).optional(), linkedin: str(200).optional() }).optional(),
   expectedSalary: z.number().int().min(0).max(10_000_000).optional(),
-  preferences: z.object({ workModes: z.array(str(20)).max(3).optional(), cities: z.array(str(60)).max(10).optional(), minSalary: z.number().int().min(0).optional() }).optional(),
+  preferences: z.object({ workModes: z.array(str(20)).max(3).optional(), cities: z.array(str(60)).max(10).optional(), minSalary: z.number().int().min(0).optional(),
+    targetRoles: z.array(str(80)).max(10).optional(), availableFrom: str(80).optional() }).optional(),
 }).strict();
 
 router.get('/profile', authorize('profile.manage'), asyncHandler(async (req, res) => {

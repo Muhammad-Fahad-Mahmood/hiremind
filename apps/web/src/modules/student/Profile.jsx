@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../auth/AuthProvider';
 import { Pencil, Plus, MapPin, Mail, Phone, Globe, X, GraduationCap, Award, Briefcase, FolderGit2, Sparkles } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
 import { Card, CardHeader, Button, Avatar, Tabs, Modal, Field, Badge, AITag, Toggle, SkillChip } from '../../components/ui';
@@ -175,17 +176,22 @@ export default function Profile() {
 }
 
 function Preferences() {
+  const auth = useAuth();
   const { toast, me, updateCandidate, user } = useApp();
   const prefs = me.preferences || {};
   const modes = prefs.workModes || ['Remote', 'Hybrid'];
   const [p, setP] = useState({ remote: modes.includes('Remote'), hybrid: modes.includes('Hybrid'), onsite: modes.includes('On-site'), relocate: !!me.relocate, pool: user?.consent?.talentPool ?? me.talentPool });
   const [cities, setCities] = useState((prefs.cities || [me.location || 'Lahore']).join(', '));
   const [minSalary, setMinSalary] = useState(String(prefs.minSalary || 230000));
+  const [roles, setRoles] = useState((prefs.targetRoles || (me.headline ? [me.headline] : [])).join(', '));
+  const [available, setAvailable] = useState(prefs.availableFrom || '');
   const save = async () => {
     if (isLive('profiles')) {
       try {
-        await updateCandidate(me.id, { relocate: p.relocate, preferences: { workModes: [p.remote && 'Remote', p.hybrid && 'Hybrid', p.onsite && 'On-site'].filter(Boolean), cities: cities.split(',').map((c) => c.trim()).filter(Boolean), minSalary: Number(minSalary.replace(/\D/g, '')) || 0 } });
-        await api.profiles.settings({ consent: { talentPool: p.pool } });
+        await updateCandidate(me.id, { relocate: p.relocate, preferences: { workModes: [p.remote && 'Remote', p.hybrid && 'Hybrid', p.onsite && 'On-site'].filter(Boolean), cities: cities.split(',').map((c) => c.trim()).filter(Boolean), minSalary: Number(minSalary.replace(/\D/g, '')) || 0,
+          targetRoles: roles.split(',').map((r) => r.trim()).filter(Boolean), availableFrom: available.trim() } });
+        const r = await api.profiles.settings({ consent: { talentPool: p.pool } });
+        auth?.patchUser?.(r.user); // keep Settings → Privacy in step without a reload
       } catch { return; }
     }
     toast('Preferences saved · recommendations refreshed', 'ai');
@@ -195,10 +201,10 @@ function Preferences() {
       <h3 className="text-sm font-semibold">Job preferences</h3>
       <p className="text-xs text-ink-500">Used to filter and rank recommendations.</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <Field label="Target roles"><input className="input" defaultValue="Backend Engineer, Full Stack Developer" /></Field>
+        <Field label="Target roles"><input className="input" value={roles} onChange={(e) => setRoles(e.target.value)} placeholder="e.g. Backend Engineer, Full Stack Developer" /></Field>
         <Field label="Preferred cities"><input className="input" value={cities} onChange={(e) => setCities(e.target.value)} /></Field>
         <Field label="Minimum salary (PKR/month)"><input className="input" inputMode="numeric" value={minSalary} onChange={(e) => setMinSalary(e.target.value)} /></Field>
-        <Field label="Available from"><input className="input" defaultValue="January 2027 (1 month notice)" /></Field>
+        <Field label="Available from"><input className="input" value={available} onChange={(e) => setAvailable(e.target.value)} placeholder="e.g. January 2027 (1 month notice)" /></Field>
       </div>
       <div className="mt-4 divide-y divide-ink-100">
         <Toggle label="Remote" checked={p.remote} onChange={(v) => setP({ ...p, remote: v })} />

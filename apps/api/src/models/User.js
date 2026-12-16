@@ -27,6 +27,7 @@ const userSchema = new mongoose.Schema({
     marketing: { type: Boolean, default: false },
   },
   savedJobs: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Job' }], // students
+  recruiterPrefs: { blind: { type: Boolean, default: null } }, // null = follow the company default
   statusReason: String,
   deletionRequestedAt: Date,
   passwordChangedAt: Date,

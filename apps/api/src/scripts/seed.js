@@ -3,7 +3,7 @@
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { connectDb, disconnectDb } from '../db.js';
-import { User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult } from '../models/index.js';
+import { User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult, Note, FeedbackEvent, Evaluation } from '../models/index.js';
 import { hashPassword } from '../lib/password.js';
 import { companies } from '../../../web/src/data/companies.js';
 import { jobs } from '../../../web/src/data/jobs.js';
@@ -18,9 +18,17 @@ export const DEMO_PASSWORD = 'Demo@12345';
 const ROLE_MAP = { 'Company Owner': 'owner', Recruiter: 'recruiter', 'Hiring Manager': 'hiringManager', Interviewer: 'interviewer' };
 const VERIFY_MAP = { pending: 'pending' };
 const toDate = (d) => (d ? new Date(`${d}T09:00:00+05:00`) : undefined);
+// The demo data is written as of 3 Dec 2026. Seeding later moves application deadlines forward by the same number
+// of days, so open jobs stay open (and "closing soon" ones stay close) whenever the demo is set up.
+const DATA_AS_OF = new Date('2026-12-03T09:00:00+05:00');
+const seedDeadline = (d) => {
+  const t = toDate(d);
+  const shift = Math.max(0, Math.floor((Date.now() - DATA_AS_OF) / 864e5));
+  return t && new Date(t.getTime() + shift * 864e5);
+};
 
 export async function seed({ reset = true } = {}) {
-  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult].map((M) => M.deleteMany({})));
+  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult, Note, FeedbackEvent, Evaluation].map((M) => M.deleteMany({})));
   const passwordHash = await hashPassword(DEMO_PASSWORD);
 
   // Companies
@@ -57,7 +65,7 @@ export async function seed({ reset = true } = {}) {
   // Jobs
   const jobDocs = await Job.insertMany(jobs.map((j) => ({
     companyId: companyId[j.companyId], title: j.title, department: j.department, location: j.location, workMode: j.workMode, type: j.type,
-    seniority: j.seniority, salary: { min: j.salary.min, max: j.salary.max }, status: j.status, postedAt: toDate(j.posted), deadline: toDate(j.deadline),
+    seniority: j.seniority, salary: { min: j.salary.min, max: j.salary.max }, status: j.status, postedAt: toDate(j.posted), deadline: seedDeadline(j.deadline),
     openings: j.openings, views: j.views, hiringManager: j.hiringManager, recruiter: j.recruiter, summary: j.summary, responsibilities: j.responsibilities,
     focus: j.focus, requirements: { ...j.requirements, confirmedAt: j.status === 'Draft' ? undefined : toDate(j.posted) }, weights: j.weights,
     screening: j.screening, seedKey: j.id,

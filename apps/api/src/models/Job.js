@@ -29,6 +29,7 @@ const jobSchema = new mongoose.Schema({
     confirmedAt: Date,
   },
   weights: { skills: Number, semantic: Number, experience: Number, education: Number, constraints: Number },
+  pipelineTemplateId: { type: String, default: null }, // null = the company's default template
   screening: [{ _id: false, q: String, type: { type: String }, knockout: Boolean }],
   moderation: { status: { type: String, default: 'approved' }, riskScore: Number, flags: [String] },
   version: { type: Number, default: 1 },

@@ -82,6 +82,8 @@ export const jobs = {
   setStatus: (id, status) => http(`/jobs/${encodeURIComponent(id)}/status`, { method: 'POST', body: { status } }),
   remove: (id) => http(`/jobs/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   applicants: (id) => http(`/jobs/${encodeURIComponent(id)}/applicants`),
+  ranking: (id, params) => http(`/jobs/${encodeURIComponent(id)}/ranking?${qs(params || {})}`),
+  compare: (id, ids) => http(`/jobs/${encodeURIComponent(id)}/compare?${qs({ ids: ids.join(',') })}`),
 };
 
 export const applications = {
@@ -91,7 +93,11 @@ export const applications = {
   apply: (jobId, resumeName, answers) => http('/applications', { method: 'POST', body: { jobId, resumeName, answers } }),
   withdraw: (id) => http(`/applications/${encodeURIComponent(id)}/withdraw`, { method: 'POST' }),
   resume: (id) => http(`/applications/${encodeURIComponent(id)}/resume`),
-  move: (id, stage, rejectionReason) => http(`/applications/${encodeURIComponent(id)}/stage`, { method: 'PATCH', body: { stage, rejectionReason } }),
+  move: (id, stage, rejectionReason, subStage) => http(`/applications/${encodeURIComponent(id)}/stage`, { method: 'PATCH', body: { ...(stage ? { stage } : {}), ...(subStage ? { subStage } : {}), ...(rejectionReason ? { rejectionReason } : {}) } }),
+  evaluation: (id) => http(`/applications/${encodeURIComponent(id)}/evaluation`),
+  notes: (id) => http(`/applications/${encodeURIComponent(id)}/notes`),
+  addNote: (id, text) => http(`/applications/${encodeURIComponent(id)}/notes`, { method: 'POST', body: { text } }),
+  activity: (id) => http(`/applications/${encodeURIComponent(id)}/activity`),
 };
 
 export const savedJobs = {
@@ -130,4 +136,11 @@ export const ai = {
   generateJd: (body) => http('/ai/jd/generate', { method: 'POST', body }),
   checkJd: (body) => http('/ai/jd/check', { method: 'POST', body }),
   pool: (body) => http('/ai/jd/pool', { method: 'POST', body }),
+};
+
+export const recruiting = {
+  pipeline: () => http('/companies/me/pipeline'),
+  savePipeline: (body) => http('/companies/me/pipeline', { method: 'PUT', body }),
+  jobPipeline: (jobId) => http(`/companies/me/pipeline/jobs/${encodeURIComponent(jobId)}`),
+  setBlind: (blind) => http('/me/recruiter-prefs', { method: 'PATCH', body: { blind } }),
 };

@@ -5,6 +5,8 @@ import { useAuth } from '../../auth/AuthProvider';
 import { fmtDate, daysAgo } from '../../lib/format';
 import { UserPlus, MoreHorizontal, FileText, Download, Clock, Plus, GripVertical, Trash2, Mail, CheckCircle2, Upload } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
+import { useBlind } from './shared';
+import { cx } from '../../lib/format';
 import { Card, CardHeader, Button, Badge, Avatar, Field, Select, Modal, Toggle, Tabs, PageHeader, Table, Th, Td, Menu, CompanyLogo, AITag, Skeleton, EmptyState } from '../../components/ui';
 import { team as seedTeam, emailTemplates, STAGES } from '../../data/activity';
 import { companyById } from '../../data/companies';
@@ -225,8 +227,102 @@ export function ReportsPage() {
   );
 }
 
+const BASES = ['Screening', 'Shortlisted', 'Interview', 'Offer'];
+const DemoNote = ({ children = 'Prototype: these settings aren’t saved yet.' }) => <p className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">{children}</p>;
+
+// Company pipelines (live): Standard plus your own templates. Each custom stage counts as one of HireMind's fixed
+// steps, which keeps the rules (allowed moves, what the candidate sees) the same for every company.
+function LivePipelineSettings() {
+  const { toast } = useApp();
+  const qc = useQueryClient();
+  const { can } = useAuth();
+  const q = useQuery({ queryKey: ['company-pipeline'], queryFn: () => api.recruiting.pipeline() });
+  const [draft, setDraft] = useState(null);
+  const [pick, setPick] = useState(null);
+  const [saving, setSaving] = useState(false);
+  if (q.isLoading) return <Card className="p-5"><Skeleton className="h-40" /></Card>;
+  if (q.isError) return <Card className="p-5 text-sm text-rose-700">Couldn’t load pipelines: {q.error.message}</Card>;
+  const d = draft || { templates: q.data.templates.filter((t) => t.id !== 'standard'), defaultTemplateId: q.data.defaultTemplateId };
+  const set = (patch) => setDraft({ ...d, ...patch });
+  const editable = can?.('company.manage');
+  const current = d.templates.find((t) => t.id === pick) || d.templates[0] || null;
+  const middle = current ? current.stages.filter((x) => !['Applied', 'Hired'].includes(x.base)) : [];
+  const setMiddle = (m) => set({ templates: d.templates.map((t) => (t === current ? { ...t, stages: [t.stages[0] || { key: 'applied', label: 'Applied', base: 'Applied' }, ...m, { key: 'hired', label: 'Hired', base: 'Hired' }] } : t)) });
+  const addTemplate = () => {
+    const t = { id: undefined, tmp: `new-${Date.now()}`, name: 'New pipeline', stages: [{ key: 'applied', label: 'Applied', base: 'Applied' }, ...BASES.map((b) => ({ label: b, base: b })), { key: 'hired', label: 'Hired', base: 'Hired' }] };
+    setDraft({ ...d, templates: [...d.templates, t] }); setPick(undefined);
+  };
+  const save = async () => {
+    setSaving(true);
+    try {
+      const body = { defaultTemplateId: d.defaultTemplateId, templates: d.templates.map((t) => ({ ...(t.id ? { id: t.id } : {}), name: t.name, stages: t.stages.filter((x) => !['Applied', 'Hired'].includes(x.base)).map(({ key, label, base }) => ({ ...(key ? { key } : {}), label, base })) })) };
+      const r = await api.recruiting.savePipeline(body);
+      qc.setQueryData(['company-pipeline'], (old) => ({ ...old, ...r }));
+      qc.invalidateQueries({ queryKey: ['job-pipeline'] });
+      setDraft(null);
+      toast('Pipelines saved');
+    } catch (e) { toast(e.message || 'Couldn’t save', 'error'); } finally { setSaving(false); }
+  };
+  const move = (i, dir) => { const m = [...middle]; [m[i], m[i + dir]] = [m[i + dir], m[i]]; setMiddle(m); };
+  return (
+    <Card className="p-5">
+      <p className="text-sm text-ink-600">Use your own stage names. Applied and Hired are fixed; every stage in between counts as Screening, Shortlisted, Interview or Offer (in that order), which decides the allowed moves and what the candidate sees.</p>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <Badge>Standard: {q.data.templates[0].stages.map((x) => x.label).join(' → ')}</Badge>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        {d.templates.map((t) => <button key={t.id || t.tmp} onClick={() => setPick(t.id)} className={cx('rounded-lg border px-3 py-1.5 text-sm', t === current ? 'border-brand-400 bg-brand-50 text-brand-800' : 'border-ink-200')}>{t.name}</button>)}
+        {editable && <Button size="sm" icon={Plus} onClick={addTemplate}>New pipeline</Button>}
+      </div>
+      {current ? (
+        <div className="mt-4 space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Pipeline name"><input aria-label="Pipeline name" className="input" disabled={!editable} value={current.name} onChange={(e) => set({ templates: d.templates.map((t) => (t === current ? { ...t, name: e.target.value } : t)) })} /></Field>
+            <label className="mt-6 flex items-center gap-2 text-sm"><input type="checkbox" disabled={!editable || !current.id} checked={d.defaultTemplateId === current.id} onChange={(e) => set({ defaultTemplateId: e.target.checked ? current.id : 'standard' })} className="accent-brand-600" />Default for jobs{!current.id && <span className="text-xs text-ink-400">(save first)</span>}</label>
+          </div>
+          <div className="rounded-lg border border-dashed border-ink-200 px-3 py-2 text-sm text-ink-500">Applied</div>
+          {middle.map((x, i) => (
+            <div key={i} className="flex items-center gap-2 rounded-lg border border-ink-200 bg-white px-3 py-2"><GripVertical className="h-4 w-4 text-ink-300" />
+              <input aria-label={`Stage ${i + 1} name`} className="min-w-0 flex-1 bg-transparent text-sm outline-none" disabled={!editable} value={x.label} maxLength={40} onChange={(e) => setMiddle(middle.map((y, j) => (j === i ? { ...y, label: e.target.value } : y)))} />
+              <select aria-label={`Stage ${i + 1} counts as`} disabled={!editable} value={x.base} onChange={(e) => setMiddle(middle.map((y, j) => (j === i ? { ...y, base: e.target.value } : y)))} className="rounded-md border border-ink-200 px-2 py-1 text-xs">{BASES.map((b) => <option key={b}>{b}</option>)}</select>
+              {editable && <><Button size="sm" variant="ghost" disabled={i === 0} onClick={() => move(i, -1)}>↑</Button><Button size="sm" variant="ghost" disabled={i === middle.length - 1} onClick={() => move(i, 1)}>↓</Button><Button size="sm" variant="ghost" icon={Trash2} aria-label="Remove stage" onClick={() => setMiddle(middle.filter((_, j) => j !== i))} /></>}
+            </div>
+          ))}
+          <div className="rounded-lg border border-dashed border-ink-200 px-3 py-2 text-sm text-ink-500">Hired</div>
+          {editable && <div className="flex flex-wrap gap-2">
+            <Button size="sm" icon={Plus} onClick={() => setMiddle([...middle, { label: 'New stage', base: middle.at(-1)?.base || 'Screening' }])}>Add stage</Button>
+            <Button size="sm" variant="ghost" icon={Trash2} onClick={() => { set({ templates: d.templates.filter((t) => t !== current), defaultTemplateId: d.defaultTemplateId === current.id ? 'standard' : d.defaultTemplateId }); setPick(null); }}>Delete pipeline</Button>
+          </div>}
+          <p className="text-xs text-ink-500">Deleting a stage doesn’t lose anyone: applicants in it show in the first remaining stage of the same step.</p>
+        </div>
+      ) : <p className="mt-4 text-sm text-ink-500">No custom pipelines yet — every job uses Standard.</p>}
+      {editable ? <Button variant="primary" className="mt-4" disabled={!draft || saving} onClick={save}>{saving ? 'Saving…' : 'Save pipelines'}</Button> : <p className="mt-4 text-xs text-ink-500">Only the company owner can change pipelines.</p>}
+    </Card>
+  );
+}
+
+function LiveBlindSettings() {
+  const { toast, reload } = useApp();
+  const qc = useQueryClient();
+  const auth = useAuth();
+  const [blind, setBlind] = useBlind();
+  const q = useQuery({ queryKey: ['company-pipeline'], queryFn: () => api.recruiting.pipeline() });
+  const editable = auth.can?.('company.manage');
+  const mine = auth.user?.recruiterPrefs?.blind ?? null;
+  return (
+    <div className="divide-y divide-ink-100">
+      <Toggle label="Blind review for me" desc={mine === null ? `Following the company default (${q.data?.blindByDefault ? 'on' : 'off'})` : 'Your own choice — overrides the company default'} checked={blind} onChange={(v) => setBlind(v)} />
+      {mine !== null && <div className="py-3"><Button size="sm" variant="ghost" onClick={async () => { await api.recruiting.setBlind(null); await auth.refresh(); await reload(); toast('Following the company default'); }}>Follow the company default instead</Button></div>}
+      <Toggle label="Blind review by default (company)" desc={editable ? 'For everyone on the team who hasn’t made their own choice. Names, contact details, links, location and résumé files are hidden by the server.' : 'Set by the company owner'} checked={!!q.data?.blindByDefault} disabled={!editable || !q.data} onChange={async (v) => {
+        try { await api.recruiting.savePipeline({ templates: q.data.templates.filter((t) => t.id !== 'standard').map((t) => ({ id: t.id, name: t.name, stages: t.stages.filter((x) => !['Applied', 'Hired'].includes(x.base)) })), defaultTemplateId: q.data.defaultTemplateId, blindByDefault: v }); await qc.invalidateQueries({ queryKey: ['company-pipeline'] }); await auth.refresh(); await reload(); toast(`Company default: blind review ${v ? 'on' : 'off'}`); } catch (e) { toast(e.message, 'error'); }
+      }} />
+    </div>
+  );
+}
+
 export function SettingsPage() {
   const { toast } = useApp();
+  const live = isLive('pipeline');
   const [tab, setTab] = useState('pipeline');
   const [stages, setStages] = useState([...STAGES.slice(0, 3), 'Technical interview', 'Final interview', ...STAGES.slice(4)]);
   const [newStage, setNewStage] = useState('');
@@ -236,7 +332,8 @@ export function SettingsPage() {
     <div className="max-w-4xl space-y-5">
       <PageHeader title="Settings" />
       <Tabs value={tab} onChange={setTab} tabs={[{ key: 'pipeline', label: 'Pipeline stages' }, { key: 'ai', label: 'AI settings', ai: true }, { key: 'templates', label: 'Email templates' }, { key: 'notifications', label: 'Notifications' }]} />
-      {tab === 'pipeline' && (
+      {tab === 'pipeline' && live && <LivePipelineSettings />}
+      {tab === 'pipeline' && !live && (
         <Card className="p-5">
           <p className="text-sm text-ink-600">Default stages for new jobs. Applied and Hired are fixed; everything between can be renamed and reordered.</p>
           <div className="mt-4 space-y-2">{stages.map((s, i) => (
@@ -251,10 +348,11 @@ export function SettingsPage() {
       )}
       {tab === 'ai' && (
         <Card className="p-5">
+          {live && <><p className="text-sm font-semibold">Blind review</p><LiveBlindSettings /><p className="mb-2 mt-5 text-sm font-semibold">Other AI settings</p><DemoNote>Prototype: the toggles below aren’t saved yet. Ranking and cited summaries are always on; HireMind never rejects anyone automatically.</DemoNote></>}
           <div className="divide-y divide-ink-100">
             <Toggle label="Rank applicants automatically" desc="Score and tier every new applicant with the explainable matching engine" checked={ai.autoRank} onChange={(v) => setAi({ ...ai, autoRank: v })} />
             <Toggle label="Generate evaluation summaries" desc="Evidence-cited summaries for Strong and Possible tiers" checked={ai.summaries} onChange={(v) => setAi({ ...ai, summaries: v })} />
-            <Toggle label="Blind review by default" desc="Hide names until a candidate is shortlisted" checked={ai.blind} onChange={(v) => setAi({ ...ai, blind: v })} />
+            {!live && <Toggle label="Blind review by default" desc="Hide names until a candidate is shortlisted" checked={ai.blind} onChange={(v) => setAi({ ...ai, blind: v })} />}
             <Toggle label="Flag knockout answers" desc="Flags candidates who fail a knockout question. HireMind never auto-rejects." checked={ai.knockout} onChange={(v) => setAi({ ...ai, knockout: v })} />
             <Toggle label="Attach AI interview kits" desc="Add generated questions to every interview scorecard" checked={ai.kit} onChange={(v) => setAi({ ...ai, kit: v })} />
             <Toggle label="Weekly AI insights email" checked={ai.insights} onChange={(v) => setAi({ ...ai, insights: v })} />
@@ -263,7 +361,7 @@ export function SettingsPage() {
         </Card>
       )}
       {tab === 'templates' && (
-        <div className="space-y-3">{emailTemplates.map((t) => (
+        <div className="space-y-3"><DemoNote>Prototype: email templates aren’t saved yet (Phase 7 adds interviews and messaging).</DemoNote>{emailTemplates.map((t) => (
           <Card key={t.id} className="p-5"><div className="flex items-center justify-between"><p className="text-sm font-semibold">{t.name}</p><Button size="sm" onClick={() => toast('Template saved')}>Save</Button></div>
             <Field label="Subject"><input className="input mt-2" defaultValue={t.subject} /></Field>
             <div className="mt-2"><Field label="Body" hint="Variables: {{first_name}}, {{job_title}}, {{company}}, {{date}}, {{time}}, {{recruiter_name}}"><textarea rows={5} className="input font-mono text-xs" defaultValue={t.body} /></Field></div>
@@ -271,7 +369,7 @@ export function SettingsPage() {
         ))}</div>
       )}
       {tab === 'notifications' && (
-        <Card className="divide-y divide-ink-100 p-5">
+        <Card className="divide-y divide-ink-100 p-5"><DemoNote>Prototype: these team notification settings aren’t saved yet. Your own email preferences are in your account settings.</DemoNote>
           {['New Strong-tier applicant', 'Candidate replies to a message', 'Interview confirmed or rescheduled', 'Scorecard submitted', 'Job deadline in 5 days', 'Daily digest (8:00)'].map((n, i) => <Toggle key={n} label={n} checked={i !== 5} onChange={() => toast('Preference saved')} />)}
         </Card>
       )}

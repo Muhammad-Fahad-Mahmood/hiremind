@@ -6,6 +6,7 @@ import { Job, Application } from '../../models/index.js';
 import { withCompanies } from './jobs.service.js';
 import { toApplicationDto } from '../applications/applications.service.js';
 import { matchesForApplications } from '../matching/matching.service.js';
+import { forViewer } from '../../lib/blind.js';
 
 const router = Router();
 // Mounted in front of the company routes, so authenticate per route: the public invitation routes must stay public.
@@ -21,7 +22,7 @@ router.get('/me/applications', authenticate, authorize('applicant.view'), asyncH
   const jobIds = (await Job.find({ companyId: req.user.companyId }).select('_id')).map((j) => j._id);
   const apps = await Application.find({ jobId: { $in: jobIds } }).sort({ appliedAt: -1 });
   const [{ items, candidates }, matches] = await Promise.all([toApplicationDto.many(apps, { withCandidates: true }), matchesForApplications(apps)]);
-  res.json({ applications: items, candidates, matches });
+  res.json({ ...(await forViewer(req.user, { applications: items, candidates })), matches });
 }));
 
 export default router;

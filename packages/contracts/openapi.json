@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HireMind AI API",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "description": "Public REST API used by the HireMind web app. Every error has the shape { error: { code, message, details?, requestId } }. Each phase adds its module's paths here before implementing them."
   },
   "servers": [
@@ -965,7 +965,7 @@
         "tags": [
           "Companies"
         ],
-        "summary": "Change a member\u2019s role (permission: team.manage)",
+        "summary": "Change a member’s role (permission: team.manage)",
         "responses": {
           "200": {
             "description": "OK"
@@ -1945,7 +1945,7 @@
         "tags": [
           "Applications"
         ],
-        "summary": "Move an application (permission: applicant.decide). Allowed moves follow the stage rules; Rejected needs a reason code. The student is notified.",
+        "summary": "Move an application (permission: applicant.decide). Allowed moves follow the stage rules; Rejected needs a reason code. The student is notified. Phase 6: send subStage (a stage key from the job's pipeline template) to move into a custom stage; the fixed stage it counts as decides which moves are allowed. Every move is recorded as a feedback event with the score shown at the time.",
         "responses": {
           "200": {
             "description": "OK"
@@ -3077,6 +3077,594 @@
           }
         }
       }
+    },
+    "/jobs/{id}/ranking": {
+      "get": {
+        "tags": [
+          "Recruiting"
+        ],
+        "summary": "Applicants ranked by match score, with a screening summary (tiers, most common gaps). Rank is the position among all applicants. Advice only: never changes a stage. Pre-warms cited evaluations for Strong/Possible applicants. Identity redacted in blind review.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or another company's)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tier",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma list: Strong,Possible,Weak"
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma list of stages"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search headline/skills (and name unless blind)"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "score | newest"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": ""
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "max 100"
+          }
+        ]
+      }
+    },
+    "/jobs/{id}/compare": {
+      "get": {
+        "tags": [
+          "Recruiting"
+        ],
+        "summary": "2–4 applicants of one job side by side: applications, candidates, matches and cited evaluations.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or another company's)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma list of application ids"
+          }
+        ]
+      }
+    },
+    "/applications/{id}/evaluation": {
+      "get": {
+        "tags": [
+          "Recruiting"
+        ],
+        "summary": "Cited AI evaluation (strengths and gaps that cite evidence ids, summary, suggestion — never 'reject'). Cached per profile × job version. {evaluation:null, unavailable:true} when the AI service is down.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or another company's)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/applications/{id}/notes": {
+      "get": {
+        "tags": [
+          "Recruiting"
+        ],
+        "summary": "Team notes on an application (private to the company).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or another company's)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Recruiting"
+        ],
+        "summary": "Add a team note. '@Name' mentions a teammate and notifies them.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or another company's)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/applications/{id}/activity": {
+      "get": {
+        "tags": [
+          "Recruiting"
+        ],
+        "summary": "One timeline: stage moves (with who and why, using the job's pipeline stage names) and notes.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or another company's)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/companies/me/pipeline": {
+      "get": {
+        "tags": [
+          "Recruiting"
+        ],
+        "summary": "Pipeline templates (Standard plus the company's own), the default template and the company's blind-review default.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or another company's)"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Recruiting"
+        ],
+        "summary": "Replace the company's pipeline templates (owner). Custom stages sit between Applied and Hired, each counting as Screening, Shortlisted, Interview or Offer, in that order.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or another company's)"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "templates": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "stages": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "base": {
+                                "type": "string",
+                                "enum": [
+                                  "Screening",
+                                  "Shortlisted",
+                                  "Interview",
+                                  "Offer"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "defaultTemplateId": {
+                    "type": "string"
+                  },
+                  "blindByDefault": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/companies/me/pipeline/jobs/{jobId}": {
+      "get": {
+        "tags": [
+          "Recruiting"
+        ],
+        "summary": "The pipeline a job uses and which column each application sits in.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or another company's)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/me/recruiter-prefs": {
+      "patch": {
+        "tags": [
+          "Recruiting"
+        ],
+        "summary": "Turn blind review on or off for yourself (null = follow the company default). While on, every candidate the API sends you is stripped of name, contact details, links, photo, location and résumé file.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Missing permission"
+          },
+          "404": {
+            "description": "Not found (or another company's)"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "blind": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3413,7 +4001,7 @@
       },
       "Match": {
         "type": "object",
-        "description": "Explainable match (C4): total 0\u2013100, tier Strong/Possible/Weak, optional cap reason, components [{key,label,score,weight,evidence}], skills [{skill,status: match|related|missing,via,must,evidence}], matched, missing, missingMust, years, locationOk, overqualified, engineVersion."
+        "description": "Explainable match (C4): total 0–100, tier Strong/Possible/Weak, optional cap reason, components [{key,label,score,weight,evidence}], skills [{skill,status: match|related|missing,via,must,evidence}], matched, missing, missingMust, years, locationOk, overqualified, engineVersion."
       }
     },
     "securitySchemes": {

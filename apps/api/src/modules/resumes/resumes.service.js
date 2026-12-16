@@ -25,7 +25,7 @@ export function toResumeDto(r, { full = false } = {}) {
     id: r.seedKey || String(r._id), name: r.name, version: r.version, uploaded: isoDate(r.createdAt), size: r.size ? humanSize(r.size) : '—',
     pages: r.pages || p?.meta?.pages || 1, isDefault: r.isDefault, status: STATUS_LABEL[r.status], state: r.status, step: r.progress?.step || null,
     error: r.error || null, hasFile: !!r.fileId, overall: r.scores?.overall ?? null, ats: r.scores?.ats ?? null,
-    parse: p ? { method: p.meta?.method, provider: p.meta?.provider || null, fields: p.fields, confidence: p.overallConfidence, warnings: p.warnings || [], ms: p.meta?.ms } : null,
+    parse: p ? { method: p.meta?.method, provider: p.meta?.provider || null, fields: p.fields, confidence: p.overallConfidence, fieldConfidence: p.confidence || null, warnings: p.warnings || [], ms: p.meta?.ms } : null,
     confirmedAt: r.confirmedAt || null,
     ...(full ? { parsed: p } : {}),
   };

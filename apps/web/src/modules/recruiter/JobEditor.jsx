@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Wand2, Plus, X, AlertTriangle, CheckCircle2, Sparkles, ArrowLeftRight, Trash2, ClipboardPaste, Ban } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { api, isLive } from '../../api';
 import { useApp } from '../../store/AppStore';
 import { Card, CardHeader, Button, Badge, AIPanel, AITag, Field, Select, Modal, ScoreRing, useAIJob, AIProgress } from '../../components/ui';
@@ -31,6 +32,7 @@ export default function JobEditor() {
   const { id } = useParams();
   const nav = useNavigate();
   const { jobs, candidates, saveJob, newJobId, toast, myCompanyId } = useApp();
+  const pipelines = useQuery({ queryKey: ['company-pipeline'], queryFn: () => api.recruiting.pipeline(), enabled: isLive('pipeline'), retry: false }).data;
   const found = jobs.find((j) => j.id === id);
   const existing = found?.companyId === myCompanyId ? found : undefined; // never edit another company's job
   const [job, setJob] = useState(() => existing ? structuredClone(existing) : { ...structuredClone(blank), id: newJobId(), companyId: myCompanyId, status: 'Draft' });
@@ -175,6 +177,7 @@ export default function JobEditor() {
               <Field label="Salary max (PKR/month)"><input type="number" className="input" value={job.salary.max} onChange={(e) => set({ salary: { ...job.salary, max: +e.target.value } })} /></Field>
               <Field label="Openings"><input type="number" className="input" value={job.openings} onChange={(e) => set({ openings: +e.target.value })} /></Field>
               <Field label="Application deadline"><input type="date" className="input" value={job.deadline || ''} onChange={(e) => set({ deadline: e.target.value })} /></Field>
+              {pipelines && <Field label="Pipeline" hint="The stages applicants move through. Edit pipelines in Settings."><Select value={job.pipelineTemplateId || ''} onChange={(v) => set({ pipelineTemplateId: v || null })} options={[{ value: '', label: `Company default (${pipelines.templates.find((t) => t.id === pipelines.defaultTemplateId)?.name || 'Standard'})` }, ...pipelines.templates.map((t) => ({ value: t.id, label: t.name }))]} /></Field>}
               <div className="sm:col-span-2"><Field label="Role summary"><textarea rows={3} className="input" value={job.summary} onChange={(e) => set({ summary: e.target.value })} /></Field></div>
               <div className="sm:col-span-2">
                 <p className="label">Responsibilities</p>

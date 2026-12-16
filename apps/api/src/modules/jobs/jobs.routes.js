@@ -12,6 +12,7 @@ import { withCompanies, isPublic, findJob, sameCompany } from './jobs.service.js
 import { toApplicationDto } from '../applications/applications.service.js';
 import { matchesForApplications, enqueueRescore } from '../matching/matching.service.js';
 import { aiClient } from '../../lib/aiClient.js';
+import { forViewer } from '../../lib/blind.js';
 import { logger } from '../../lib/logger.js';
 
 const router = Router();
@@ -33,6 +34,7 @@ const jobBody = z.object({
   screening: z.array(z.object({ q: str(300).min(3), type: z.enum(['yesno', 'number', 'text']), knockout: z.boolean() })).max(10),
   // The recruiter confirms the (AI-extracted) requirements before the job can be published.
   requirementsConfirmed: z.boolean(),
+  pipelineTemplateId: z.string().max(40).nullable(),
 }).partial();
 
 const listQuery = z.object({
@@ -157,7 +159,7 @@ router.get('/:id/applicants', authorize('applicant.view'), validate({ query: z.o
   if (req.query.stage) filter.stage = { $in: csv(req.query.stage) };
   const apps = await Application.find(filter).sort({ appliedAt: -1 });
   const [{ items, candidates }, matches] = await Promise.all([toApplicationDto.many(apps, { withCandidates: true }), matchesForApplications(apps)]);
-  res.json({ applications: items, candidates, matches });
+  res.json({ ...(await forViewer(req.user, { applications: items, candidates })), matches });
 }));
 
 export default router;

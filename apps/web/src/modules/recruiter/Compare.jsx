@@ -4,7 +4,9 @@ import { CheckCircle2, CircleDashed, XCircle, X, Plus } from 'lucide-react';
 import { useApplicants, useMyJobs } from './helpers';
 import { Card, Select, Avatar, AIPanel, PageHeader, Bar, Badge } from '../../components/ui';
 import { MatchPill } from '../../components/ai/Match';
-import { RecBadge } from './shared';
+import { useQuery } from '@tanstack/react-query';
+import { api, isLive } from '../../api';
+import { RecBadge, fromServerEvaluation, useBlind } from './shared';
 import { pkr } from '../../lib/format';
 
 export default function Compare() {
@@ -15,6 +17,11 @@ export default function Compare() {
   const [ids, setIds] = useState(() => params.get('ids')?.split(',') || all.slice(0, 3).map((x) => x.app.id));
   const picked = ids.map((id) => all.find((x) => x.app.id === id)).filter(Boolean);
   const job = jobs.find((j) => j.id === jobId);
+  const [blind] = useBlind();
+  // Live: the server's cited evaluations for the picked applicants (cached per profile and job version).
+  const cmpQ = useQuery({ queryKey: ['compare', jobId, picked.map((x) => x.app.id).join()], queryFn: () => api.jobs.compare(jobId, picked.map((x) => x.app.id)), enabled: isLive('pipeline') && picked.length >= 2, retry: false });
+  const evOf = (x) => { const e = cmpQ.data?.evaluations?.[x.app.id]; return e ? { ...fromServerEvaluation(e), match: x.ev.match } : x.ev; };
+  if (!job) return <p>Job not found.</p>;
   const icon = { match: <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-600" />, related: <CircleDashed className="mx-auto h-4 w-4 text-amber-500" />, missing: <XCircle className="mx-auto h-4 w-4 text-rose-400" /> };
   const best = [...picked].sort((a, b) => b.ev.match.total - a.ev.match.total);
   const Row = ({ label, children, sub }) => <tr className="border-t border-ink-100"><td className="w-44 px-4 py-2.5 text-xs font-medium text-ink-500">{label}{sub && <span className="block font-normal text-ink-400">{sub}</span>}</td>{children}</tr>;
@@ -32,7 +39,7 @@ export default function Compare() {
         <table className="w-full min-w-[720px]">
           <thead><tr><th className="w-44" />{picked.map((x) => (
             <th key={x.app.id} className="px-4 py-4 text-left align-top">
-              <div className="flex items-start gap-2"><Avatar name={x.cand.name} size="sm" /><div className="min-w-0 flex-1"><Link to={`/recruiter/candidates/${x.app.id}`} className="block truncate text-sm font-semibold hover:text-brand-700">{x.cand.name}</Link><p className="truncate text-xs font-normal text-ink-500">{x.cand.headline.split('·')[0]}</p></div><button onClick={() => setIds(ids.filter((i) => i !== x.app.id))} className="text-ink-400 hover:text-ink-700"><X className="h-4 w-4" /></button></div>
+              <div className="flex items-start gap-2">{blind || x.cand.blind ? <div className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-200 text-xs text-ink-500">?</div> : <Avatar name={x.cand.name} size="sm" />}<div className="min-w-0 flex-1"><Link to={`/recruiter/candidates/${x.app.id}`} className="block truncate text-sm font-semibold hover:text-brand-700">{x.cand.name}</Link><p className="truncate text-xs font-normal text-ink-500">{x.cand.headline.split('·')[0]}</p></div><button onClick={() => setIds(ids.filter((i) => i !== x.app.id))} className="text-ink-400 hover:text-ink-700"><X className="h-4 w-4" /></button></div>
             </th>
           ))}{picked.length < 4 && <th className="px-4 py-4 text-left align-top"><select className="input w-44 text-xs" value="" onChange={(e) => e.target.value && setIds([...ids, e.target.value])}><option value="">+ Add candidate</option>{all.filter((x) => !ids.includes(x.app.id)).map((x) => <option key={x.app.id} value={x.app.id}>{x.cand.name} ({x.ev.match.total}%)</option>)}</select></th>}</tr></thead>
           <tbody>
@@ -47,9 +54,9 @@ export default function Compare() {
               <Row key={s} label={s} sub={job.requirements.mustHave.includes(s) ? 'Must-have' : 'Nice-to-have'}>{picked.map((x) => <td key={x.app.id} className="px-4 py-2 text-center">{icon[x.ev.match.skills.find((k) => k.skill === s).status]}</td>)}</Row>
             ))}
             <tr className="border-t-2 border-ink-200"><td colSpan={5} className="px-4 pt-4 text-xs font-semibold uppercase tracking-wide text-ink-500">AI evaluation</td></tr>
-            <Row label="Top strength">{picked.map((x) => <td key={x.app.id} className="px-4 py-2.5 text-xs text-ink-700">{x.ev.strengths[0]?.text}</td>)}</Row>
-            <Row label="Main gap">{picked.map((x) => <td key={x.app.id} className="px-4 py-2.5 text-xs text-ink-700">{x.ev.weaknesses[0]?.text || '—'}</td>)}</Row>
-            <Row label="Recommendation">{picked.map((x) => <td key={x.app.id} className="px-4 py-2.5"><RecBadge rec={x.ev.recommendation} /></td>)}</Row>
+            <Row label="Top strength">{picked.map((x) => <td key={x.app.id} className="px-4 py-2.5 text-xs text-ink-700">{evOf(x).strengths[0]?.text}</td>)}</Row>
+            <Row label="Main gap">{picked.map((x) => <td key={x.app.id} className="px-4 py-2.5 text-xs text-ink-700">{evOf(x).weaknesses[0]?.text || '—'}</td>)}</Row>
+            <Row label="Recommendation">{picked.map((x) => <td key={x.app.id} className="px-4 py-2.5"><RecBadge rec={evOf(x).recommendation} /></td>)}</Row>
           </tbody>
         </table>
       </Card>

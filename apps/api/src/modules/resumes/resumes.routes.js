@@ -14,6 +14,7 @@ import { profilePatch, applyProfilePatch } from '../profiles/profiles.routes.js'
 import { findApplication } from '../applications/applications.service.js';
 import { findJob, sameCompany } from '../jobs/jobs.service.js';
 import { toResumeDto, enqueueParse } from './resumes.service.js';
+import { isBlind } from '../../lib/blind.js';
 
 const router = Router();
 const MAX_VERSIONS = 10;
@@ -116,6 +117,11 @@ export const applicationResume = asyncHandler(async (req, res) => {
     || await Resume.findOne({ userId: app.candidateId, name: app.resumeName })
     || await Resume.findOne({ userId: app.candidateId, isDefault: true });
   if (!resume) return res.json({ resume: null, url: null });
+  const dto = toResumeDto(resume, { full: true });
+  // Blind review: the original file and the parsed contact details show who the candidate is, so they're withheld.
+  if (await isBlind(req.user)) {
+    return res.json({ resume: { ...dto, name: 'Resume (hidden in blind review)', parsed: dto.parsed && { ...dto.parsed, contact: { name: null, email: null, phone: null, location: null, links: [] } } }, url: null, blind: true });
+  }
   const file = resume.fileId && await File.findById(resume.fileId);
-  res.json({ resume: toResumeDto(resume, { full: true }), url: file ? await storage.signedUrl(String(file._id), file.storageKey) : null });
+  res.json({ resume: dto, url: file ? await storage.signedUrl(String(file._id), file.storageKey) : null });
 });

@@ -12,3 +12,4 @@ export { UnmappedSkill } from './UnmappedSkill.js';
 export { Notification } from './Notification.js';
 export { Resume } from './Resume.js';
 export { MatchResult } from './MatchResult.js';
+export { Note, FeedbackEvent, Evaluation } from './Collaboration.js';

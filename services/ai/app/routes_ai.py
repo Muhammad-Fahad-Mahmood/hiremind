@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 from app.config import get_settings
 from app.embeddings import cosine, get_embedder
+from app.evaluation.evaluate import EVAL_VERSION, evaluate
 from app.jd.bias import check
 from app.jd.generate import generate_jd
 from app.jd.parse import parse_jd
@@ -134,3 +135,45 @@ class JDCheckIn(BaseModel):
 @router.post("/jd/check")
 def jd_check(body: JDCheckIn):
     return check(body.title, body.summary, body.responsibilities, body.mustHave, body.salaryMin)
+
+
+class EvaluateIn(BaseModel):
+    candidate: Candidate
+    job: Job
+    match: dict | None = None  # the cached C4 result, so the evaluation agrees with the score shown
+    today: date | None = None
+
+
+@router.post("/evaluate")
+def evaluate_candidate(body: EvaluateIn):
+    """Cited evaluation (C5) of one candidate for one job. Advice only: never changes an application."""
+    return evaluate(body.candidate.model_dump(), body.job.model_dump(), _gateway(), body.today, body.match)
+
+
+class RankIn(BaseModel):
+    candidates: list[Candidate] = Field(max_length=2000)
+    job: Job
+    today: date | None = None
+
+
+@router.post("/match/rank")
+def rank(body: RankIn):
+    """Scores every candidate for one job and returns them best first, with tiers and a screening summary."""
+    job = body.job.model_dump()
+    rows = [{"candidateId": c.id, "match": match(c.model_dump(), job, body.today)} for c in body.candidates]
+    rows.sort(key=lambda r: (-r["match"]["total"], -len(r["match"]["matched"]), r["candidateId"]))
+    for i, r in enumerate(rows, 1):
+        r["rank"] = i
+    return {"results": rows, "summary": screening_summary([r["match"] for r in rows], job), "engineVersion": ENGINE_VERSION, "evalVersion": EVAL_VERSION}
+
+
+def screening_summary(matches: list[dict], job: dict) -> dict:
+    """What a recruiter sees above the ranked list: tier counts, the most common gaps, coverage of each must-have."""
+    tiers = {t: sum(1 for m in matches if m["tier"] == t) for t in ("Strong", "Possible", "Weak")}
+    must = job["requirements"].get("mustHave", [])
+    coverage = {s: sum(1 for m in matches if s not in m["missingMust"]) for s in must}
+    gaps = sorted(((s, len(matches) - n) for s, n in coverage.items() if len(matches) - n), key=lambda x: -x[1])[:3]
+    n = len(matches)
+    text = (f"{n} applicant{'s' if n != 1 else ''}: {tiers['Strong']} strong, {tiers['Possible']} possible, {tiers['Weak']} weaker fits."
+            + (f" Most common gap: {gaps[0][0]} ({gaps[0][1]} of {n})." if gaps else " Every applicant covers all must-have skills.") if n else "No applicants yet.")
+    return {"total": n, "tiers": tiers, "coverage": coverage, "topGaps": [{"skill": s, "missing": k} for s, k in gaps], "text": text}

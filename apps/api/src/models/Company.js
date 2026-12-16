@@ -14,6 +14,12 @@ const companySchema = new mongoose.Schema({
   techStack: [String],
   rating: Number,
   plan: { type: String, enum: ['Free', 'Starter', 'Growth', 'Enterprise'], default: 'Free' },
+  // Recruiter workspace settings: pipeline templates (custom stages) and the blind-review default.
+  settings: {
+    blindByDefault: { type: Boolean, default: false },
+    defaultTemplateId: { type: String, default: 'standard' },
+    pipelineTemplates: [{ _id: false, id: String, name: String, stages: [{ _id: false, key: String, label: String, base: String }] }],
+  },
   verification: {
     status: { type: String, enum: ['unverified', 'pending', 'verified', 'rejected'], default: 'unverified' },
     riskScore: Number,

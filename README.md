@@ -106,3 +106,4 @@ can override the default. Each phase switches more modules to live.
 | Phase 3 | jobs (search, detail, create/publish), applications (apply, withdraw, stage moves), saved jobs, live notifications |
 | Phase 4 | resumes: upload, live parsing progress, review and confirm into the profile, download; recruiter resume tab |
 | Phase 5 | match scores from the AI service (cached, re-scored on edits); job editor AI: paste-a-JD extraction, Generate with AI, bias check, talent pool preview |
+| Phase 6 | recruiter AI: ranked applicants with screening summary, cited evaluations, compare; team notes with @mentions and activity; company pipeline stages; server-side blind review. Pages still on demo data show a “Demo page” note |
