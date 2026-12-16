@@ -111,3 +111,16 @@ test('protected-attribute candidate search is blocked', async ({ page }) => {
   await box.press('Enter');
   await expect(page.getByText('Search blocked')).toBeVisible();
 });
+
+test('a recruiter at another company can’t open Nexora’s candidates, applicants or jobs', async ({ page }) => {
+  await signIn(page, 'sobia.karim@datavine.example.com');
+  await expect(page).toHaveURL(/#\/recruiter/);
+  await go(page, '/recruiter/candidates/app-1004');
+  await expect(page.locator('main')).toContainText('Application not found.');
+  await go(page, '/recruiter/jobs/job-101');
+  await expect(page.locator('main')).toContainText('Job not found.');
+  await go(page, '/recruiter/jobs/job-101/edit');
+  await expect(page.locator('main')).toContainText('Job not found.');
+  await go(page, '/recruiter/jobs/new');
+  await expect(page.getByLabel('Job title')).toBeVisible(); // creating a job still works
+});

@@ -5,8 +5,10 @@ import { companyOf } from './lookup';
 
 // All open jobs scored for the logged-in student (recommendation retrieval + re-rank, C7).
 export function useStudentMatches() {
-  const { me, jobs } = useApp();
-  return useMemo(() => jobs.filter((j) => j.status === 'Open').map((job) => ({ job, company: companyOf(job), match: matchCandidateToJob(me, job) })).sort((a, b) => b.match.total - a.match.total), [me, jobs]);
+  const { me, jobs, matchesRev } = useApp();
+  // matchesRev: re-score when server scores arrive (matchCandidateToJob returns the server's score when it has one)
+   
+  return useMemo(() => jobs.filter((j) => j.status === 'Open').map((job) => ({ job, company: companyOf(job), match: matchCandidateToJob(me, job) })).sort((a, b) => b.match.total - a.match.total), [me, jobs, matchesRev]);
 }
 
 // Skill gap analysis: which missing skills would unlock the most near-miss jobs.

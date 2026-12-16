@@ -10,6 +10,9 @@ import { pageResult } from '../../lib/paginate.js';
 import { badRequest, forbidden, notFound } from '../../lib/errors.js';
 import { withCompanies, isPublic, findJob, sameCompany } from './jobs.service.js';
 import { toApplicationDto } from '../applications/applications.service.js';
+import { matchesForApplications, enqueueRescore } from '../matching/matching.service.js';
+import { aiClient } from '../../lib/aiClient.js';
+import { logger } from '../../lib/logger.js';
 
 const router = Router();
 router.use(authenticate);
@@ -28,6 +31,8 @@ const jobBody = z.object({
   }),
   weights: z.object({ skills: z.number().min(0).max(100), semantic: z.number().min(0).max(100), experience: z.number().min(0).max(100), education: z.number().min(0).max(100), constraints: z.number().min(0).max(100) }),
   screening: z.array(z.object({ q: str(300).min(3), type: z.enum(['yesno', 'number', 'text']), knockout: z.boolean() })).max(10),
+  // The recruiter confirms the (AI-extracted) requirements before the job can be published.
+  requirementsConfirmed: z.boolean(),
 }).partial();
 
 const listQuery = z.object({
@@ -74,7 +79,9 @@ router.get('/:id', asyncHandler(async (req, res) => {
 }));
 
 router.post('/', authorize('job.create'), validate({ body: jobBody.required({ title: true }) }), asyncHandler(async (req, res) => {
-  const job = await Job.create({ ...req.body, deadline: req.body.deadline || undefined, companyId: req.user.companyId, status: 'Draft', recruiter: req.body.recruiter || req.user.name });
+  const { requirementsConfirmed, ...fields } = req.body;
+  const job = await Job.create({ ...fields, deadline: fields.deadline || undefined, companyId: req.user.companyId, status: 'Draft', recruiter: fields.recruiter || req.user.name });
+  if (requirementsConfirmed) { job.set('requirements.confirmedAt', new Date()); await job.save(); }
   await audit(req, 'job.create', { targetType: 'job', targetId: job._id, target: job.title });
   const [dto] = await withCompanies([job]);
   res.status(201).json({ job: dto });
@@ -85,9 +92,18 @@ router.patch('/:id', authorize('job.create'), validate({ body: jobBody }), async
   if (!sameCompany(req.user, job)) throw notFound('Job not found');
   if (job.status === 'Closed') throw badRequest('Closed jobs can’t be edited. Duplicate it to post again.');
   if (job.status === 'Open' && req.body.requirements?.mustHave && !req.body.requirements.mustHave.length) throw badRequest('An open job needs at least one must-have skill.');
-  Object.assign(job, { ...req.body, ...(req.body.deadline !== undefined ? { deadline: req.body.deadline || undefined } : {}) });
+  const { requirementsConfirmed, ...fields } = req.body;
+  const reqKey = (r) => JSON.stringify(['mustHave', 'niceToHave', 'minYears', 'educationLevel', 'educationFields'].map((k) => r?.[k] ?? null));
+  const before = reqKey(job.requirements);
+  const confirmedAt = job.requirements?.confirmedAt;
+  Object.assign(job, { ...fields, ...(fields.deadline !== undefined ? { deadline: fields.deadline || undefined } : {}) });
+  const changed = !!fields.requirements && reqKey(fields.requirements) !== before;
+  if (!changed && confirmedAt) job.set('requirements.confirmedAt', confirmedAt); // a PATCH replacing requirements as-is keeps the confirmation
+  if (requirementsConfirmed) job.set('requirements.confirmedAt', new Date());
+  else if (changed || requirementsConfirmed === false) job.set('requirements.confirmedAt', undefined); // changed requirements need confirming again
   job.version += 1;
   await job.save();
+  await enqueueRescore({ jobId: String(job._id) });
   const [dto] = await withCompanies([job]);
   res.json({ job: dto });
 }));
@@ -103,13 +119,22 @@ router.post('/:id/status', authorize('job.publish'), validate({ body: z.object({
     const company = await Company.findById(job.companyId);
     if (company?.verification?.status !== 'verified') throw forbidden('Your company must be verified before you can publish jobs. Submit verification documents in Company settings.');
     if (!job.requirements?.mustHave?.length) throw badRequest('Add at least one must-have skill before publishing.');
+    if (!job.requirements.confirmedAt) throw badRequest('Review and confirm the requirements in the job editor before publishing.');
+    // Discriminatory wording (gender, age, religion…) can't be published. If the AI service is down this check is skipped.
+    try {
+      const q = await aiClient.call('/v1/jd/check', { method: 'POST', body: { title: job.title, summary: job.summary || '', responsibilities: job.responsibilities || [] }, timeoutMs: 5000 });
+      if (q.blocked) throw badRequest(`Remove discriminatory wording before publishing: ${q.bias.filter((b) => b.severity === 'block').map((b) => `“${b.word}”`).join(', ')}.`);
+    } catch (err) {
+      if (err.status === 400 || err.code === 'BAD_REQUEST') throw err;
+      logger.warn({ err: err.message }, 'Bias check unavailable at publish');
+    }
     if (job.deadline && job.deadline < new Date(new Date().toDateString())) throw badRequest('The application deadline has passed. Choose a new deadline first.');
     if (!job.postedAt) job.postedAt = new Date();
-    job.requirements.confirmedAt ||= new Date();
   }
   const from = job.status;
   job.status = status;
   await job.save();
+  if (status === 'Open') await enqueueRescore({ jobId: String(job._id) });
   await audit(req, `job.${status === 'Open' ? (from === 'Draft' ? 'publish' : 'reopen') : status.toLowerCase()}`, { targetType: 'job', targetId: job._id, target: job.title, meta: { from, to: status } });
   const [dto] = await withCompanies([job]);
   res.json({ job: dto });
@@ -131,8 +156,8 @@ router.get('/:id/applicants', authorize('applicant.view'), validate({ query: z.o
   const filter = { jobId: job._id };
   if (req.query.stage) filter.stage = { $in: csv(req.query.stage) };
   const apps = await Application.find(filter).sort({ appliedAt: -1 });
-  const { items, candidates } = await toApplicationDto.many(apps, { withCandidates: true });
-  res.json({ applications: items, candidates });
+  const [{ items, candidates }, matches] = await Promise.all([toApplicationDto.many(apps, { withCandidates: true }), matchesForApplications(apps)]);
+  res.json({ applications: items, candidates, matches });
 }));
 
 export default router;

@@ -37,7 +37,7 @@ export const api = {
       tasks.push(live.jobs.mine().then(({ jobs }) => { data.liveJobs = jobs; }));
     }
     if (role === 'recruiter' && isLive('applications') && user.permissions?.includes('applicant.view')) {
-      tasks.push(live.applications.company().then((r) => { data.liveApplications = r.applications; data.applicantProfiles = r.candidates; }));
+      tasks.push(live.applications.company().then((r) => { data.liveApplications = r.applications; data.applicantProfiles = r.candidates; data.applicantMatches = r.matches || {}; }));
     }
     if (isLive('notifications')) {
       tasks.push(live.notifications.list().then(({ notifications }) => { data.notifications = { ...data.notifications, [role]: notifications }; }));

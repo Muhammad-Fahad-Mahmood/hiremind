@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { CURRENT_STUDENT_ID } from '../data/candidates';
 import { api, isLive } from '../api';
 import { connectRealtime } from '../api/realtime';
+import { registerServerMatches } from '../lib/matching';
 import { useAuth } from '../auth/AuthProvider';
 import { TODAY } from '../lib/format';
 
@@ -15,7 +16,7 @@ const uid = (p) => `${p}-${++seq}`;
 // Writes go through the API when a module is live: the store updates optimistically, then takes the server's
 // result, or rolls back and shows the server's message if the request fails.
 const upsert = (list, item, matchId = item.id) => (list.some((x) => x.id === matchId) ? list.map((x) => (x.id === matchId ? item : x)) : [item, ...list]);
-const JOB_FIELDS = ['title', 'department', 'location', 'workMode', 'type', 'seniority', 'salary', 'openings', 'deadline', 'hiringManager', 'recruiter', 'summary', 'responsibilities', 'focus', 'requirements', 'weights', 'screening'];
+const JOB_FIELDS = ['title', 'department', 'location', 'workMode', 'type', 'seniority', 'salary', 'openings', 'deadline', 'hiringManager', 'recruiter', 'summary', 'responsibilities', 'focus', 'requirements', 'weights', 'screening', 'requirementsConfirmed'];
 const jobBody = (job) => Object.fromEntries(JOB_FIELDS.filter((k) => job[k] !== undefined).map((k) => [k, k === 'salary' ? { min: +job.salary.min || 0, max: +job.salary.max || 0 } : k === 'deadline' ? job.deadline || null : job[k]]));
 
 export function AppProvider({ children, user }) {
@@ -40,6 +41,7 @@ export function AppProvider({ children, user }) {
   const [toasts, setToasts] = useState([]);
   const [status, setStatus] = useState({ ready: false, error: null });
   const [meId, setMeId] = useState(CURRENT_STUDENT_ID);
+  const [matchesRev, setMatchesRev] = useState(0); // bumps when server match scores arrive, so pages re-render
 
   // Load initial data through the API layer (mock adapter until each module goes live).
   useEffect(() => {
@@ -54,6 +56,11 @@ export function AppProvider({ children, user }) {
       setVerifications(d.verifications.map((v) => ({ ...v, decision: null })));
       setModeration(d.moderation.map((m) => ({ ...m, decision: null })));
       setStatus({ ready: true, error: null });
+      // Recruiters: applicant scores come with the applications list.
+      if (d.applicantMatches) {
+        registerServerMatches(d.liveApplications.map((a) => ({ match: d.applicantMatches[a.id], cand: d.candidates.find((c) => c.id === a.candidateId), job: d.jobs.find((j) => j.id === a.jobId) })).filter((x) => x.cand && x.job));
+        setMatchesRev((r) => r + 1);
+      }
     }).catch((e) => !cancelled && setStatus({ ready: false, error: e.message }));
     return () => { cancelled = true; };
   }, []);
@@ -67,11 +74,22 @@ export function AppProvider({ children, user }) {
   // Live updates: new notifications and application changes arrive over the socket.
   const appsRef = useRef(applications); appsRef.current = applications;
   const candsRef = useRef(candidates); candsRef.current = candidates;
+  const profileQueue = useRef(Promise.resolve());
   useEffect(() => {
     if (!status.ready || !user || !(isLive('notifications') || isLive('applications') || isLive('resumes')) || auth?.status !== 'authed') return undefined;
     return connectRealtime({
       'resume.progress': (p) => setResumes((l) => l.map((r) => (r.id === p.resumeId ? { ...r, step: p.step, ...(p.state ? { state: p.state } : {}), ...(p.error ? { error: p.error } : {}) } : r))),
       resume: (r) => setResumes((l) => upsert(l, r)),
+      'matches.updated': async (e) => {
+        if (e.scope === 'me') { refreshMatches(); return; }
+        if (e.scope === 'job' && e.jobId) {
+          const r = await api.jobs.applicants(e.jobId).catch(() => null);
+          if (!r) return;
+          setCandidates((l) => r.candidates.reduce((acc, c) => upsert(acc, c), l));
+          registerServerMatches(r.applications.map((a) => ({ match: r.matches?.[a.id], cand: r.candidates.find((c) => c.id === a.candidateId), job: jobsRef.current.find((j) => j.id === a.jobId) })).filter((x) => x.cand && x.job));
+          setMatchesRev((x) => x + 1);
+        }
+      },
       notification: (n) => setNotifications((all) => (all[role]?.some((x) => x.id === n.id) ? all : { ...all, [role]: [n, ...(all[role] || [])] })),
       application: async (a) => {
         setApplications((list) => upsert(list, a));
@@ -83,6 +101,26 @@ export function AppProvider({ children, user }) {
       },
     });
   }, [status.ready, user, role, auth?.status]);
+
+  // Students: fetch server scores (C4) for every open job; again whenever the profile changes.
+  const liveMatching = isLive('matching') && role === 'student' && !!user;
+  const meRef = useRef(null);
+  const jobsRef = useRef(jobs); jobsRef.current = jobs;
+  const refreshMatches = useCallback(async () => {
+    if (!liveMatching) return;
+    try {
+      const { matches, profileVersion } = await api.matching.mine();
+      const cand = meRef.current;
+      // Scores computed for an older profile version (edits happened while the request was in flight) are dropped;
+      // the newer version triggers its own refresh.
+      if (!cand || profileVersion !== cand.profileVersion) return;
+      registerServerMatches(matches.map((m) => ({ match: m.match, cand, job: jobsRef.current.find((j) => j.id === m.jobId) })).filter((x) => x.job && x.match && x.job.version === matches.find((y) => y.jobId === x.job.id).jobVersion));
+      setMatchesRev((r) => r + 1);
+    } catch { /* the local formula keeps working */ }
+  }, [liveMatching]);
+  const me = candidates.find((c) => c.id === meId);
+  meRef.current = me;
+  useEffect(() => { if (status.ready && me) refreshMatches(); }, [status.ready, me?.profileVersion, refreshMatches]);  
 
   const fail = (e, rollback) => { rollback?.(); toast(e.message || 'Something went wrong', 'bad'); throw e; };
   const liveApps = isLive('applications') && !!user;
@@ -184,19 +222,33 @@ export function AppProvider({ children, user }) {
     },
     submitScorecard(intId, card) { setInterviews((l) => l.map((i) => (i.id === intId ? { ...i, status: 'Completed', scorecards: [...(i.scorecards || []), card] } : i))); },
     // Live profiles: saves through the API (skills get normalized there) and returns the server's result.
-    async updateCandidate(id, patch) {
+    // Profile saves run one at a time, each built from the latest saved profile, so quick successive edits
+    // (e.g. adding several skills) never overwrite each other. `patch` may be a function of the current profile.
+    updateCandidate(id, patch) {
+      const resolve = (c) => (typeof patch === 'function' ? patch(c) : patch);
       if (isLive('profiles') && id === meId) {
-        const prev = candidates;
-        setCandidates((l) => l.map((c) => (c.id === id ? { ...c, ...patch } : c)));
-        try {
-          const r = await api.profiles.update(patch);
-          setCandidates((l) => l.map((c) => (c.id === id ? r.profile : c)));
-          return r;
-        } catch (e) { setCandidates(prev); toast(e.message, 'bad'); throw e; }
+        const run = profileQueue.current.then(async () => {
+          const current = candsRef.current.find((c) => c.id === id);
+          const body = resolve(current);
+          setCandidates((l) => l.map((c) => (c.id === id ? { ...c, ...body } : c)));
+          try {
+            const r = await api.profiles.update(body);
+            candsRef.current = candsRef.current.map((c) => (c.id === id ? r.profile : c)); // next queued save builds on this
+            setCandidates((l) => l.map((c) => (c.id === id ? r.profile : c)));
+            return r;
+          } catch (e) {
+            setCandidates((l) => l.map((c) => (c.id === id ? current : c)));
+            toast(e.message, 'bad');
+            throw e;
+          }
+        });
+        profileQueue.current = run.catch(() => {});
+        return run;
       }
-      setCandidates((l) => l.map((c) => (c.id === id ? { ...c, ...patch } : c)));
-      return null;
+      setCandidates((l) => l.map((c) => (c.id === id ? { ...c, ...resolve(c) } : c)));
+      return Promise.resolve(null);
     },
+
     addResume(r) { setResumes((l) => [r, ...l.map((x) => (r.isDefault ? { ...x, isDefault: false } : x))]); },
     // Live resumes: upload starts background parsing; progress and the result arrive over the socket.
     async uploadResume(file) {
@@ -237,9 +289,9 @@ export function AppProvider({ children, user }) {
 
   const value = useMemo(() => ({
     candidates, jobs, applications, interviews, notes, notifications, threads, savedJobIds, resumes, tickets,
-    students, recruiters, verifications, moderation, riskFlags, complaints, toasts, me: candidates.find((c) => c.id === meId), meId, user, company: auth?.company || null, myCompanyId: auth?.company ? (auth.company.legacyId || auth.company.id) : 'comp-001', ...actions,
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [candidates, jobs, applications, interviews, notes, notifications, threads, savedJobIds, resumes, tickets, students, recruiters, verifications, moderation, riskFlags, complaints, toasts, meId, user, auth?.company]);
+    students, recruiters, verifications, moderation, riskFlags, complaints, toasts, me, meId, user, matchesRev, company: auth?.company || null, myCompanyId: auth?.company ? (auth.company.legacyId || auth.company.id) : 'comp-001', ...actions,
+   
+  }), [candidates, jobs, applications, interviews, notes, notifications, threads, savedJobIds, resumes, tickets, students, recruiters, verifications, moderation, riskFlags, complaints, toasts, meId, user, auth?.company, matchesRev]);
 
   if (!status.ready) return <BootScreen error={status.error} />;
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -52,7 +52,7 @@ function LiveResumes() {
     if (!active) return;
     if (active.state === 'parsed') { setActiveId(null); openReview(active.id); }
     if (active.state === 'failed') setActiveId(null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [active?.state]);
 
   const start = async (file) => {

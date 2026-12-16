@@ -51,7 +51,7 @@ export default function Jobs() {
                       ...(j.status === 'Closed' ? [] : [j.status === 'Open'
                         ? { label: 'Pause', icon: Pause, onClick: () => setJobStatus(j.id, 'Paused').then(() => toast('Job paused — hidden from search')).catch(() => {}) }
                         : { label: j.status === 'Draft' ? 'Publish' : 'Reopen', icon: Play, onClick: () => setJobStatus(j.id, 'Open').then(() => toast('Job is live')).catch(() => {}) }]),
-                      { label: 'Duplicate', icon: Copy, onClick: () => saveJob({ ...j, id: newJobId(), title: `${j.title} (copy)`, status: 'Draft', posted: null }).then(() => toast('Draft copy created')).catch(() => {}) },
+                      { label: 'Duplicate', icon: Copy, onClick: () => saveJob({ ...j, id: newJobId(), title: `${j.title} (copy)`, status: 'Draft', posted: null, requirementsConfirmed: false }).then(() => toast('Draft copy created')).catch(() => {}) },
                       ...(j.status === 'Closed' ? [] : ['-', { label: 'Close job', icon: XCircle, danger: true, onClick: () => setClosing(j) }]),
                     ]} />
                   </Td>

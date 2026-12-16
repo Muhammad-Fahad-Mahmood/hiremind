@@ -5,6 +5,7 @@ import { authenticate, authorize } from '../../middleware/auth.js';
 import { Job, Application } from '../../models/index.js';
 import { withCompanies } from './jobs.service.js';
 import { toApplicationDto } from '../applications/applications.service.js';
+import { matchesForApplications } from '../matching/matching.service.js';
 
 const router = Router();
 // Mounted in front of the company routes, so authenticate per route: the public invitation routes must stay public.
@@ -19,8 +20,8 @@ router.get('/me/jobs', authenticate, authorize('company.view'), asyncHandler(asy
 router.get('/me/applications', authenticate, authorize('applicant.view'), asyncHandler(async (req, res) => {
   const jobIds = (await Job.find({ companyId: req.user.companyId }).select('_id')).map((j) => j._id);
   const apps = await Application.find({ jobId: { $in: jobIds } }).sort({ appliedAt: -1 });
-  const { items, candidates } = await toApplicationDto.many(apps, { withCandidates: true });
-  res.json({ applications: items, candidates });
+  const [{ items, candidates }, matches] = await Promise.all([toApplicationDto.many(apps, { withCandidates: true }), matchesForApplications(apps)]);
+  res.json({ applications: items, candidates, matches });
 }));
 
 export default router;

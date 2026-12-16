@@ -12,7 +12,7 @@ import { cx, fmtDate, salaryRange, daysAgo } from '../../lib/format';
 export default function JobApplicants() {
   const { id } = useParams();
   const nav = useNavigate();
-  const { jobs, moveApplication, toast } = useApp();
+  const { jobs, moveApplication, toast, myCompanyId } = useApp();
   const job = jobs.find((j) => j.id === id);
   const all = useApplicants(id);
   const [tab, setTab] = useState('ranked');
@@ -27,7 +27,7 @@ export default function JobApplicants() {
   const list = useMemo(() => all.filter((x) => (tier === 'All' || x.ev.match.tier === tier)
     && (stage === 'All' || (stage === 'Active' ? x.app.stage !== 'Rejected' : x.app.stage === stage))
     && (!q || `${x.cand.name} ${x.cand.skills.join(' ')}`.toLowerCase().includes(q.toLowerCase()))), [all, tier, stage, q]);
-  if (!job) return <p>Job not found.</p>;
+  if (!job || job.companyId !== myCompanyId) return <p>Job not found.</p>;
   const counts = ['Strong', 'Possible', 'Weak'].map((t) => all.filter((x) => x.ev.match.tier === t).length);
   const gapCounts = {}; all.forEach((x) => x.ev.match.missingMust.forEach((s) => { gapCounts[s] = (gapCounts[s] || 0) + 1; }));
   const topGaps = Object.entries(gapCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);

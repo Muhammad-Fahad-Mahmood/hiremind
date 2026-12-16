@@ -16,7 +16,7 @@ export function toJobDto(job, company, extra = {}) {
       educationLevel: job.requirements?.educationLevel || '', educationFields: job.requirements?.educationFields || [],
     },
     weights: job.weights?.skills != null ? job.weights : { skills: 40, semantic: 25, experience: 20, education: 10, constraints: 5 },
-    screening: job.screening || [], version: job.version, updatedAt: job.updatedAt, ...extra,
+    screening: job.screening || [], version: job.version, updatedAt: job.updatedAt, requirementsConfirmed: !!job.requirements?.confirmedAt, ...extra,
   };
 }
 

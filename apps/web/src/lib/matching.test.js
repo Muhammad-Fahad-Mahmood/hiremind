@@ -37,7 +37,26 @@ describe('explainable matching (reference implementation)', () => {
   it('flags overqualification for internships', () => {
     expect(matchCandidateToJob(cand('cand-001'), job('job-207')).overqualified).toBe(true);
   });
-  // Known weaknesses, to fix when the engine moves to the AI service in Phase 5:
-  it.todo('a candidate missing half the must-have skills should never reach the Possible tier (Sara Malik scores 65 today)');
-  it.todo('an overqualified match should not land in the Strong tier (Ayesha vs the internship scores 85 today)');
+  // The two weaknesses found in the prototype, fixed in Phase 5 (same rules in the AI service):
+  it('a candidate missing half or more of the must-have skills never reaches the Possible tier', () => {
+    for (const c of candidates) for (const j of jobs) {
+      const m = matchCandidateToJob(c, j);
+      if (j.requirements.mustHave.length && m.missingMust.length * 2 >= j.requirements.mustHave.length) expect(m.tier).toBe('Weak');
+    }
+  });
+  it('an overqualified match never lands in the Strong tier', () => {
+    const m = matchCandidateToJob(cand('cand-001'), job('job-207'));
+    expect(m.overqualified).toBe(true);
+    expect(m.total).toBe(79);
+    expect(m.cap).toMatch(/overqualified/);
+  });
+  it('uses a score from the server when one is registered for the same profile and job versions', async () => {
+    const { registerServerMatches, clearServerMatches } = await import('./matching.js');
+    const c = { ...cand('cand-001'), profileVersion: 3 };
+    const j = { ...job('job-101'), version: 2 };
+    registerServerMatches([{ cand: c, job: j, match: { total: 42, tier: 'Weak', from: 'server' } }]);
+    expect(matchCandidateToJob(c, j).from).toBe('server');
+    expect(matchCandidateToJob({ ...c, profileVersion: 4 }, j).from).toBeUndefined(); // stale: profile changed
+    clearServerMatches();
+  });
 });
