@@ -16,6 +16,10 @@ jobs:
       - run: npm run lint -w @hiremind/api
       - run: npm test -w @hiremind/api
         env: { MONGODB_URI_TEST: "mongodb://localhost:27017/hiremind_test" }
+      # Phase 11: frequent queries must use an index and not sort in memory (needs real MongoDB, not FerretDB)
+      - run: node src/scripts/explain.js --check | tee -a "$GITHUB_STEP_SUMMARY"
+        working-directory: apps/api
+        env: { MONGODB_URI: "mongodb://localhost:27017/hiremind_explain" }
 
   ai:
     runs-on: ubuntu-latest

@@ -45,6 +45,7 @@ const interviewSchema = new mongoose.Schema({
   createdBy: { type: ObjectId, ref: 'User' },
   seedKey: { type: String, index: true, sparse: true },
 }, { timestamps: true });
+interviewSchema.index({ companyId: 1, startsAt: 1 }); // a company's calendar (Phase 11: explain)
 export const Interview = mongoose.model('Interview', interviewSchema);
 
 // Messages: one thread per company × candidate. Recruiters start threads; students reply.
@@ -60,6 +61,7 @@ const threadSchema = new mongoose.Schema({
   seedKey: { type: String, index: true, sparse: true },
 }, { timestamps: true });
 threadSchema.index({ companyId: 1, candidateId: 1 }, { unique: true });
+
 export const Thread = mongoose.model('Thread', threadSchema);
 
 const messageSchema = new mongoose.Schema({
@@ -70,6 +72,7 @@ const messageSchema = new mongoose.Schema({
   text: { type: String, required: true, maxlength: 5000 },
   aiDrafted: { type: Boolean, default: false },
 }, { timestamps: true });
+messageSchema.index({ threadId: 1, createdAt: 1 }); // a conversation in order, no in-memory sort
 export const Message = mongoose.model('Message', messageSchema);
 
 // Company email templates with {{first_name}}-style placeholders.

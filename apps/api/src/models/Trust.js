@@ -31,6 +31,7 @@ const riskFlagSchema = new mongoose.Schema({
   dedupeKey: { type: String, index: true }, // one open flag per subject and type
   seedKey: { type: String, index: true, sparse: true },
 }, { timestamps: true });
+riskFlagSchema.index({ status: 1, detectedAt: -1 }); // the open-flags queue, newest first
 export const RiskFlag = mongoose.model('RiskFlag', riskFlagSchema);
 
 const ticketMessageSchema = new mongoose.Schema({
