@@ -18,16 +18,21 @@ services:
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
       S3_ENDPOINT: http://minio:9000
+      RUN_WORKER: "false" # the worker service below runs background jobs
+      STORAGE_DIR: /data/uploads
+    volumes: [uploads:/data/uploads]
     ports: ["4000:4000"]
     depends_on: [ai, redis]
 
   worker:
     build: { context: ., dockerfile: apps/api/Dockerfile }
     command: ["node", "src/worker.js"]
+    volumes: [uploads:/data/uploads]
     env_file: [apps/api/.env]
     environment:
       AI_SERVICE_URL: http://ai:8000
       REDIS_URL: redis://redis:6379
+      STORAGE_DIR: /data/uploads
     depends_on: [api, redis]
 
   ai:
@@ -57,5 +62,6 @@ services:
     volumes: [mongo-data:/data/db]
 
 volumes:
+  uploads:
   minio-data:
   mongo-data:

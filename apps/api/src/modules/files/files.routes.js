@@ -10,21 +10,11 @@ import { storage } from '../../lib/storage.js';
 import { can } from '../../lib/permissions.js';
 import { badRequest, forbidden, notFound } from '../../lib/errors.js';
 import { config } from '../../config.js';
+import { TYPES, ALLOWED, detect } from '../../lib/uploads.js';
 
 const router = Router();
 const MAX = 5 * 1024 * 1024;
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX, files: 1 } });
-
-const TYPES = {
-  pdf: { mime: 'application/pdf', magic: (b) => b.subarray(0, 4).toString() === '%PDF' },
-  docx: { mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', magic: (b) => b[0] === 0x50 && b[1] === 0x4b },
-  png: { mime: 'image/png', magic: (b) => b[0] === 0x89 && b.subarray(1, 4).toString() === 'PNG' },
-  jpg: { mime: 'image/jpeg', magic: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
-};
-const ALLOWED = { resume: ['pdf', 'docx'], 'verification-document': ['pdf', 'png', 'jpg'], avatar: ['png', 'jpg'], attachment: ['pdf', 'docx', 'png', 'jpg'] };
-
-// Checks the real file content (magic bytes), not just the extension or the browser's claimed MIME type.
-const detect = (buffer, allowed) => allowed.find((t) => TYPES[t].magic(buffer));
 
 function canRead(user, file) {
   if (String(file.ownerId) === String(user._id)) return true;

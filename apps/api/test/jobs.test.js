@@ -61,7 +61,7 @@ describe.skipIf(!dbUri)('jobs', () => {
     const published = await api().post(`/api/jobs/${id}/status`).set(auth(owner)).send({ status: 'Open' });
     expect(published.status).toBe(200);
     expect(published.body.job.status).toBe('Open');
-    expect(published.body.job.posted).toBe(new Date().toISOString().slice(0, 10));
+    expect(published.body.job.posted).toBe(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date()));
     expect(await AuditLog.exists({ action: 'job.publish', targetId: (await Job.findById(id))._id.toString() })).toBeTruthy();
     const search = await api().get('/api/jobs?q=Platform Engineer').set(auth(student));
     expect(search.body.items.map((j) => j.id)).toContain(id);

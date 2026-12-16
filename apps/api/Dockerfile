@@ -12,5 +12,8 @@ COPY packages/contracts packages/contracts
 WORKDIR /app/apps/api
 ENV NODE_ENV=production
 EXPOSE 4000
+# Uploaded files (local storage driver), shared with the worker container through a volume
+RUN mkdir -p /data/uploads && chown node /data/uploads
+ENV STORAGE_DIR=/data/uploads
 USER node
 CMD ["node", "src/server.js"]

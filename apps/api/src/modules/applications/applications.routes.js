@@ -10,6 +10,8 @@ import { emitToUser } from '../../lib/realtime.js';
 import { badRequest, conflict, notFound } from '../../lib/errors.js';
 import { findJob, isPublic, sameCompany } from '../jobs/jobs.service.js';
 import { toApplicationDto, findApplication, companyReviewers, companyOf } from './applications.service.js';
+import { applicationResume } from '../resumes/resumes.routes.js';
+import { Resume } from '../../models/index.js';
 
 const router = Router();
 router.use(authenticate);
@@ -33,8 +35,10 @@ router.post('/', authorize('job.apply'), validate({ body: applyBody }), asyncHan
   }
   let app;
   try {
+    const resume = (req.body.resumeName && await Resume.findOne({ userId: req.user._id, name: req.body.resumeName }).sort({ version: -1 }))
+      || await Resume.findOne({ userId: req.user._id, isDefault: true });
     app = await Application.create({
-      jobId: job._id, candidateId: req.user._id, profileId: profile._id, resumeName: req.body.resumeName, answers: req.body.answers,
+      jobId: job._id, candidateId: req.user._id, profileId: profile._id, resumeName: req.body.resumeName || resume?.name || '', resumeId: resume?._id || null, answers: req.body.answers,
       history: [{ stage: 'Applied', at: new Date(), by: req.user.name }],
     });
   } catch (e) {
@@ -57,6 +61,8 @@ router.get('/:id', asyncHandler(async (req, res) => {
   const { items, candidates } = await toApplicationDto.many([app], { withCandidates: !mine });
   res.json({ application: items[0], candidate: candidates?.[0] });
 }));
+
+router.get('/:id/resume', authorize('applicant.view'), applicationResume);
 
 router.post('/:id/withdraw', authorize('job.apply'), asyncHandler(async (req, res) => {
   const app = await findApplication(req.params.id);

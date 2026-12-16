@@ -22,6 +22,7 @@ const applicationSchema = new mongoose.Schema({
   rejectionReason: { type: String, enum: [...REJECTION_REASONS, null], default: null },
   source: { type: String, default: 'Platform' },
   resumeName: String,
+  resumeId: { type: mongoose.Schema.Types.ObjectId, ref: 'Resume', default: null },
   answers: [{ _id: false, q: String, a: String }],
   appliedAt: { type: Date, default: Date.now },
   history: [{ _id: false, stage: String, at: Date, by: String, reason: String }],

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Mail, Phone, MapPin, CalendarPlus, MessageSquare, Check, X, Download, RefreshCw, Copy, Star, Send } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { useApp } from '../../store/AppStore';
+import { api, isLive } from '../../api';
 import { RECRUITER } from './helpers';
 import { Card, CardHeader, Button, Badge, Avatar, Tabs, AIPanel, AITag, Bar, StatusBadge, useAIJob, AIProgress, Modal, Field, Select } from '../../components/ui';
 import { MatchScore, MatchBreakdown, SkillEvidence } from '../../components/ai/Match';
@@ -96,12 +98,7 @@ export default function CandidateProfile() {
 
       {tab === 'parsed' && <ParsedProfile cand={cand} />}
 
-      {tab === 'resume' && (
-        <div>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="flex items-center gap-2 text-sm text-ink-600"><AITag>Highlighted</AITag>Job keywords are highlighted in the resume</p><Button size="sm" icon={Download} onClick={() => toast('Download started (prototype)')}>Download original</Button></div>
-          <div className="rounded-xl bg-ink-100 p-3 sm:p-8"><ResumeDocument cand={cand} highlight={[...job.requirements.mustHave, ...job.requirements.niceToHave]} /></div>
-        </div>
-      )}
+      {tab === 'resume' && <ResumeTab app={app} cand={cand} job={job} />}
 
       {tab === 'kit' && <InterviewKit cand={cand} job={job} />}
 
@@ -219,5 +216,25 @@ export function ScheduleModal({ open, onClose, app, cand, job }) {
         <div className="sm:col-span-2 rounded-lg bg-ai-50 p-3 text-xs text-ai-900"><AITag className="mr-1" />An AI interview kit for this candidate will be attached to the interviewer’s scorecard.</div>
       </div>
     </Modal>
+  );
+}
+
+// The resume this applicant applied with: original file (signed link) and parse details when live.
+function ResumeTab({ app, cand, job }) {
+  const { toast } = useApp();
+  const q = useQuery({ queryKey: ['application-resume', app.id], queryFn: () => api.applications.resume(app.id), enabled: isLive('resumes'), retry: false });
+  const r = q.data?.resume;
+  const download = () => (q.data?.url ? window.open(q.data.url, '_blank', 'noopener') : toast(isLive('resumes') ? 'The original file isn’t available for this demo application.' : 'Download started (prototype)'));
+  return (
+    <div>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="text-sm text-ink-600">
+          <p className="flex items-center gap-2"><AITag>Highlighted</AITag>Job keywords are highlighted in the candidate’s profile</p>
+          {r && <p className="mt-1 text-xs text-ink-500">Applied with <span className="font-medium text-ink-700">{r.name}</span> (v{r.version}){r.parse && ` · parsed ${r.parse.method === 'llm' ? 'with AI' : 'by rules'} · ${Math.round(r.parse.confidence * 100)}% confidence`}{r.confirmedAt && ' · confirmed by the candidate'}</p>}
+        </div>
+        <Button size="sm" icon={Download} disabled={isLive('resumes') && !q.data?.url} onClick={download}>Download original</Button>
+      </div>
+      <div className="rounded-xl bg-ink-100 p-3 sm:p-8"><ResumeDocument cand={cand} highlight={[...job.requirements.mustHave, ...job.requirements.niceToHave]} /></div>
+    </div>
   );
 }
