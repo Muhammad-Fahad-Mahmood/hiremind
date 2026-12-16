@@ -13,9 +13,9 @@ Source of truth between build sessions. Each session reads this first and update
 | 7 · Student AI (C6, A4, C7) | Dec 13 | ✅ Complete (PR #7 open) | [PHASE-7](reports/PHASE-7.md) |
 | 8 · NL search (C8), interviews (A1), messages (M3) | Dec 14 | ✅ Complete (PR #8 open) | [PHASE-8](reports/PHASE-8.md) |
 | 9 · Trust & safety: verification, moderation (A6), risk, tickets (A7) | Dec 14 | ✅ Complete (PR #9 open) | [PHASE-9](reports/PHASE-9.md) |
-| 10 · Analytics, fairness, admin ops (M4) | Dec 14 | ✅ Complete (PR open) | [PHASE-10](reports/PHASE-10.md) |
-| 11 · Hardening and AI evaluation | Dec 11 | ⏳ Next | |
-| 12 · Deployment and delivery (M5) | Dec 12 | | |
+| 10 · Analytics, fairness, admin ops (M4) | Dec 14 | ✅ Complete (in `main` via PR #10) | [PHASE-10](reports/PHASE-10.md) |
+| 11 · Testing, hardening and AI evaluation | Dec 17 | ✅ Complete (PR #11 open; label review by the PM pending) | [PHASE-11](reports/PHASE-11.md) · [AI-EVALUATION](reports/AI-EVALUATION.md) · [TEST-REPORT](reports/TEST-REPORT.md) |
+| 12 · Deployment and delivery (M5) | | ⏳ Next | |
 
 ## Live modules
 
@@ -124,10 +124,11 @@ fails on demo/prototype wording, an empty page or any API 5xx on every route.
 
 ## Known issues / tech debt (carry forward)
 
-1. Semantic fit still uses focus-area overlap by default; embedding-based semantic scoring needs calibration data (Phase 11).
+1. Semantic fit still uses focus-area overlap by default. The Phase 11 evaluation measured it (removing it costs the most
+   precision) but didn't calibrate the optional embedding mode; that needs real data.
    The fastembed model download is untested here (blocked in Claude's sandbox); the built-in embedder is tested.
 2. (Fixed in Phase 10) no page uses prototype data any more.
-3. 1 ESLint warning in the web app, 3 in the API (0 errors).
+3. (Fixed in Phase 11) 0 ESLint warnings.
 4. Real LLM providers are implemented and tested against fake HTTP servers only; no live key has been used in CI or Claude's
    sandbox. First run with a real key is the PM's check (see PHASE-4 report). `LLM_PROVIDER=mock` stays the default.
 5. Skill taxonomy has 378 skills, not 1,000. Resume uploads now feed the unmapped-skills queue; grow it from there.
@@ -140,7 +141,7 @@ fails on demo/prototype wording, an empty page or any API 5xx on every route.
 12. Learning plans: hand-written steps for 15 skills, generic plan for others.
 13. Two-factor authentication isn't implemented (the Security page says so). Stripe isn't connected: subscriptions are recorded
     by hand; a webhook updating `Company.subscription` is the documented extension.
-14. The web bundle is one 1.2 MB file; code-splitting per panel is Phase 11.
+14. (Fixed in Phase 11) panels are code-split; first load 310 KB.
 15. The fairness report has small seeded groups (7 per gender), so it shows "Review needed" with "could be chance": an honest
     demo of the method, not a finding.
 
@@ -149,9 +150,16 @@ fails on demo/prototype wording, an empty page or any API 5xx on every route.
 Push branch `phase-<n>` → open PR → CI green → update plan statuses → send the phase report **and a zip backup of the
 whole code (`git archive`, named `hiremind-phase-<n>.zip`)** to the PM.
 
-## Next session (Phase 11) starts with
+16. Phase 11 evaluation labels are drafted by Claude; human review pending (services/ai/eval/REVIEW.md). Until then the
+    AI-EVALUATION numbers are provisional.
+17. FerretDB (Claude's sandbox) locks up under concurrent writes and has no `explain`; load and index results come from CI's
+    MongoDB. CI pulls `mongo:7` via `mirror.gcr.io` (Docker Hub rate limit).
+18. Node 20.19+ / 22.12+ required since Phase 11 (Vite 8, Mongoose 9).
 
-1. Read this file and `docs/reports/PHASE-10.md`; check PRs #4 → #10 are merged in order.
-2. Hardening: responsive pass, accessibility, keyboard alternative to Kanban drag, code-splitting per panel, security checklist
-   (npm audit / pip-audit), indexes with explain(), small k6 load test, RBAC matrix re-run.
-3. AI evaluation harness (résumés, JDs, relevance pairs, summaries, NL queries) with the labels you review.
+## Next session (Phase 12) starts with
+
+1. Read this file and `docs/reports/PHASE-11.md`; check PR #11 is merged.
+2. If the PM has returned the review sheets: `eval/review.py score --apply`, `run_eval.py --tag human`, update
+   AI-EVALUATION.md §1–2 with the human-checked numbers and the agreement figures.
+3. Deployment (M5): production Docker images, environment and secrets, hosted MongoDB, HTTPS, backups, monitoring, the
+   demo script and final documentation.
