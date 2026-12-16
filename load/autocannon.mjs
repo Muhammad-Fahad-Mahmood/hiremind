@@ -41,3 +41,6 @@ const out = { at: new Date().toISOString(), base: BASE, seconds: SECONDS, connec
 if (arg('out')) writeFileSync(arg('out'), JSON.stringify(out, null, 1));
 console.log('| Scenario | Requests | Req/s | p50 ms | p90 ms | p97.5 ms | p99 ms | Errors | Non-2xx |\n|---|---|---|---|---|---|---|---|---|');
 for (const r of results) console.log(`| ${r.name} | ${r.requests} | ${r.rps} | ${r.p50} | ${r.p90} | ${r.p97_5} | ${r.p99} | ${r.errors} | ${r.non2xx} |`);
+// --check: fail if more than 1% of any scenario's requests errored or weren't 2xx (a broken scenario must not pass quietly)
+const bad = results.filter((r) => (r.errors + r.non2xx) > 0.01 * Math.max(1, r.requests + r.errors));
+if (process.argv.includes('--check') && bad.length) { console.error(`Failed: ${bad.map((r) => r.name).join('; ')}`); process.exit(1); }

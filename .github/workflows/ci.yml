@@ -18,6 +18,7 @@ jobs:
         env: { MONGODB_URI_TEST: "mongodb://localhost:27017/hiremind_test" }
       # Phase 11: frequent queries must use an index and not sort in memory (needs real MongoDB, not FerretDB)
       - run: node src/scripts/explain.js --check | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash # = bash -eo pipefail: a failing script must fail the step even through tee
         working-directory: apps/api
         env: { MONGODB_URI: "mongodb://localhost:27017/hiremind_explain" }
 
@@ -71,12 +72,13 @@ jobs:
       - run: npm run test:e2e -w @hiremind/web
       # Phase 11: small load test (load/autocannon.mjs) against real MongoDB and the AI service; table in the job summary
       - name: Load test
+        shell: bash
         run: |
           (cd services/ai && python -m uvicorn app.main:app --port 8000 > /tmp/ai.log 2>&1 &)
           (cd apps/api && node src/scripts/seed.js > /dev/null && node src/server.js > /tmp/api.log 2>&1 &)
           for i in $(seq 1 60); do curl -sf localhost:4000/api/health > /dev/null && curl -sf localhost:8000/health > /dev/null && break; sleep 2; done
           echo "### Load test (20 connections, 20 s per scenario, GitHub runner)" >> "$GITHUB_STEP_SUMMARY"
-          node load/autocannon.mjs --seconds 20 --connections 20 --out load-results.json | tee -a "$GITHUB_STEP_SUMMARY"
+          node load/autocannon.mjs --seconds 20 --connections 20 --out load-results.json --check | tee -a "$GITHUB_STEP_SUMMARY"
         env: { MONGODB_URI: "mongodb://localhost:27017/hiremind_load", API_RATE_LIMIT: "100000", AUTH_RATE_LIMIT: "1000", MAIL_DRIVER: memory, STORAGE_DIR: /tmp/hm-load, LOG_LEVEL: warn }
       - if: always()
         uses: actions/upload-artifact@v4

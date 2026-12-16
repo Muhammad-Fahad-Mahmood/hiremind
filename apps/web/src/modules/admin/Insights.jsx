@@ -114,9 +114,23 @@ export function AIOpsPage() {
         {!!d?.benchmarks?.length && (
           <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
             {d.benchmarks.map((b) => <div key={b.name} className="rounded-lg bg-ink-50 p-3"><p className="text-xs text-ink-500">{b.name}</p><p className="text-xl font-semibold">P {b.precision} · R {b.recall}</p><p className="text-[11px] text-ink-400">{b.note} ({b.n} posts)</p></div>)}
-            <div className="rounded-lg bg-ink-50 p-3 text-xs text-ink-500 sm:col-span-2 lg:col-span-3">Parsing, matching, JD extraction and search accuracy are measured in the Phase 11 evaluation and will appear here.</div>
           </div>
         )}
+        {d?.evaluation ? (
+          <div className="mt-5" data-testid="ai-evaluation">
+            <p className="text-sm font-semibold">Offline evaluation ({d.evaluation.set})</p>
+            <p className="mt-0.5 text-xs text-ink-500">Run {d.evaluation.ranAt} · engine {d.evaluation.engine} · {d.evaluation.mode} · labels: {d.evaluation.labels}. Re-run on every pull request; details in docs/reports/AI-EVALUATION.md.</p>
+            <div className="mt-2 overflow-x-auto">
+              <table className="w-full min-w-[520px] text-sm">
+                <thead><tr className="text-left text-[11px] uppercase tracking-wide text-ink-500"><th className="py-1.5 pr-3">Feature</th><th className="py-1.5 pr-3">Measure</th><th className="py-1.5 pr-3">Result</th><th className="py-1.5 pr-3">Target</th><th className="py-1.5" /></tr></thead>
+                <tbody>{d.evaluation.rows.map((r) => (
+                  <tr key={r.feature} className="border-t border-ink-100"><td className="py-1.5 pr-3 font-medium">{r.feature}</td><td className="py-1.5 pr-3 text-ink-600">{r.measure}</td><td className="py-1.5 pr-3 tabular-nums">{r.value}</td><td className="py-1.5 pr-3 text-ink-600">{r.target}</td>
+                    <td className="py-1.5"><Badge tone={r.met ? 'good' : 'bad'}>{r.met ? 'Met' : 'Not met'}</Badge></td></tr>
+                ))}</tbody>
+              </table>
+            </div>
+          </div>
+        ) : <p className="mt-4 rounded-lg bg-ink-50 p-3 text-xs text-ink-500">No evaluation results ship with this AI service build. Run services/ai/eval/run_eval.py.</p>}
       </Card>
       <Modal open={!!mapTo} onClose={() => setMapTo(null)} size="sm" title={`Map “${mapTo?.item.raw}”`} footer={<><Button onClick={() => setMapTo(null)}>Cancel</Button><Button variant="primary" disabled={!mapTo?.value.trim()} onClick={() => decide(mapTo.item, { action: 'map', canonical: mapTo.value.trim() }, `“${mapTo.item.raw}” → ${mapTo.value.trim()}`)}>Map</Button></>}>
         {mapTo && <Field label="Canonical skill"><input className="input" value={mapTo.value} onChange={(e) => setMapTo({ ...mapTo, value: e.target.value })} placeholder="e.g. Kubernetes" /></Field>}

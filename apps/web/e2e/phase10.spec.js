@@ -164,7 +164,8 @@ test('AI operations, system activity and security pages show live state', async 
   await go(page, '/admin/ai-ops');
   await expect(page.getByTestId('ai-ops-stats')).toContainText('AI calls this month');
   await expect(page.locator('main')).toContainText('Component versions');
-  await expect(page.locator('main')).toContainText('matching: 2.0.0');
+  await expect(page.locator('main')).toContainText('matching: 2.1.0');
+  await expect(page.getByTestId('ai-evaluation')).toContainText('Ranking (C4)'); // Phase 11 evaluation results
   await go(page, '/admin/activity');
   const health = page.getByTestId('service-health');
   await expect(health).toContainText('MongoDB');

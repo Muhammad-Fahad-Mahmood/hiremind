@@ -1,6 +1,6 @@
 # Evaluation results — confirm-final
 
-Run 2026-12-17 00:51 · engine 2.1.0 · embedder hashing · LLM: none (rules and templates)
+Run 2026-12-17 01:58 · engine 2.1.0 · embedder hashing · LLM: none (rules and templates)
 
 | Feature | Measure | Result | Target | |
 |---|---|---|---|---|

@@ -94,13 +94,15 @@ router.get('/ai/services', authorize('platform.config'), asyncHandler(async (req
   const parse = monthCalls.filter((c) => c.service === 'Resume parsing');
   const m = { calls: monthCalls.length, failures: monthCalls.filter((c) => !c.ok).length, llmCalls: monthCalls.reduce((s, c) => s + (c.llmCalls || 0), 0), cost: monthCalls.reduce((s, c) => s + (c.costUsd || 0), 0), parse: parse.length, parseFail: parse.filter((c) => !c.ok).length };
   const { monthlyBudgetUsd, usdToPkr } = settings().ai;
-  const fraud = await aiClient.call('/v1/risk/model', { timeoutMs: 2000 }).catch(() => null);
+  const [fraud, evaluation] = await Promise.all([aiClient.call('/v1/risk/model', { timeoutMs: 2000 }).catch(() => null),
+    aiClient.call('/v1/evaluation', { timeoutMs: 2000 }).then((r) => r?.evaluation || null).catch(() => null)]);
   res.json({
     status: up ? 'up' : 'down', version: health?.version || null, llmProvider: health?.llmProvider || null, llmModel: metrics?.llmModel || null,
     versions: metrics?.versions || {}, services,
     daily: daily.map((d) => ({ day: d.key.slice(5), calls: d.calls, failures: d.failures, costUsd: Math.round(d.cost * 10000) / 10000, p95Ms: pct95(d.ms) })),
     month: { calls: m.calls, failures: m.failures, llmCalls: m.llmCalls, costUsd: Math.round(m.cost * 100) / 100, costPkr: Math.round(m.cost * usdToPkr), budgetUsd: monthlyBudgetUsd, budgetUsedPct: monthlyBudgetUsd ? Math.round((m.cost / monthlyBudgetUsd) * 1000) / 10 : null, parseCalls: m.parse, parseFailureRate: m.parse ? Math.round((m.parseFail / m.parse) * 1000) / 10 : null },
     live: metrics ? { requests: metrics.requests, llm: metrics.llm, windowHours: metrics.windowHours } : null,
+    evaluation, // Phase 11 offline evaluation that ships with the AI service (C1–C8 against their targets)
     benchmarks: fraud ? [{ name: 'Fraud detection (blind set)', precision: fraud.system?.blind?.precision, recall: fraud.system?.blind?.recall, n: fraud.system?.blind?.n, note: 'Rules + model at risk 50; set written after the model, never tuned on' }] : [],
   });
 }));

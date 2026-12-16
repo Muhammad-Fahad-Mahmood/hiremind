@@ -81,6 +81,13 @@ def _versions() -> dict:
     }
 
 
+@router.get("/evaluation")
+def evaluation():
+    """The latest offline evaluation results that ship with this build (or null)."""
+    from app.ops.evaluation import summary
+    return {"evaluation": summary()}
+
+
 @router.get("/metrics")
 def metrics():
     s = get_settings()

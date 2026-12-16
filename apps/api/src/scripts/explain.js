@@ -30,9 +30,9 @@ async function main() {
   await seed({ reset: true });
   await Promise.all(mongoose.modelNames().map((n) => mongoose.model(n).syncIndexes()));
 
-  const job = await Job.findOne({ status: 'Open' });
-  const student = await User.findOne({ role: 'student' });
-  const app = await Application.findOne({ jobId: job._id });
+  const app = await Application.findOne({}); // a job that has applicants, and one of them
+  const job = await Job.findById(app.jobId);
+  const student = await User.findById(app.candidateId);
   const thread = await Thread.findOne();
   const session = await Session.findOne();
   const cases = [

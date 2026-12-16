@@ -192,3 +192,13 @@ def test_browser_engine_uses_the_same_pattern():
     js = (Path(__file__).resolve().parents[3] / "apps" / "web" / "src" / "lib" / "matching.js").read_text()
     parts = re.findall(r"String\.raw`([^`]*)`", js[js.index("const INJECTION"):js.index("].join('|')")])
     assert "|".join(parts).replace("\\/", "/") == INJECTION.pattern
+
+
+def test_evaluation_summary_ships_with_the_service():
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    r = TestClient(app).get("/v1/evaluation", headers={"x-internal-key": "dev-internal-key"})
+    assert r.status_code == 200
+    ev = r.json()["evaluation"]
+    assert ev and [x["feature"] for x in ev["rows"]][:2] == ["Resume parsing (C1)", "Job descriptions (C2)"] and len(ev["rows"]) == 8

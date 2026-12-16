@@ -54,22 +54,27 @@ test('public pages are accessible and fit a 360 px screen', async ({ page }) => 
 
 test('pipeline cards can be moved with the keyboard', async ({ page }) => {
   await signInAs(page, 'recruiter');
-  await go(page, '/recruiter/pipeline');
-  const screening = page.getByTestId('col-screening');
-  const card = screening.locator('[data-testid^="card-"]').first();
-  await expect(card).toBeVisible();
+  await go(page, '/recruiter/pipeline?job=job-101'); // 13 seeded applicants across the stages
+  await expect(page.locator('[data-testid^="card-"]').first()).toBeVisible();
+  // Columns in board order; use the first non-empty one before Rejected (moving into Rejected asks for a reason).
+  const cols = await page.locator('section[data-testid^="col-"]').evaluateAll((els) => els.map((e) => ({ key: e.dataset.testid, cards: e.querySelectorAll('[data-testid^="card-"]').length })));
+  const from = cols.findIndex((c, i) => c.cards > 0 && i < cols.length - 2);
+  expect(from, 'a column with a card to move').toBeGreaterThanOrEqual(0);
+  const card = page.getByTestId(cols[from].key).locator('[data-testid^="card-"]').first();
   const id = await card.getAttribute('data-testid');
   await card.focus();
   await page.keyboard.press('Shift+ArrowRight');
-  await expect(page.getByTestId('col-shortlisted').getByTestId(id)).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: '→ Shortlisted' })).toBeVisible(); // announced to screen readers
-  await page.getByTestId('col-shortlisted').getByTestId(id).focus();
-  await page.keyboard.press('Shift+ArrowLeft');
-  await expect(page.getByTestId('col-screening').getByTestId(id)).toBeVisible();
-  // the stage menu is reachable from the keyboard on desktop too
-  const menu = page.getByTestId('col-screening').getByTestId(id).getByRole('combobox');
+  await expect(page.getByTestId(cols[from + 1].key).getByTestId(id)).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: '→' })).toBeVisible(); // announced to screen readers
+  // the stage menu on the card is reachable from the keyboard on desktop too
+  const menu = page.getByTestId(cols[from + 1].key).getByTestId(id).getByRole('combobox');
   await menu.focus();
   await expect(menu).toBeVisible();
+  if (from > 0) { // and back, unless it came from Applied (applications can't return to Applied)
+    await page.getByTestId(cols[from + 1].key).getByTestId(id).focus();
+    await page.keyboard.press('Shift+ArrowLeft');
+    await expect(page.getByTestId(cols[from].key).getByTestId(id)).toBeVisible();
+  }
 });
 
 test('data that fails to load says so and can be retried, instead of looking empty', async ({ page }) => {
