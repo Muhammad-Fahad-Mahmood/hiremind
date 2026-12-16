@@ -46,10 +46,12 @@ _SAFE = re.compile(r"\b(single[- ]page|single sign[- ]on|single[- ]tenant|old(?:
                    r"men(?:tor|tors|torship)|age(?:nts?|ncy|nda)|black[- ]box|white[- ]box|white[- ]?label|"
                    r"blind (?:review|hiring|screening)|bachelor'?s? (?:degree|of|in)|bachelor)\b", re.IGNORECASE)
 
-ROLE_WORDS = {
-    "backend": r"back[- ]?end|server[- ]side|api developers?", "frontend": r"front[- ]?end|ui developers?", "web": r"full[- ]?stack|mern|mean",
-    "devops": r"devops|sre|site reliability|platform engineers?", "cloud": r"cloud", "data": r"data (?:engineers?|analysts?|scientists?)|analytics",
-    "ml": r"machine learning|\bml\b|ai engineers?", "mobile": r"mobile|android|ios|flutter|react native", "qa": r"\bqa\b|test(?:ing)? automation|sdet|testers?",
+ROLE_WORDS = {  # whole words only ("ios" must not match "scenarios")
+    "backend": r"\b(?:back[- ]?end|server[- ]side|api developers?)\b", "frontend": r"\b(?:front[- ]?end|ui developers?)\b",
+    "web": r"\b(?:full[- ]?stack|mern|mean stack)\b", "devops": r"\b(?:devops|sre|site reliability|platform engineers?)\b", "cloud": r"\bcloud\b",
+    "data": r"\b(?:data (?:engineers?|analysts?|scientists?)|analysts?|analytics|business intelligence|bi developers?)\b",
+    "ml": r"\b(?:machine learning|ml|ai engineers?|nlp engineers?)\b", "mobile": r"\b(?:mobile|android|ios|flutter|react native)\b",
+    "qa": r"\b(?:qa|test(?:ing)? automation|sdet|testers?)\b",
 }
 
 
@@ -82,9 +84,10 @@ class Filters(BaseModel):
 def rule_filters(q: str) -> Filters:
     skills = jd_skills([q])
     roles = [k for k, rx in ROLE_WORDS.items() if re.search(rx, q, re.IGNORECASE)]
-    city = next((c for c in CITIES if re.search(rf"\b{c}\b", q, re.IGNORECASE)), None)
+    city = next((c for c in CITIES if c != "Remote" and re.search(rf"\b{c}\b", q, re.IGNORECASE)), None)  # "remote" is the remote flag
     m = re.search(r"(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)", q, re.IGNORECASE)
-    edu = "PhD" if re.search(r"\bph\.?d\b", q, re.IGNORECASE) else "Master" if re.search(r"\b(masters?|ms|msc|mba)\b", q, re.IGNORECASE) else None
+    edu = ("PhD" if re.search(r"\bph\.?d\b", q, re.IGNORECASE) else "Master" if re.search(r"\b(masters?|ms|msc|mba)\b", q, re.IGNORECASE)
+           else "Bachelor" if re.search(r"\b(bachelor'?s?|bs|bsc|undergrad(?:uate)?) (?:degree|in)\b|\bbachelor'?s\b", q, re.IGNORECASE) else None)
     return Filters(skills=skills, roles=roles, city=city, minYears=float(m.group(1)) if m else 0, relocate=bool(re.search(r"relocat", q, re.IGNORECASE)),
                    remote=bool(re.search(r"\bremote\b", q, re.IGNORECASE)), educationLevel=edu)
 

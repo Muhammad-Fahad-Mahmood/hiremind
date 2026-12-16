@@ -8,7 +8,7 @@ import { useAnalysis } from './studentAI';
 import { findEvidence } from '../../lib/matching';
 import { cx } from '../../lib/format';
 
-const SEV = { high: { tone: 'bad', icon: XCircle, c: 'text-rose-600' }, medium: { tone: 'warn', icon: AlertTriangle, c: 'text-amber-600' }, low: { tone: 'default', icon: AlertTriangle, c: 'text-ink-400' } };
+const SEV = { high: { tone: 'bad', icon: XCircle, c: 'text-rose-700' }, medium: { tone: 'warn', icon: AlertTriangle, c: 'text-amber-700' }, low: { tone: 'default', icon: AlertTriangle, c: 'text-ink-400' } };
 const ROLES = { 'Backend Engineer': ['backend'], 'Full Stack Developer': ['web'], 'Frontend Engineer': ['frontend'], 'DevOps / Cloud': ['devops', 'cloud'] };
 const CATS = { Languages: ['JavaScript', 'TypeScript', 'Python', 'Java', 'PHP', 'Dart'], Backend: ['Node.js', 'Express.js', 'NestJS', 'Django', 'REST APIs', 'GraphQL', 'Microservices'], Databases: ['MongoDB', 'MySQL', 'PostgreSQL', 'Redis', 'Firebase', 'SQL'], Frontend: ['React', 'Next.js', 'Tailwind CSS', 'Redux', 'Vue.js', 'HTML', 'CSS'], 'Tools & cloud': ['Git', 'Docker', 'AWS', 'Postman', 'Jest', 'Kubernetes', 'CI/CD'] };
 
@@ -38,7 +38,7 @@ export default function ResumeAnalysis() {
   return (
     <div className="space-y-6">
       <PageHeader title="AI Resume Analysis" subtitle="A transparent, rubric-based review of your resume with specific fixes."
-        actions={<><Select value={resumeId} onChange={setResumeId} options={resumes.map((r) => ({ value: r.id, label: `${r.name} (v${r.version})` }))} className="w-64" /><Button icon={RefreshCw} onClick={() => q.refetch()}>Re-analyze</Button></>} />
+        actions={<><Select label="Resume to analyse" value={resumeId} onChange={setResumeId} options={resumes.map((r) => ({ value: r.id, label: `${r.name} (v${r.version})` }))} className="w-64" /><Button icon={RefreshCw} onClick={() => q.refetch()}>Re-analyze</Button></>} />
       {q.data?.basis === 'profile' && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">This resume has no uploaded file, so the checks use your profile and the {notChecked} formatting/ATS checks can’t run. Upload a PDF or Word file on the Resumes page to get an ATS score.</p>}
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -86,7 +86,7 @@ export default function ResumeAnalysis() {
                     const S = c.ok === false ? SEV[c.severity] : null;
                     return (
                       <div key={c.id || c.text} className="flex gap-2.5 text-sm">
-                        {c.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : c.ok == null ? <MinusCircle className="mt-0.5 h-4 w-4 shrink-0 text-ink-300" /> : <S.icon className={cx('mt-0.5 h-4 w-4 shrink-0', S.c)} />}
+                        {c.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" /> : c.ok == null ? <MinusCircle className="mt-0.5 h-4 w-4 shrink-0 text-ink-300" /> : <S.icon className={cx('mt-0.5 h-4 w-4 shrink-0', S.c)} />}
                         <div><p className={c.ok === false ? 'font-medium text-ink-800' : 'text-ink-600'}>{c.text}</p>{c.fix && <p className="mt-0.5 text-xs text-ink-600"><span className="font-medium text-ai-700">Fix: </span>{c.fix}</p>}</div>
                       </div>
                     );
@@ -100,7 +100,7 @@ export default function ResumeAnalysis() {
 
       {tab === 'keywords' && (
         <Card>
-          <CardHeader title="Keyword demand vs your resume" subtitle={`Share of ${keywords.n} open ${role} jobs on HireMind that ask for each skill`} action={<Select value={role} onChange={setRole} options={Object.keys(ROLES)} className="w-52" />} />
+          <CardHeader title="Keyword demand vs your resume" subtitle={`Share of ${keywords.n} open ${role} jobs on HireMind that ask for each skill`} action={<Select label="Role" value={role} onChange={setRole} options={Object.keys(ROLES)} className="w-52" />} />
           <div className="space-y-2.5 px-5 pb-5">
             {keywords.rows.map((k) => (
               <div key={k.skill} className="flex items-center gap-3">

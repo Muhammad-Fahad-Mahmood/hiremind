@@ -4,6 +4,10 @@ A faithful port of the prototype's formula (apps/web/src/lib/matching.js — the
 fallback, and a parity test keeps the two identical), plus two fixes found while testing the prototype:
   1. A candidate missing half or more of the must-have skills is capped at 64 (Weak), never "Possible".
   2. A likely overqualified candidate (e.g. 1+ years for an internship) is capped at 79, never "Strong".
+and, from the Phase 11 evaluation (engine 2.1), skill credit follows the evidence:
+  3. A skill shown in work (a role title, an experience line or a project) counts in full, listed or not.
+  4. A skill only listed under Skills, with no line anywhere that shows it, earns 0.75 instead of 1. This stops a
+     keyword list from outscoring someone who did the work.
 
 Every component carries its evidence, so recruiters and students can see why a score is what it is.
 """
@@ -11,6 +15,8 @@ from __future__ import annotations
 
 import re
 from datetime import date
+
+from app.injection import INJECTION
 
 # Related-skill pairs earn partial credit (0.5).
 RELATED = [
@@ -23,12 +29,33 @@ RELATED = [
 _REL = {frozenset(p) for p in RELATED}
 EDU_RELATED = ["Computer Science", "Software Engineering", "Information Technology", "Computer Engineering", "Data Science"]
 DEFAULT_WEIGHTS = {"skills": 40, "semantic": 25, "experience": 20, "education": 10, "constraints": 5}
-ENGINE_VERSION = "2.0.0"  # 1.x = prototype formula; 2.0 adds the half-must-have and overqualification caps
+ENGINE_VERSION = "2.1.0"  # 1.x = prototype formula; 2.0 adds the caps; 2.1 evidence-aware skill credit
+LISTED_ONLY_CREDIT = 0.75
 
 
-def skill_status(skill: str, cand_skills: list[str]) -> dict:
+def shown_in_work(cand: dict | None, skill: str) -> bool:
+    """True if a role title, experience line or project names the skill ("Node.js" also as "Node"). Whole words only;
+    names of 3 letters or fewer must match case ("Go" is not "go")."""
+    if not cand:
+        return False
+    exp, projects = cand.get("experience") or [], cand.get("projects") or []
+    lines = [*(e.get("title") or "" for e in exp), *(b for e in exp for b in e.get("bullets") or []),
+             *(p.get("desc") or "" for p in projects), *(t for p in projects for t in p.get("tech") or [])]
+    text = " \n ".join(ln for ln in lines if not INJECTION.search(ln))  # an instruction to an AI is not work done
+    for n in dict.fromkeys([skill, skill.replace(".js", "")]):
+        if len(n) >= 1 and re.search(rf"(?<![\w.+#]){re.escape(n)}(?![\w+#])", text, 0 if len(n) <= 3 else re.IGNORECASE):
+            return True
+    return False
+
+
+def skill_status(skill: str, cand_skills: list[str], cand: dict | None = None) -> dict:
+    shown = shown_in_work(cand, skill)
     if skill in cand_skills:
+        if cand is not None and not shown:
+            return {"status": "match", "credit": LISTED_ONLY_CREDIT, "via": skill, "listedOnly": True}
         return {"status": "match", "credit": 1, "via": skill}
+    if shown:
+        return {"status": "match", "credit": 1, "via": skill, "fromWork": True}
     rel = next((s for s in cand_skills if frozenset((s, skill)) in _REL), None)
     if rel:
         return {"status": "related", "credit": 0.5, "via": rel}
@@ -76,8 +103,8 @@ def match(cand: dict, job: dict, today: date | None = None, semantic_override: f
     req = job["requirements"]
     w = {**DEFAULT_WEIGHTS, **(job.get("weights") or {})}
     skills_list = cand.get("skills", [])
-    must = [{"skill": s, **skill_status(s, skills_list), "must": True} for s in req.get("mustHave", [])]
-    nice = [{"skill": s, **skill_status(s, skills_list), "must": False} for s in req.get("niceToHave", [])]
+    must = [{"skill": s, **skill_status(s, skills_list, cand), "must": True} for s in req.get("mustHave", [])]
+    nice = [{"skill": s, **skill_status(s, skills_list, cand), "must": False} for s in req.get("niceToHave", [])]
 
     def avg(arr):
         return sum(x["credit"] for x in arr) / len(arr) if arr else 1

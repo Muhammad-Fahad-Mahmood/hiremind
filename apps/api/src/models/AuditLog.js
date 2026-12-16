@@ -17,4 +17,5 @@ const auditSchema = new mongoose.Schema({
   requestId: String,
 });
 
+auditSchema.index({ companyId: 1, at: -1 }); // a company's own audit log
 export const AuditLog = mongoose.model('AuditLog', auditSchema);

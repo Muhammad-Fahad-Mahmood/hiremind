@@ -4,7 +4,7 @@ import { signIn, signInAs, go, newPage } from './helpers';
 // Phase 10 (M4): analytics, fairness, reports and admin operations, all on live data. Every test restores what it
 // changes (tests run one at a time against the same database).
 
-test('admin overview: KPIs, briefing and queues come from the API', async ({ page }) => {
+test('W6: admin overview: KPIs, briefing and queues come from the API', async ({ page }) => {
   await signInAs(page, 'admin');
   await expect(page.getByTestId('admin-kpis')).toContainText('Students');
   await expect(page.getByTestId('admin-kpis')).not.toContainText('—', { timeout: 15_000 });
@@ -164,7 +164,8 @@ test('AI operations, system activity and security pages show live state', async 
   await go(page, '/admin/ai-ops');
   await expect(page.getByTestId('ai-ops-stats')).toContainText('AI calls this month');
   await expect(page.locator('main')).toContainText('Component versions');
-  await expect(page.locator('main')).toContainText('matching: 2.0.0');
+  await expect(page.locator('main')).toContainText('matching: 2.1.0');
+  await expect(page.getByTestId('ai-evaluation')).toContainText('Ranking (C4)'); // Phase 11 evaluation results
   await go(page, '/admin/activity');
   const health = page.getByTestId('service-health');
   await expect(health).toContainText('MongoDB');

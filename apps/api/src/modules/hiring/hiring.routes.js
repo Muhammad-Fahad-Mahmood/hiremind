@@ -3,14 +3,14 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { asyncHandler } from '../../lib/asyncHandler.js';
-import { validate } from '../../middleware/validate.js';
+import { patchOf, validate } from '../../middleware/validate.js';
 import { authenticate, authorize, requireFeature } from '../../middleware/auth.js';
 import { badRequest, forbidden, notFound, AppError } from '../../lib/errors.js';
 import { aiClient } from '../../lib/aiClient.js';
 import { audit } from '../../lib/audit.js';
 import { notify } from '../../lib/notify.js';
 import { emitToUser } from '../../lib/realtime.js';
-import { publicId, byPublicId, isoDate } from '../../lib/ids.js';
+import { publicId, isoDate } from '../../lib/ids.js';
 import { isBlind, redactCandidate, blindLabel } from '../../lib/blind.js';
 import { interviewIcs } from '../../lib/ics.js';
 import { zonedToUtc, utcToZoned } from '../../lib/time.js';
@@ -216,7 +216,7 @@ interviewRoutes.get('/:id/ics', asyncHandler(async (req, res) => {
 }));
 
 // Recruiter: reschedule, change details or cancel. The student gets an updated calendar invite.
-interviewRoutes.patch('/:id', authorize('applicant.decide'), validate({ body: ivBody.partial().extend({ status: z.enum(['Cancelled']).optional() }).strict() }), asyncHandler(async (req, res) => {
+interviewRoutes.patch('/:id', authorize('applicant.decide'), validate({ body: patchOf(ivBody).extend({ status: z.enum(['Cancelled']).optional() }).strict() }), asyncHandler(async (req, res) => {
   const iv = await loadForUser(req);
   if (['Completed', 'Cancelled'].includes(iv.status)) throw badRequest(`This interview is ${iv.status.toLowerCase()}.`);
   const b = req.body;

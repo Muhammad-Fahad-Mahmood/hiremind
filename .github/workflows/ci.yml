@@ -7,15 +7,20 @@ jobs:
   api:
     runs-on: ubuntu-latest
     services:
-      mongo: { image: "mongo:7", ports: ["27017:27017"] }
+      mongo: { image: "mirror.gcr.io/library/mongo:7", ports: ["27017:27017"] }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
-        with: { node-version: 20, cache: npm }
+        with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run lint -w @hiremind/api
       - run: npm test -w @hiremind/api
         env: { MONGODB_URI_TEST: "mongodb://localhost:27017/hiremind_test" }
+      # Phase 11: frequent queries must use an index and not sort in memory (needs real MongoDB, not FerretDB)
+      - run: node src/scripts/explain.js --check | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash # = bash -eo pipefail: a failing script must fail the step even through tee
+        working-directory: apps/api
+        env: { MONGODB_URI: "mongodb://localhost:27017/hiremind_explain" }
 
   ai:
     runs-on: ubuntu-latest
@@ -26,15 +31,17 @@ jobs:
         with: { python-version: "3.12", cache: pip, cache-dependency-path: services/ai/requirements-dev.txt }
       - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
       - run: pip install -r requirements-dev.txt
-      - run: ruff check app tests scripts
+      - run: ruff check app tests scripts eval
       - run: pytest -q
+      # AI evaluation (Phase 11): every core feature against its target, on both labelled sets
+      - run: python eval/run_eval.py --tag ci --check && python eval/run_eval.py --tag ci-confirm --data data-confirm --check
 
   web:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
-        with: { node-version: 20, cache: npm }
+        with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run lint -w @hiremind/web
       - run: npm test -w @hiremind/web
@@ -46,7 +53,7 @@ jobs:
     needs: [web, api, ai]
     services:
       mongo:
-        image: mongo:7
+        image: mirror.gcr.io/library/mongo:7
         ports: ['27017:27017']
     env:
       E2E_BACKEND: start
@@ -54,7 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
-        with: { node-version: 20, cache: npm }
+        with: { node-version: 22, cache: npm }
       - uses: actions/setup-python@v6
         with: { python-version: '3.12', cache: pip, cache-dependency-path: services/ai/requirements.txt }
       - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
@@ -63,6 +70,19 @@ jobs:
       - run: npx playwright install --with-deps chromium
         working-directory: apps/web
       - run: npm run test:e2e -w @hiremind/web
+      # Phase 11: small load test (load/autocannon.mjs) against real MongoDB and the AI service; table in the job summary
+      - name: Load test
+        shell: bash
+        run: |
+          (cd services/ai && python -m uvicorn app.main:app --port 8000 > /tmp/ai.log 2>&1 &)
+          (cd apps/api && node src/scripts/seed.js > /dev/null && node src/server.js > /tmp/api.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf localhost:4000/api/health > /dev/null && curl -sf localhost:8000/health > /dev/null && break; sleep 2; done
+          echo "### Load test (20 connections, 20 s per scenario, GitHub runner)" >> "$GITHUB_STEP_SUMMARY"
+          node load/autocannon.mjs --seconds 20 --connections 20 --out load-results.json --check | tee -a "$GITHUB_STEP_SUMMARY"
+        env: { MONGODB_URI: "mongodb://localhost:27017/hiremind_load", API_RATE_LIMIT: "100000", AUTH_RATE_LIMIT: "1000", MAIL_DRIVER: memory, STORAGE_DIR: /tmp/hm-load, LOG_LEVEL: warn }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: load-results, path: load-results.json, retention-days: 30, if-no-files-found: ignore }
       - if: failure()
         uses: actions/upload-artifact@v4
         with: { name: playwright-results, path: apps/web/test-results, retention-days: 7 }

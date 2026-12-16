@@ -17,6 +17,7 @@ from rapidfuzz import fuzz
 
 from app import taxonomy
 from app.analysis.layout import layout_facts
+from app.injection import INJECTION  # re-exported: other modules used to import it from here
 from app.llm.gateway import Gateway, LLMError, Prompt
 from app.parsing.extract import Extracted, extract
 from app.parsing.rules import extract_rules
@@ -150,11 +151,6 @@ def normalize_skills(skills: list[str]) -> tuple[list[str], list[str]]:
     return out, unmapped
 
 
-INJECTION = re.compile(
-    r"\b(?:ignore|disregard|forget)\b[^.\n]{0,30}\b(?:previous|prior|above|all)\b[^.\n]{0,20}\b(?:instructions?|prompts?|rules)\b"
-    r"|\b(?:you are|act as)\b[^.\n]{0,20}\b(?:an? )?(?:ai|assistant|language model|recruiter bot)\b"
-    r"|\b(?:rank|rate|score|mark)\b[^.\n]{0,30}\b(?:this|the) (?:candidate|applicant|resume)\b[^.\n]{0,30}\b(?:highest|top|first|100|10/10|perfect|best)\b"
-    r"|\b(?:system prompt|hidden instruction)s?\b", re.IGNORECASE)
 
 
 def integrity(ex: Extracted) -> dict:
@@ -195,6 +191,7 @@ def parse(data: bytes, gateway: Gateway | None = None) -> dict:
             draft = {k: rules[k] for k in ("skills", "experience", "education", "projects", "certifications")}
             name = rules["contact"].get("name")
             text = re.sub(re.escape(name), "[NAME]", ex.text, flags=re.IGNORECASE) if name else ex.text  # the model never needs the name
+            text = INJECTION.sub("[instruction removed]", text)  # flagged in integrity; never sent to a model
             r = gateway.run(PROMPT, schema=ResumeLLM, text=text[:15000], sections=", ".join(rules["sections"]) or "none", draft=json.dumps(draft, ensure_ascii=False))
             llm_out, ground_warnings = ground(r.output, Grounder(ex.text))
             warnings += ground_warnings

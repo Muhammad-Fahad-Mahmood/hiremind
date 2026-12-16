@@ -31,7 +31,7 @@ const mockAI = () => vi.spyOn(aiClient, 'call').mockImplementation(async (path, 
     return { category: fraud ? 'Fraud report' : 'Product question', priority: fraud ? 'Urgent' : 'Low', confidence: 0.9, sentiment: 'Worried', similar: [], method: 'keywords', reply: `Hi ${body.name.split(' ')[0]}, please don't pay anything.` };
   }
   if (path === '/v1/tickets/reply') return { reply: `Hi ${body.name.split(' ')[0]}, about your ${body.category} question…` };
-  if (path === '/v1/match/batch') return { engineVersion: '2.0.0', results: [] };
+  if (path === '/v1/match/batch') return { engineVersion: '2.1.0', results: [] };
   throw Object.assign(new Error(`unexpected ${path}`), { code: 'AI_UNREACHABLE' });
 });
 

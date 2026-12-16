@@ -31,7 +31,7 @@ export async function refreshSession() {
   return data;
 }
 
-async function send(path, { method = 'GET', body, headers = {}, signal, raw } = {}) {
+async function send(path, { method = 'GET', body, headers = {}, signal } = {}) {
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
   return fetch(`${API_BASE}${path}`, {
     method, signal, credentials: 'include',

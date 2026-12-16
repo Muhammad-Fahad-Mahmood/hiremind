@@ -10,7 +10,7 @@ import { publicJobFilter } from '../src/modules/jobs/jobs.service.js';
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
 // Stand-in for the AI service's /v1/match/batch: score = number of the job's must-haves the candidate has.
 const fakeBatch = (body) => ({
-  engineVersion: '2.0.0',
+  engineVersion: '2.1.0',
   results: (body.pairs || body.candidates.flatMap((_, ci) => body.jobs.map((__, ji) => [ci, ji]))).map(([ci, ji]) => {
     const c = body.candidates[ci]; const j = body.jobs[ji];
     const total = Math.min(100, 50 + 10 * j.requirements.mustHave.filter((s) => c.skills.includes(s)).length);
@@ -31,6 +31,21 @@ describe.skipIf(!dbUri)('matching (C4) and job-description AI', () => {
   beforeAll(async () => {
     await startRescoreWorker();
     [student, owner, interviewer] = await Promise.all([ACCOUNTS.student, ACCOUNTS.owner, ACCOUNTS.interviewer].map((e) => login(e).then((r) => r.token)));
+  });
+
+  it('concurrent requests for the same matches ask the AI service once (Phase 11 load test)', async () => {
+    await MatchResult.deleteMany({});
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    const call = vi.spyOn(aiClient, 'call').mockImplementation(async (path, { body }) => { await gate; return fakeBatch(body); });
+    const requests = [0, 1, 2, 3, 4].map(() => api().post('/api/me/matches').set(auth(student)).send({}));
+    const sent = Promise.all(requests.map((r) => r.then((x) => x)));
+    await new Promise((r) => setTimeout(r, 300));
+    release();
+    const res = await sent;
+    expect(res.every((r) => r.status === 200)).toBe(true);
+    expect(new Set(res.map((r) => JSON.stringify(r.body.matches))).size).toBe(1);
+    expect(call.mock.calls.filter(([p]) => p === '/v1/match/batch').length).toBe(1);
   });
 
   it('scores every open job for the student, keyed by the web app ids, and caches the results', async () => {

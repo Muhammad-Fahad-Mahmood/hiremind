@@ -1,0 +1,294 @@
+[
+ {
+  "id": "jd01",
+  "style": "headings",
+  "title": "Backend Developer (Node.js)",
+  "text": "Backend Developer (Node.js)\nSystems Limited is a logistics company in Lahore serving customers across Pakistan and the Gulf.\nLocation: Lahore (Remote)\n\nResponsibilities\n- Build and maintain product features\n- Review code and write tests\n\nRequirements\n- Node.js\n- Express.js\n- MongoDB\n- REST APIs\n- 2+ years of professional experience\n\nNice to have\n- Docker\n- AWS",
+  "mustHave": [
+   "Node.js",
+   "Express.js",
+   "MongoDB",
+   "REST APIs"
+  ],
+  "niceToHave": [
+   "Docker",
+   "AWS"
+  ],
+  "minYears": 2,
+  "workMode": "Remote",
+  "location": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd02",
+  "style": "need/bonus",
+  "title": "Senior Frontend Engineer",
+  "text": "We're hiring a Senior Frontend Engineer!\nEmumba is a fintech company in Islamabad serving customers across Pakistan and the Gulf.\nThis is a remote role based in Islamabad.\n\nWhat you'll do\n• Own features end to end\n• Work closely with design\n\nWhat you'll need\n• Solid experience with React\n• Solid experience with TypeScript\n• Solid experience with JavaScript\n• 4+ years building production software\n\nBonus points\n• Next.js\n• Tailwind CSS\n• Jest",
+  "mustHave": [
+   "React",
+   "TypeScript",
+   "JavaScript"
+  ],
+  "niceToHave": [
+   "Next.js",
+   "Tailwind CSS",
+   "Jest"
+  ],
+  "minYears": 4,
+  "workMode": "Remote",
+  "location": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd03",
+  "style": "prose",
+  "title": "Data Analyst",
+  "text": "Data Analyst — Tkxel, Rawalpindi\n\nTkxel is a fintech company in Rawalpindi serving customers across Pakistan and the Gulf. We are looking for someone with 1+ years of experience. You must have hands-on experience with SQL, Excel and Power BI. Experience with Python or Tableau is a plus. The role is hybrid.",
+  "mustHave": [
+   "SQL",
+   "Excel",
+   "Power BI"
+  ],
+  "niceToHave": [
+   "Python",
+   "Tableau"
+  ],
+  "minYears": 1,
+  "workMode": "Hybrid",
+  "location": "Rawalpindi",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd04",
+  "style": "qualifications",
+  "title": "Machine Learning Engineer",
+  "text": "About the job\nSystems Limited is a fintech company in Islamabad serving customers across Pakistan and the Gulf.\n\nRole: Machine Learning Engineer\nWorkplace: Hybrid, Islamabad\n\nMinimum qualifications\nBachelor's degree in Computer Science or related field\nExperience with Python\nExperience with PyTorch\nExperience with scikit-learn\n2+ years of relevant experience\n\nPreferred qualifications\nFamiliarity with Docker\nFamiliarity with NLP",
+  "mustHave": [
+   "Python",
+   "PyTorch",
+   "scikit-learn"
+  ],
+  "niceToHave": [
+   "Docker",
+   "Natural Language Processing"
+  ],
+  "minYears": 2,
+  "workMode": "Hybrid",
+  "location": "Islamabad",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd05",
+  "style": "inline lists",
+  "title": "Flutter Developer",
+  "text": "FLUTTER DEVELOPER\nConfiz is a health-tech company in Rawalpindi serving customers across Pakistan and the Gulf.\n\nMust have:\nFlutter, Dart, Firebase\n\nGood to have:\nKotlin, Swift\n\nExperience: 1+ years\nJob type: Full-time, Hybrid\nCity: Rawalpindi",
+  "mustHave": [
+   "Flutter",
+   "Dart",
+   "Firebase"
+  ],
+  "niceToHave": [
+   "Kotlin",
+   "Swift"
+  ],
+  "minYears": 1,
+  "workMode": "Hybrid",
+  "location": "Rawalpindi",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd06",
+  "style": "headings",
+  "title": "DevOps Engineer",
+  "text": "DevOps Engineer\nNetSol Technologies is a SaaS company in Lahore serving customers across Pakistan and the Gulf.\nLocation: Lahore (Remote)\n\nResponsibilities\n- Build and maintain product features\n- Review code and write tests\n\nRequirements\n- Kubernetes\n- Docker\n- AWS\n- Terraform\n- 3+ years of professional experience\n\nNice to have\n- Prometheus\n- Jenkins",
+  "mustHave": [
+   "Kubernetes",
+   "Docker",
+   "AWS",
+   "Terraform"
+  ],
+  "niceToHave": [
+   "Prometheus",
+   "Jenkins"
+  ],
+  "minYears": 3,
+  "workMode": "Remote",
+  "location": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd07",
+  "style": "need/bonus",
+  "title": "QA Automation Engineer",
+  "text": "We're hiring a QA Automation Engineer!\n10Pearls is a health-tech company in Lahore serving customers across Pakistan and the Gulf.\nThis is a remote role based in Lahore.\n\nWhat you'll do\n• Own features end to end\n• Work closely with design\n\nWhat you'll need\n• Solid experience with Selenium\n• Solid experience with Java\n• Solid experience with Postman\n• 2+ years building production software\n\nBonus points\n• Cypress\n• JIRA",
+  "mustHave": [
+   "Selenium",
+   "Java",
+   "Postman"
+  ],
+  "niceToHave": [
+   "Cypress",
+   "Jira"
+  ],
+  "minYears": 2,
+  "workMode": "Remote",
+  "location": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd08",
+  "style": "prose",
+  "title": "Java Backend Engineer",
+  "text": "Java Backend Engineer — 10Pearls, Karachi\n\n10Pearls is a health-tech company in Karachi serving customers across Pakistan and the Gulf. We are looking for someone with 3+ years of experience. You must have hands-on experience with Java, Spring Boot, MySQL and Microservices. Experience with Kafka or Docker is a plus. The role is on-site.",
+  "mustHave": [
+   "Java",
+   "Spring Boot",
+   "MySQL",
+   "Microservices"
+  ],
+  "niceToHave": [
+   "Apache Kafka",
+   "Docker"
+  ],
+  "minYears": 3,
+  "workMode": "On-site",
+  "location": "Karachi",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd09",
+  "style": "qualifications",
+  "title": "Junior Python Developer",
+  "text": "About the job\nTechlogix is a SaaS company in Islamabad serving customers across Pakistan and the Gulf.\n\nRole: Junior Python Developer\nWorkplace: Remote, Islamabad\n\nMinimum qualifications\nBachelor's degree in Computer Science or related field\nExperience with Python\nExperience with Django\nExperience with PostgreSQL\n0–1 years (fresh graduates welcome) of relevant experience\n\nPreferred qualifications\nFamiliarity with Docker\nFamiliarity with Redis",
+  "mustHave": [
+   "Python",
+   "Django",
+   "PostgreSQL"
+  ],
+  "niceToHave": [
+   "Docker",
+   "Redis"
+  ],
+  "minYears": 0,
+  "workMode": "Remote",
+  "location": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd10",
+  "style": "inline lists",
+  "title": "Full Stack Developer (MERN)",
+  "text": "FULL STACK DEVELOPER (MERN)\ni2c Inc is a e-commerce company in Karachi serving customers across Pakistan and the Gulf.\n\nMust have:\nMongoDB, Express.js, React, Node.js\n\nGood to have:\nTypeScript, AWS\n\nExperience: 2+ years\nJob type: Full-time, On-site\nCity: Karachi",
+  "mustHave": [
+   "MongoDB",
+   "Express.js",
+   "React",
+   "Node.js"
+  ],
+  "niceToHave": [
+   "TypeScript",
+   "AWS"
+  ],
+  "minYears": 2,
+  "workMode": "On-site",
+  "location": "Karachi",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd11",
+  "style": "headings",
+  "title": "Data Engineer",
+  "text": "Data Engineer\nContour Software is a health-tech company in Lahore serving customers across Pakistan and the Gulf.\nLocation: Lahore (Hybrid)\n\nResponsibilities\n- Build and maintain product features\n- Review code and write tests\n\nRequirements\n- Python\n- SQL\n- Airflow\n- Spark\n- 3+ years of professional experience\n\nNice to have\n- AWS\n- Kafka",
+  "mustHave": [
+   "Python",
+   "SQL",
+   "Apache Airflow",
+   "Apache Spark"
+  ],
+  "niceToHave": [
+   "AWS",
+   "Apache Kafka"
+  ],
+  "minYears": 3,
+  "workMode": "Hybrid",
+  "location": "Lahore",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd12",
+  "style": "need/bonus",
+  "title": "Android Developer",
+  "text": "We're hiring a Android Developer!\nConfiz is a fintech company in Karachi serving customers across Pakistan and the Gulf.\nThis is a hybrid role based in Karachi.\n\nWhat you'll do\n• Own features end to end\n• Work closely with design\n\nWhat you'll need\n• Solid experience with Kotlin\n• Solid experience with Android\n• Solid experience with Firebase\n• 2+ years building production software\n\nBonus points\n• Jetpack Compose\n• Java",
+  "mustHave": [
+   "Kotlin",
+   "Android Development",
+   "Firebase"
+  ],
+  "niceToHave": [
+   "Jetpack Compose",
+   "Java"
+  ],
+  "minYears": 2,
+  "workMode": "Hybrid",
+  "location": "Karachi",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd13",
+  "style": "prose",
+  "title": "Cloud Engineer (Azure)",
+  "text": "Cloud Engineer (Azure) — NetSol Technologies, Karachi\n\nNetSol Technologies is a health-tech company in Karachi serving customers across Pakistan and the Gulf. We are looking for someone with 3+ years of experience. You must have hands-on experience with Azure, Terraform and Linux. Experience with Kubernetes or Python is a plus. The role is hybrid.",
+  "mustHave": [
+   "Microsoft Azure",
+   "Terraform",
+   "Linux"
+  ],
+  "niceToHave": [
+   "Kubernetes",
+   "Python"
+  ],
+  "minYears": 3,
+  "workMode": "Hybrid",
+  "location": "Karachi",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd14",
+  "style": "qualifications",
+  "title": "BI Developer",
+  "text": "About the job\ni2c Inc is a health-tech company in Karachi serving customers across Pakistan and the Gulf.\n\nRole: BI Developer\nWorkplace: On-site, Karachi\n\nMinimum qualifications\nBachelor's degree in Computer Science or related field\nExperience with Power BI\nExperience with SQL\nExperience with ETL\n2+ years of relevant experience\n\nPreferred qualifications\nFamiliarity with Azure\nFamiliarity with Python",
+  "mustHave": [
+   "Power BI",
+   "SQL",
+   "ETL"
+  ],
+  "niceToHave": [
+   "Microsoft Azure",
+   "Python"
+  ],
+  "minYears": 2,
+  "workMode": "On-site",
+  "location": "Karachi",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd15",
+  "style": "inline lists",
+  "title": "Software Engineer Intern",
+  "text": "SOFTWARE ENGINEER INTERN\nZameen.com is a health-tech company in Rawalpindi serving customers across Pakistan and the Gulf.\n\nMust have:\nJavaScript, Git, HTML, CSS\n\nGood to have:\nReact, Node.js\n\nExperience: 0–1 years (fresh graduates welcome)\nJob type: Full-time, On-site\nCity: Rawalpindi",
+  "mustHave": [
+   "JavaScript",
+   "Git",
+   "HTML",
+   "CSS"
+  ],
+  "niceToHave": [
+   "React",
+   "Node.js"
+  ],
+  "minYears": 0,
+  "workMode": "On-site",
+  "location": "Rawalpindi",
+  "labelledBy": "claude-draft"
+ }
+]

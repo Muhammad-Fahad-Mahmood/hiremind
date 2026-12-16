@@ -18,9 +18,9 @@ const mockAI = () => vi.spyOn(aiClient, 'call').mockImplementation(async (path, 
   if (path.startsWith('/v1/skills/search')) return { results: [{ name: 'Kubernetes' }] };
   if (path === '/v1/skills/normalize') return { results: body.skills.map((s) => ({ input: s, status: /^(k8s|kubernetes)$/i.test(s) ? 'exact' : 'unmapped', canonical: /^(k8s|kubernetes)$/i.test(s) ? 'Kubernetes' : null })) };
   if (path === '/health') return { status: 'ok', version: '0.10.0', llmProvider: 'mock' };
-  if (path === '/v1/metrics') return { versions: { matching: '2.0.0' }, llmModel: null, requests: {}, llm: {}, windowHours: 24 };
+  if (path === '/v1/metrics') return { versions: { matching: '2.1.0' }, llmModel: null, requests: {}, llm: {}, windowHours: 24 };
   if (path === '/v1/risk/model') return { system: { blind: { precision: 0.923, recall: 0.8, n: 30 } } };
-  if (path === '/v1/match/batch') return { engineVersion: '2.0.0', results: [] };
+  if (path === '/v1/match/batch') return { engineVersion: '2.1.0', results: [] };
   throw Object.assign(new Error(`unexpected ${path}`), { code: 'AI_UNREACHABLE' });
 });
 
@@ -187,7 +187,7 @@ describe('AI operations', () => {
     expect(r.body.services.find((x) => x.name === 'Ticket triage').status).toBe('Degraded');
     expect(r.body.month.costUsd).toBeCloseTo(0.01, 2);
     expect(r.body.benchmarks[0].precision).toBe(0.923);
-    expect(r.body.versions.matching).toBe('2.0.0');
+    expect(r.body.versions.matching).toBe('2.1.0');
   });
 
   it('taxonomy queue decisions apply to later normalization', async () => {

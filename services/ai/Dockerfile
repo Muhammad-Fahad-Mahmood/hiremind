@@ -5,6 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr &
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app app
+COPY eval/results eval/results
 EXPOSE 8000
 RUN useradd -m ai && chown -R ai /srv
 USER ai

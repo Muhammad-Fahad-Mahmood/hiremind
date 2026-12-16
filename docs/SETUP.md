@@ -22,7 +22,7 @@ Without an LLM key the AI features use their built-in rules and templates, and e
 | Tool | Version | Needed for |
 | --- | --- | --- |
 | Git | any recent | getting the code |
-| Node.js | **20 LTS or 22** (npm 10 comes with it) | web app and API |
+| Node.js | **22 LTS** (or 20.19+; npm 10 comes with it) | web app and API |
 | Python | **3.11, 3.12 or 3.13** | AI service |
 | MongoDB | **7** (Atlas free tier, a local install, or Docker) | database |
 | Tesseract OCR | 5 (optional) | reading *scanned* PDF résumés only |
@@ -254,7 +254,7 @@ This also runs Redis (background jobs), a separate worker, and MinIO for file st
 
 | Symptom | Fix |
 | --- | --- |
-| `npm install` fails with an engine error | Node is older than 20. Install Node 20 LTS or 22 and reopen the terminal. |
+| `npm install` fails with an engine error | Node is too old (Vite 8 and Mongoose 9 need 20.19+ or 22.12+). Install Node 22 LTS and reopen the terminal. |
 | `[ai] No virtual environment…` or `No module named uvicorn` | Step 5 wasn't done, or packages went into another Python. Re-run the `pip install -r services/ai/requirements-dev.txt` line using the venv's own `pip`. |
 | Résumé upload says “AI service unreachable” | Open http://127.0.0.1:8000/health. If there's no answer, read the `[ai]` lines in the `dev:all` output. Keep `AI_SERVICE_URL=http://127.0.0.1:8000` in `apps/api/.env`. Then press **Try again** on the résumé. |
 | `"ocr": false` in the AI health page | Tesseract isn't installed or not on PATH. Only scanned PDFs need it. |

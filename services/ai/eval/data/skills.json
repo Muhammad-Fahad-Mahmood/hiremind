@@ -1,0 +1,302 @@
+[
+ {
+  "raw": "reactjs",
+  "canonical": "React",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "React.JS",
+  "canonical": "React",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "node",
+  "canonical": "Node.js",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "NodeJS",
+  "canonical": "Node.js",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "postgres",
+  "canonical": "PostgreSQL",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "Postgre SQL",
+  "canonical": "PostgreSQL",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "mongo db",
+  "canonical": "MongoDB",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "Mongo",
+  "canonical": "MongoDB",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "k8s",
+  "canonical": "Kubernetes",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "kubernetes",
+  "canonical": "Kubernetes",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "TS",
+  "canonical": "TypeScript",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "typescript",
+  "canonical": "TypeScript",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "JS",
+  "canonical": "JavaScript",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "ECMAScript",
+  "canonical": "JavaScript",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "py",
+  "canonical": "Python",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "python3",
+  "canonical": "Python",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "sklearn",
+  "canonical": "scikit-learn",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "Scikit Learn",
+  "canonical": "scikit-learn",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "tensor flow",
+  "canonical": "TensorFlow",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "Pytorch",
+  "canonical": "PyTorch",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "powerbi",
+  "canonical": "Power BI",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "MS Excel",
+  "canonical": "Excel",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "Microsoft Excel",
+  "canonical": "Excel",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "aws",
+  "canonical": "AWS",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "Amazon Web Services",
+  "canonical": "AWS",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "GCP",
+  "canonical": "Google Cloud",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "Google Cloud Platform",
+  "canonical": "Google Cloud",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "ms azure",
+  "canonical": "Microsoft Azure",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "golang",
+  "canonical": "Go",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "Spring-Boot",
+  "canonical": "Spring Boot",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "springboot",
+  "canonical": "Spring Boot",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "expressjs",
+  "canonical": "Express.js",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "Express",
+  "canonical": "Express.js",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "nextjs",
+  "canonical": "Next.js",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "Vue",
+  "canonical": "Vue.js",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "vuejs",
+  "canonical": "Vue.js",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "tailwind",
+  "canonical": "Tailwind CSS",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "ci cd",
+  "canonical": "CI/CD",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "CI-CD",
+  "canonical": "CI/CD",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "github actions",
+  "canonical": "GitHub Actions",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "docker compose",
+  "canonical": "Docker",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "REST",
+  "canonical": "REST APIs",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "RESTful APIs",
+  "canonical": "REST APIs",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "c sharp",
+  "canonical": "C#",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "dotnet",
+  "canonical": ".NET",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "ASP.NET Core",
+  "canonical": ".NET",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "mysql",
+  "canonical": "MySQL",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "figma design",
+  "canonical": "Figma",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "Jira",
+  "canonical": "Jira",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "Selenium WebDriver",
+  "canonical": "Selenium",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "teamwork",
+  "canonical": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "hard working",
+  "canonical": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "MS Paint",
+  "canonical": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "leadership skills",
+  "canonical": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "punctual",
+  "canonical": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "Urdu typing",
+  "canonical": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "problem solving",
+  "canonical": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "Cooking",
+  "canonical": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "quick learner",
+  "canonical": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "raw": "driving license",
+  "canonical": null,
+  "labelledBy": "claude-draft"
+ }
+]

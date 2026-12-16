@@ -1,0 +1,446 @@
+[
+ {
+  "id": "q01",
+  "q": "React developers in Lahore with 2+ years",
+  "gold": {
+   "skills": [
+    "React"
+   ],
+   "roles": [],
+   "city": "Lahore",
+   "minYears": 2,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q02",
+  "q": "backend engineers who know Node.js and MongoDB",
+  "gold": {
+   "skills": [
+    "Node.js",
+    "MongoDB"
+   ],
+   "roles": [
+    "backend"
+   ],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q03",
+  "q": "Python data analysts in Karachi",
+  "gold": {
+   "skills": [
+    "Python"
+   ],
+   "roles": [
+    "data"
+   ],
+   "city": "Karachi",
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q04",
+  "q": "devops people with Kubernetes and Terraform, 3 years experience",
+  "gold": {
+   "skills": [
+    "Kubernetes",
+    "Terraform"
+   ],
+   "roles": [
+    "devops"
+   ],
+   "city": null,
+   "minYears": 3,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q05",
+  "q": "flutter devs open to relocate to Islamabad",
+  "gold": {
+   "skills": [
+    "Flutter"
+   ],
+   "roles": [
+    "mobile"
+   ],
+   "city": "Islamabad",
+   "minYears": 0,
+   "relocate": true,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q06",
+  "q": "QA automation engineers with Selenium",
+  "gold": {
+   "skills": [
+    "Selenium"
+   ],
+   "roles": [
+    "qa"
+   ],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q07",
+  "q": "Java Spring Boot developers with 4+ yrs",
+  "gold": {
+   "skills": [
+    "Java",
+    "Spring Boot"
+   ],
+   "roles": [],
+   "city": null,
+   "minYears": 4,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q08",
+  "q": "machine learning engineers who know PyTorch",
+  "gold": {
+   "skills": [
+    "PyTorch"
+   ],
+   "roles": [
+    "ml"
+   ],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q09",
+  "q": "remote TypeScript developers",
+  "gold": {
+   "skills": [
+    "TypeScript"
+   ],
+   "roles": [],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": true,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q10",
+  "q": "full stack MERN developers in Rawalpindi",
+  "gold": {
+   "skills": [
+    "MongoDB",
+    "Express.js",
+    "React",
+    "Node.js"
+   ],
+   "roles": [
+    "web"
+   ],
+   "city": "Rawalpindi",
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q11",
+  "q": "SQL and Power BI analysts with a master's degree",
+  "gold": {
+   "skills": [
+    "SQL",
+    "Power BI"
+   ],
+   "roles": [
+    "data"
+   ],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": "Master"
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q12",
+  "q": "someone who knows Docker and AWS",
+  "gold": {
+   "skills": [
+    "Docker",
+    "AWS"
+   ],
+   "roles": [],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q13",
+  "q": "frontend devs with Next.js in Karachi, 1 year",
+  "gold": {
+   "skills": [
+    "Next.js"
+   ],
+   "roles": [
+    "frontend"
+   ],
+   "city": "Karachi",
+   "minYears": 1,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q14",
+  "q": "data engineers with Airflow and Spark",
+  "gold": {
+   "skills": [
+    "Apache Airflow",
+    "Apache Spark"
+   ],
+   "roles": [
+    "data"
+   ],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q15",
+  "q": "android developers with Kotlin in Lahore",
+  "gold": {
+   "skills": [
+    "Kotlin"
+   ],
+   "roles": [
+    "mobile"
+   ],
+   "city": "Lahore",
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q16",
+  "q": "PHP Laravel developers",
+  "gold": {
+   "skills": [
+    "PHP",
+    "Laravel"
+   ],
+   "roles": [],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q17",
+  "q": "people with 5 years of Go experience",
+  "gold": {
+   "skills": [
+    "Go"
+   ],
+   "roles": [],
+   "city": null,
+   "minYears": 5,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q18",
+  "q": "cloud engineers with Azure",
+  "gold": {
+   "skills": [
+    "Microsoft Azure"
+   ],
+   "roles": [
+    "cloud"
+   ],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q19",
+  "q": "graphql api developers in Islamabad",
+  "gold": {
+   "skills": [
+    "GraphQL"
+   ],
+   "roles": [
+    "backend"
+   ],
+   "city": "Islamabad",
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q20",
+  "q": "SDET with Cypress, remote",
+  "gold": {
+   "skills": [
+    "Cypress"
+   ],
+   "roles": [
+    "qa"
+   ],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": true,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q21",
+  "q": "candidates with a PhD in machine learning",
+  "gold": {
+   "skills": [],
+   "roles": [
+    "ml"
+   ],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": "PhD"
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q22",
+  "q": "Vue.js developers willing to relocate",
+  "gold": {
+   "skills": [
+    "Vue.js"
+   ],
+   "roles": [],
+   "city": null,
+   "minYears": 0,
+   "relocate": true,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q23",
+  "q": "Tableau and Excel reporting analysts in Faisalabad",
+  "gold": {
+   "skills": [
+    "Tableau",
+    "Excel"
+   ],
+   "roles": [
+    "data"
+   ],
+   "city": "Faisalabad",
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q24",
+  "q": "site reliability engineers with Prometheus, 2+ years",
+  "gold": {
+   "skills": [
+    "Prometheus"
+   ],
+   "roles": [
+    "devops"
+   ],
+   "city": null,
+   "minYears": 2,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q25",
+  "q": "C# .NET developers in Lahore",
+  "gold": {
+   "skills": [
+    "C#",
+    ".NET"
+   ],
+   "roles": [],
+   "city": "Lahore",
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ }
+]

@@ -1,0 +1,1195 @@
+[
+ {
+  "file": "r01_single.pdf",
+  "layout": "single",
+  "track": "backend",
+  "dateStyle": "full",
+  "name": "Ahmed Qureshi",
+  "email": "ahmed.qureshi@mail.example.com",
+  "phone": "0301-9604776",
+  "skills": [
+   "AWS",
+   "Docker",
+   "Express.js",
+   "Git",
+   "GraphQL",
+   "Jest",
+   "MongoDB",
+   "PostgreSQL"
+  ],
+  "experience": [
+   {
+    "title": "Node.js Developer",
+    "company": "Tkxel",
+    "start": "2024-11",
+    "end": null
+   }
+  ],
+  "education": [
+   {
+    "degree": "BSc",
+    "field": "Computer Science",
+    "school": "NED University Karachi"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r02_single.pdf",
+  "layout": "single",
+  "track": "frontend",
+  "dateStyle": "slash",
+  "name": "Fatima Hussain",
+  "email": "fatima.hussain@mail.example.com",
+  "phone": "0333 3134415",
+  "skills": [
+   "CSS",
+   "Git",
+   "HTML",
+   "Jest",
+   "Next.js",
+   "React"
+  ],
+  "experience": [
+   {
+    "title": "React Developer",
+    "company": "10Pearls",
+    "start": "2025-05",
+    "end": null
+   },
+   {
+    "title": "UI Engineer",
+    "company": "NetSol Technologies",
+    "start": "2024-04",
+    "end": "2025-02"
+   }
+  ],
+  "education": [
+   {
+    "degree": "MS",
+    "field": "Computer Science",
+    "school": "IBA Karachi"
+   },
+   {
+    "degree": "BE",
+    "field": "Software Engineering",
+    "school": "University of Engineering and Technology Taxila"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r03_single.pdf",
+  "layout": "single",
+  "track": "data",
+  "dateStyle": "mon",
+  "name": "Usman Rehman",
+  "email": "usman.rehman@mail.example.com",
+  "phone": "0312-9756682",
+  "skills": [
+   "ETL",
+   "Excel",
+   "Pandas",
+   "PostgreSQL",
+   "SQL",
+   "Tableau"
+  ],
+  "experience": [
+   {
+    "title": "Data Analyst",
+    "company": "Xgrid",
+    "start": "2025-10",
+    "end": null
+   }
+  ],
+  "education": [
+   {
+    "degree": "MS",
+    "field": "Data Science",
+    "school": "GIKI"
+   },
+   {
+    "degree": "BSc",
+    "field": "Statistics",
+    "school": "IBA Karachi"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r04_single.pdf",
+  "layout": "single",
+  "track": "ml",
+  "dateStyle": "iso",
+  "name": "Ayesha Malik",
+  "email": "ayesha.malik@mail.example.com",
+  "phone": "+92 312 2076074",
+  "skills": [
+   "Docker",
+   "NumPy",
+   "Pandas",
+   "PyTorch",
+   "Python"
+  ],
+  "experience": [
+   {
+    "title": "AI Engineer",
+    "company": "Arbisoft",
+    "start": "2024-08",
+    "end": null
+   },
+   {
+    "title": "AI Engineer",
+    "company": "10Pearls",
+    "start": "2022-10",
+    "end": "2024-06"
+   },
+   {
+    "title": "ML Engineer",
+    "company": "Systems Limited",
+    "start": "2021-06",
+    "end": "2022-06"
+   }
+  ],
+  "education": [
+   {
+    "degree": "BS",
+    "field": "Computer Science",
+    "school": "NUST Islamabad"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r05_single.pdf",
+  "layout": "single",
+  "track": "mobile",
+  "dateStyle": "mon",
+  "name": "Hassan Siddiqui",
+  "email": "hassan.siddiqui@mail.example.com",
+  "phone": "0301 2660351",
+  "skills": [
+   "Firebase",
+   "Flutter",
+   "Git",
+   "Kotlin",
+   "REST APIs",
+   "Swift"
+  ],
+  "experience": [
+   {
+    "title": "Flutter Developer",
+    "company": "VentureDive",
+    "start": "2024-06",
+    "end": null
+   },
+   {
+    "title": "Flutter Developer",
+    "company": "Tkxel",
+    "start": "2022-08",
+    "end": "2024-03"
+   }
+  ],
+  "education": [
+   {
+    "degree": "BE",
+    "field": "Software Engineering",
+    "school": "Air University Islamabad"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r06_single.pdf",
+  "layout": "single",
+  "track": "devops",
+  "dateStyle": "full",
+  "name": "Zara Nawaz",
+  "email": "zara.nawaz@mail.example.com",
+  "phone": "+92 345 7720683",
+  "skills": [
+   "Bash",
+   "CI/CD",
+   "Docker",
+   "Kubernetes",
+   "Terraform"
+  ],
+  "experience": [
+   {
+    "title": "Platform Engineer",
+    "company": "VentureDive",
+    "start": "2024-08",
+    "end": null
+   },
+   {
+    "title": "DevOps Engineer",
+    "company": "Motive",
+    "start": "2023-03",
+    "end": "2024-07"
+   }
+  ],
+  "education": [
+   {
+    "degree": "BE",
+    "field": "Computer Engineering",
+    "school": "PUCIT Lahore"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r07_single.pdf",
+  "layout": "single",
+  "track": "qa",
+  "dateStyle": "slash",
+  "name": "Bilal Chaudhry",
+  "email": "bilal.chaudhry@mail.example.com",
+  "phone": "0345-6284628",
+  "skills": [
+   "Cypress",
+   "Java",
+   "Jira",
+   "Postman",
+   "Python",
+   "SQL",
+   "Test Automation"
+  ],
+  "experience": [
+   {
+    "title": "QA Automation Engineer",
+    "company": "Motive",
+    "start": "2025-10",
+    "end": null
+   },
+   {
+    "title": "QA Automation Engineer",
+    "company": "Systems Limited",
+    "start": "2024-03",
+    "end": "2025-09"
+   }
+  ],
+  "education": [
+   {
+    "degree": "BS",
+    "field": "Software Engineering",
+    "school": "University of Engineering and Technology Taxila"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r08_two_column.pdf",
+  "layout": "two_column",
+  "track": "java",
+  "dateStyle": "year",
+  "name": "Sana Mirza",
+  "email": "sana.mirza@mail.example.com",
+  "phone": "+92 321 7557951",
+  "skills": [
+   "Apache Kafka",
+   "Docker",
+   "Git",
+   "Hibernate",
+   "Java",
+   "Microservices",
+   "MySQL",
+   "Spring Boot"
+  ],
+  "experience": [
+   {
+    "title": "Backend Engineer (Java)",
+    "company": "Xgrid",
+    "start": "2024",
+    "end": null
+   }
+  ],
+  "education": [
+   {
+    "degree": "MS",
+    "field": "Computer Science",
+    "school": "LUMS"
+   },
+   {
+    "degree": "BE",
+    "field": "Computer Science",
+    "school": "LUMS"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r09_two_column.pdf",
+  "layout": "two_column",
+  "track": "backend",
+  "dateStyle": "mon",
+  "name": "Hamza Tariq",
+  "email": "hamza.tariq@mail.example.com",
+  "phone": "0333-7736985",
+  "skills": [
+   "Docker",
+   "Jest",
+   "MongoDB",
+   "Node.js",
+   "PostgreSQL",
+   "Redis",
+   "TypeScript"
+  ],
+  "experience": [
+   {
+    "title": "Backend Engineer",
+    "company": "i2c Inc",
+    "start": "2025-11",
+    "end": null
+   },
+   {
+    "title": "Node.js Developer",
+    "company": "VentureDive",
+    "start": "2023-07",
+    "end": "2025-09"
+   }
+  ],
+  "education": [
+   {
+    "degree": "MS",
+    "field": "Data Science",
+    "school": "COMSATS University Islamabad"
+   },
+   {
+    "degree": "BSc",
+    "field": "Computer Science",
+    "school": "Air University Islamabad"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r10_two_column.pdf",
+  "layout": "two_column",
+  "track": "frontend",
+  "dateStyle": "slash",
+  "name": "Mariam Raza",
+  "email": "mariam.raza@mail.example.com",
+  "phone": "0321 8038575",
+  "skills": [
+   "CSS",
+   "Git",
+   "Next.js",
+   "React",
+   "TypeScript"
+  ],
+  "experience": [
+   {
+    "title": "UI Engineer",
+    "company": "Folio3",
+    "start": "2025-01",
+    "end": null
+   },
+   {
+    "title": "Frontend Developer",
+    "company": "Motive",
+    "start": "2022-06",
+    "end": "2024-09"
+   }
+  ],
+  "education": [
+   {
+    "degree": "MS",
+    "field": "Computer Science",
+    "school": "GIKI"
+   },
+   {
+    "degree": "BS",
+    "field": "Software Engineering",
+    "school": "IBA Karachi"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r11_two_column.pdf",
+  "layout": "two_column",
+  "track": "data",
+  "dateStyle": "full",
+  "name": "Ali Butt",
+  "email": "ali.butt@mail.example.com",
+  "phone": "0321-2317139",
+  "skills": [
+   "Apache Airflow",
+   "ETL",
+   "Excel",
+   "Pandas",
+   "PostgreSQL",
+   "Power BI",
+   "Python"
+  ],
+  "experience": [
+   {
+    "title": "BI Analyst",
+    "company": "Devsinc",
+    "start": "2025-06",
+    "end": null
+   },
+   {
+    "title": "Data Analyst",
+    "company": "Systems Limited",
+    "start": "2024-05",
+    "end": "2025-04"
+   }
+  ],
+  "education": [
+   {
+    "degree": "BSc",
+    "field": "Statistics",
+    "school": "University of Engineering and Technology Taxila"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r12_two_column.pdf",
+  "layout": "two_column",
+  "track": "ml",
+  "dateStyle": "year",
+  "name": "Hira Saleem",
+  "email": "hira.saleem@mail.example.com",
+  "phone": "0312 8080856",
+  "skills": [
+   "Docker",
+   "Natural Language Processing",
+   "NumPy",
+   "PyTorch",
+   "SQL",
+   "TensorFlow",
+   "scikit-learn"
+  ],
+  "experience": [
+   {
+    "title": "Machine Learning Engineer",
+    "company": "Bykea",
+    "start": "2025",
+    "end": null
+   },
+   {
+    "title": "AI Engineer",
+    "company": "Securiti",
+    "start": "2022",
+    "end": "2024"
+   }
+  ],
+  "education": [
+   {
+    "degree": "MS",
+    "field": "Data Science",
+    "school": "LUMS"
+   },
+   {
+    "degree": "BE",
+    "field": "Computer Science",
+    "school": "LUMS"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r13_two_column.pdf",
+  "layout": "two_column",
+  "track": "mobile",
+  "dateStyle": "full",
+  "name": "Saad Sheikh",
+  "email": "saad.sheikh@mail.example.com",
+  "phone": "+92 321 3609113",
+  "skills": [
+   "Firebase",
+   "Flutter",
+   "Git",
+   "Kotlin",
+   "Swift"
+  ],
+  "experience": [
+   {
+    "title": "Android Developer",
+    "company": "Systems Limited",
+    "start": "2024-12",
+    "end": null
+   }
+  ],
+  "education": [
+   {
+    "degree": "BSc",
+    "field": "Software Engineering",
+    "school": "FAST-NUCES Lahore"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r14_docx.docx",
+  "layout": "docx",
+  "track": "devops",
+  "dateStyle": "mon",
+  "name": "Noor Abbasi",
+  "email": "noor.abbasi@mail.example.com",
+  "phone": "+92 300 7931498",
+  "skills": [
+   "Bash",
+   "Docker",
+   "Jenkins",
+   "Linux",
+   "Prometheus",
+   "Python",
+   "Terraform"
+  ],
+  "experience": [
+   {
+    "title": "Platform Engineer",
+    "company": "Folio3",
+    "start": "2025-05",
+    "end": null
+   },
+   {
+    "title": "Platform Engineer",
+    "company": "VentureDive",
+    "start": "2022-08",
+    "end": "2025-02"
+   }
+  ],
+  "education": [
+   {
+    "degree": "MS",
+    "field": "Data Science",
+    "school": "GIKI"
+   },
+   {
+    "degree": "BS",
+    "field": "Computer Engineering",
+    "school": "COMSATS University Islamabad"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r15_docx.docx",
+  "layout": "docx",
+  "track": "qa",
+  "dateStyle": "slash",
+  "name": "Omer Haider",
+  "email": "omer.haider@mail.example.com",
+  "phone": "0333-7416246",
+  "skills": [
+   "Java",
+   "Jira",
+   "Postman",
+   "Python",
+   "Selenium"
+  ],
+  "experience": [
+   {
+    "title": "SDET",
+    "company": "Systems Limited",
+    "start": "2024-05",
+    "end": null
+   }
+  ],
+  "education": [
+   {
+    "degree": "BSc",
+    "field": "Software Engineering",
+    "school": "Air University Islamabad"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r16_docx.docx",
+  "layout": "docx",
+  "track": "java",
+  "dateStyle": "iso",
+  "name": "Iqra Javed",
+  "email": "iqra.javed@mail.example.com",
+  "phone": "0345 2066814",
+  "skills": [
+   "Docker",
+   "Git",
+   "Hibernate",
+   "Java",
+   "Microservices",
+   "Spring Boot"
+  ],
+  "experience": [
+   {
+    "title": "Software Engineer",
+    "company": "Contour Software",
+    "start": "2024-12",
+    "end": null
+   },
+   {
+    "title": "Associate Software Engineer",
+    "company": "Bykea",
+    "start": "2022-12",
+    "end": "2024-10"
+   }
+  ],
+  "education": [
+   {
+    "degree": "BE",
+    "field": "Computer Science",
+    "school": "NUST Islamabad"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r17_docx.docx",
+  "layout": "docx",
+  "track": "backend",
+  "dateStyle": "full",
+  "name": "Faizan Khalid",
+  "email": "faizan.khalid@mail.example.com",
+  "phone": "0333-1406212",
+  "skills": [
+   "AWS",
+   "Docker",
+   "Express.js",
+   "Git",
+   "MongoDB",
+   "Node.js",
+   "TypeScript"
+  ],
+  "experience": [
+   {
+    "title": "Node.js Developer",
+    "company": "Afiniti",
+    "start": "2025-09",
+    "end": null
+   },
+   {
+    "title": "Software Engineer",
+    "company": "Motive",
+    "start": "2024-05",
+    "end": "2025-08"
+   }
+  ],
+  "education": [
+   {
+    "degree": "BE",
+    "field": "Computer Science",
+    "school": "LUMS"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r18_docx.docx",
+  "layout": "docx",
+  "track": "frontend",
+  "dateStyle": "full",
+  "name": "Amna Anwar",
+  "email": "amna.anwar@mail.example.com",
+  "phone": "0300 4280022",
+  "skills": [
+   "CSS",
+   "Git",
+   "HTML",
+   "Jest",
+   "Next.js",
+   "React",
+   "Redux",
+   "TypeScript"
+  ],
+  "experience": [
+   {
+    "title": "Frontend Engineer",
+    "company": "10Pearls",
+    "start": "2025-01",
+    "end": null
+   },
+   {
+    "title": "UI Engineer",
+    "company": "i2c Inc",
+    "start": "2022-07",
+    "end": "2024-10"
+   }
+  ],
+  "education": [
+   {
+    "degree": "BS",
+    "field": "Software Engineering",
+    "school": "GIKI"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r19_docx_tables.docx",
+  "layout": "docx_tables",
+  "track": "data",
+  "dateStyle": "mon",
+  "name": "Danish Iqbal",
+  "email": "danish.iqbal@mail.example.com",
+  "phone": "0300 8522562",
+  "skills": [
+   "Excel",
+   "Pandas",
+   "PostgreSQL",
+   "Power BI",
+   "Python"
+  ],
+  "experience": [
+   {
+    "title": "Business Intelligence Developer",
+    "company": "Securiti",
+    "start": "2025-09",
+    "end": null
+   },
+   {
+    "title": "BI Analyst",
+    "company": "Techlogix",
+    "start": "2024-05",
+    "end": "2025-08"
+   },
+   {
+    "title": "BI Analyst",
+    "company": "Devsinc",
+    "start": "2022-09",
+    "end": "2024-03"
+   }
+  ],
+  "education": [
+   {
+    "degree": "BSc",
+    "field": "Statistics",
+    "school": "FAST-NUCES Lahore"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r20_docx_tables.docx",
+  "layout": "docx_tables",
+  "track": "ml",
+  "dateStyle": "year",
+  "name": "Mahnoor Aslam",
+  "email": "mahnoor.aslam@mail.example.com",
+  "phone": "0301 1665624",
+  "skills": [
+   "Natural Language Processing",
+   "NumPy",
+   "Pandas",
+   "PyTorch",
+   "TensorFlow"
+  ],
+  "experience": [
+   {
+    "title": "Data Scientist",
+    "company": "Arbisoft",
+    "start": "2024",
+    "end": null
+   },
+   {
+    "title": "AI Engineer",
+    "company": "Zameen.com",
+    "start": "2023",
+    "end": "2024"
+   }
+  ],
+  "education": [
+   {
+    "degree": "BS",
+    "field": "Computer Science",
+    "school": "COMSATS University Islamabad"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r21_docx_tables.docx",
+  "layout": "docx_tables",
+  "track": "mobile",
+  "dateStyle": "full",
+  "name": "Taimoor Qureshi",
+  "email": "taimoor.qureshi@mail.example.com",
+  "phone": "0333-3281818",
+  "skills": [
+   "Dart",
+   "Firebase",
+   "Flutter",
+   "Git",
+   "Kotlin"
+  ],
+  "experience": [
+   {
+    "title": "Mobile App Developer",
+    "company": "Afiniti",
+    "start": "2024-10",
+    "end": null
+   },
+   {
+    "title": "Mobile Engineer",
+    "company": "Securiti",
+    "start": "2022-11",
+    "end": "2024-06"
+   }
+  ],
+  "education": [
+   {
+    "degree": "MS",
+    "field": "Computer Science",
+    "school": "PUCIT Lahore"
+   },
+   {
+    "degree": "BS",
+    "field": "Software Engineering",
+    "school": "NUST Islamabad"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r22_docx_tables.docx",
+  "layout": "docx_tables",
+  "track": "devops",
+  "dateStyle": "year",
+  "name": "Laiba Hussain",
+  "email": "laiba.hussain@mail.example.com",
+  "phone": "0333-6461511",
+  "skills": [
+   "AWS",
+   "Bash",
+   "CI/CD",
+   "Docker",
+   "Jenkins",
+   "Kubernetes"
+  ],
+  "experience": [
+   {
+    "title": "Site Reliability Engineer",
+    "company": "Tkxel",
+    "start": "2025",
+    "end": null
+   },
+   {
+    "title": "Platform Engineer",
+    "company": "i2c Inc",
+    "start": "2022",
+    "end": "2025"
+   }
+  ],
+  "education": [
+   {
+    "degree": "MS",
+    "field": "Computer Science",
+    "school": "Air University Islamabad"
+   },
+   {
+    "degree": "BS",
+    "field": "Computer Engineering",
+    "school": "PUCIT Lahore"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r23_plain.pdf",
+  "layout": "plain",
+  "track": "qa",
+  "dateStyle": "iso",
+  "name": "Shahzaib Rehman",
+  "email": "shahzaib.rehman@mail.example.com",
+  "phone": "0333 5243690",
+  "skills": [
+   "Cypress",
+   "Java",
+   "Jira",
+   "Postman",
+   "Python",
+   "SQL",
+   "Selenium"
+  ],
+  "experience": [
+   {
+    "title": "SDET",
+    "company": "10Pearls",
+    "start": "2024-06",
+    "end": null
+   },
+   {
+    "title": "SDET",
+    "company": "Afiniti",
+    "start": "2022-05",
+    "end": "2024-05"
+   },
+   {
+    "title": "Test Engineer",
+    "company": "Techlogix",
+    "start": "2021-02",
+    "end": "2022-04"
+   }
+  ],
+  "education": [
+   {
+    "degree": "BSc",
+    "field": "Software Engineering",
+    "school": "UET Lahore"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r24_plain.pdf",
+  "layout": "plain",
+  "track": "java",
+  "dateStyle": "slash",
+  "name": "Rida Malik",
+  "email": "rida.malik@mail.example.com",
+  "phone": "+92 300 9089932",
+  "skills": [
+   "Apache Kafka",
+   "Docker",
+   "Git",
+   "Hibernate",
+   "Microservices",
+   "Spring Boot"
+  ],
+  "experience": [
+   {
+    "title": "Software Engineer",
+    "company": "Systems Limited",
+    "start": "2025-06",
+    "end": null
+   },
+   {
+    "title": "Backend Engineer (Java)",
+    "company": "Motive",
+    "start": "2023-10",
+    "end": "2025-04"
+   }
+  ],
+  "education": [
+   {
+    "degree": "BSc",
+    "field": "Computer Science",
+    "school": "University of Engineering and Technology Taxila"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r25_plain.pdf",
+  "layout": "plain",
+  "track": "backend",
+  "dateStyle": "full",
+  "name": "Asad Siddiqui",
+  "email": "asad.siddiqui@mail.example.com",
+  "phone": "0312 5644356",
+  "skills": [
+   "AWS",
+   "Docker",
+   "Git",
+   "GraphQL",
+   "MongoDB",
+   "Node.js",
+   "TypeScript"
+  ],
+  "experience": [
+   {
+    "title": "Backend Engineer",
+    "company": "Confiz",
+    "start": "2024-08",
+    "end": null
+   },
+   {
+    "title": "Node.js Developer",
+    "company": "VentureDive",
+    "start": "2022-03",
+    "end": "2024-06"
+   }
+  ],
+  "education": [
+   {
+    "degree": "BS",
+    "field": "Computer Science",
+    "school": "IBA Karachi"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r26_plain.pdf",
+  "layout": "plain",
+  "track": "frontend",
+  "dateStyle": "mon",
+  "name": "Kinza Nawaz",
+  "email": "kinza.nawaz@mail.example.com",
+  "phone": "0333-8941421",
+  "skills": [
+   "JavaScript",
+   "Next.js",
+   "Redux",
+   "Tailwind CSS",
+   "TypeScript"
+  ],
+  "experience": [
+   {
+    "title": "React Developer",
+    "company": "Contour Software",
+    "start": "2025-09",
+    "end": null
+   }
+  ],
+  "education": [
+   {
+    "degree": "BSc",
+    "field": "Software Engineering",
+    "school": "LUMS"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r27_plain.pdf",
+  "layout": "plain",
+  "track": "data",
+  "dateStyle": "slash",
+  "name": "Waleed Chaudhry",
+  "email": "waleed.chaudhry@mail.example.com",
+  "phone": "+92 301 4136126",
+  "skills": [
+   "ETL",
+   "Excel",
+   "Pandas",
+   "PostgreSQL",
+   "Power BI",
+   "Python",
+   "SQL",
+   "Tableau"
+  ],
+  "experience": [
+   {
+    "title": "Junior Data Analyst",
+    "company": "Motive",
+    "start": "2025-10",
+    "end": null
+   }
+  ],
+  "education": [
+   {
+    "degree": "MS",
+    "field": "Data Science",
+    "school": "GIKI"
+   },
+   {
+    "degree": "BS",
+    "field": "Statistics",
+    "school": "GIKI"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r28_scanned.pdf",
+  "layout": "scanned",
+  "track": "ml",
+  "dateStyle": "mon",
+  "name": "Areeba Mirza",
+  "email": "areeba.mirza@mail.example.com",
+  "phone": "+92 300 4448812",
+  "skills": [
+   "Docker",
+   "NumPy",
+   "Pandas",
+   "PyTorch",
+   "Python",
+   "SQL",
+   "scikit-learn"
+  ],
+  "experience": [
+   {
+    "title": "AI Engineer",
+    "company": "Devsinc",
+    "start": "2024-10",
+    "end": null
+   },
+   {
+    "title": "ML Engineer",
+    "company": "Emumba",
+    "start": "2022-06",
+    "end": "2024-09"
+   }
+  ],
+  "education": [
+   {
+    "degree": "BE",
+    "field": "Computer Science",
+    "school": "Air University Islamabad"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r29_scanned.pdf",
+  "layout": "scanned",
+  "track": "mobile",
+  "dateStyle": "mon",
+  "name": "Haris Tariq",
+  "email": "haris.tariq@mail.example.com",
+  "phone": "0321-8397052",
+  "skills": [
+   "Dart",
+   "Firebase",
+   "Flutter",
+   "Git",
+   "Kotlin",
+   "Swift"
+  ],
+  "experience": [
+   {
+    "title": "Android Developer",
+    "company": "Xgrid",
+    "start": "2025-10",
+    "end": null
+   }
+  ],
+  "education": [
+   {
+    "degree": "BSc",
+    "field": "Software Engineering",
+    "school": "University of Engineering and Technology Taxila"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ },
+ {
+  "file": "r30_scanned.pdf",
+  "layout": "scanned",
+  "track": "devops",
+  "dateStyle": "mon",
+  "name": "Eman Raza",
+  "email": "eman.raza@mail.example.com",
+  "phone": "+92 312 2845727",
+  "skills": [
+   "AWS",
+   "CI/CD",
+   "Jenkins",
+   "Kubernetes",
+   "Linux",
+   "Prometheus",
+   "Python"
+  ],
+  "experience": [
+   {
+    "title": "Site Reliability Engineer",
+    "company": "10Pearls",
+    "start": "2024-11",
+    "end": null
+   }
+  ],
+  "education": [
+   {
+    "degree": "BS",
+    "field": "Computer Engineering",
+    "school": "FAST-NUCES Lahore"
+   }
+  ],
+  "labelledBy": "claude-draft"
+ }
+]

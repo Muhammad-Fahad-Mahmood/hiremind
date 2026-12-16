@@ -36,9 +36,9 @@ function Database() {
   return (
     <Card>
       <div className="flex flex-wrap gap-2 p-4">
-        <Select value={job} onChange={setJob} options={[{ value: 'All', label: 'All jobs' }, ...jobs.map((j) => ({ value: j.id, label: j.title }))]} className="w-64" />
-        <Select value={stage} onChange={setStage} options={['All', 'Applied', 'Screening', 'Shortlisted', 'Interview', 'Offer', 'Hired', 'Rejected']} className="w-40" />
-        <Select value={tier} onChange={setTier} options={['All', 'Strong', 'Possible', 'Weak']} className="w-36" />
+        <Select label="Job" value={job} onChange={setJob} options={[{ value: 'All', label: 'All jobs' }, ...jobs.map((j) => ({ value: j.id, label: j.title }))]} className="w-64" />
+        <Select label="Stage" value={stage} onChange={setStage} options={['All', 'Applied', 'Screening', 'Shortlisted', 'Interview', 'Offer', 'Hired', 'Rejected']} className="w-40" />
+        <Select label="Match tier" value={tier} onChange={setTier} options={['All', 'Strong', 'Possible', 'Weak']} className="w-36" />
       </div>
       <Table head={<><Th>Candidate</Th><Th>Job</Th><Th>Match</Th><Th>Experience</Th><Th>Stage</Th><Th>Source</Th></>}>
         {paged.rows.map((x) => (
@@ -94,7 +94,7 @@ function LiveTalentSearch() {
       </Card>
       {busy && <Card className="p-6 text-center text-sm text-ink-500">Understanding your search and ranking candidates…</Card>}
       {!busy && res?.blocked && (
-        <Card className="flex gap-3 border-rose-200 bg-rose-50 p-4" data-testid="search-blocked"><ShieldAlert className="h-5 w-5 shrink-0 text-rose-600" /><div><p className="text-sm font-medium text-rose-800">Search blocked: “{res.term}” refers to {res.category}, a protected characteristic</p><p className="mt-1 text-xs text-rose-700">HireMind doesn’t search or filter candidates by it. Describe skills, experience, role or location instead.</p></div></Card>
+        <Card className="flex gap-3 border-rose-200 bg-rose-50 p-4" data-testid="search-blocked"><ShieldAlert className="h-5 w-5 shrink-0 text-rose-700" /><div><p className="text-sm font-medium text-rose-800">Search blocked: “{res.term}” refers to {res.category}, a protected characteristic</p><p className="mt-1 text-xs text-rose-700">HireMind doesn’t search or filter candidates by it. Describe skills, experience, role or location instead.</p></div></Card>
       )}
       {!busy && res && !res.blocked && (
         <>
@@ -171,7 +171,7 @@ function LiveInviteModal({ target, onClose }) {
       try { await api.hiring.invite({ candidateId: target.id, jobId: jid, message: text.trim(), source: target.source || 'search' }); toast(`Invitation sent to ${target.name}`); target.onDone?.(); qc.invalidateQueries({ queryKey: ['rediscovery'] }); close(); } catch (e) { toast(e.message, 'bad'); } finally { setBusy(false); }
     }}>Send invitation</Button></>}>
       <p className="label">Job</p>
-      <Select value={jid} onChange={(v) => { setJobId(v); setMsg(null); }} options={jobs.map((j) => ({ value: j.id, label: j.title }))} />
+      <Select label="Job" value={jid} onChange={(v) => { setJobId(v); setMsg(null); }} options={jobs.map((j) => ({ value: j.id, label: j.title }))} />
       <p className="label mt-4">Message</p>
       <textarea aria-label="Invitation message" rows={5} className="input" value={text} onChange={(e) => setMsg(e.target.value)} />
       <p className="mt-2 text-xs text-ink-500">They get a notification and an email with a link to the job. You can invite each person once per job.</p>

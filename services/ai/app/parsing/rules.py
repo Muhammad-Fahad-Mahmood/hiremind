@@ -259,6 +259,9 @@ def _taxonomy_terms() -> list[tuple[str, str, str]]:
     return sorted(terms, key=lambda t: -len(t[0]))
 
 
+_LOWER_OK = {"html", "json", "xml", "yaml", "jquery"}  # acronyms people often write in lower case, with no other meaning
+
+
 def find_skills(skill_lines: list[str], all_lines: list[str]) -> list[str]:
     found: list[str] = []
 
@@ -277,17 +280,25 @@ def find_skills(skill_lines: list[str], all_lines: list[str]) -> list[str]:
                 elif 2 <= len(tok) <= 30 and len(tok.split()) <= 3 and not re.search(r"\d{3,}", tok):
                     add(tok)  # unknown skill: kept as written; the API queues it for taxonomy review
     # 2) Anywhere in the text: known skills, matched carefully to avoid ordinary words ("go", "excel at…").
+    # Longest terms first, and each match is blanked out, so "Tailwind CSS" doesn't also count as "CSS" and
+    # "Spring Boot" doesn't also count as "Spring" (a shorter skill still counts where it appears on its own).
     text = "\n".join(all_lines)
     for term, canonical, category in _taxonomy_terms():
         if len(term) < 2 or category in SKIP_IN_TEXT:
             continue
+        if term.islower() and term.isalpha() and len(term) <= 4:
+            term = term.upper()  # aliases are stored in lower case: "nlp" counts as "NLP", "gcp" as "GCP"
         short = len(term) <= 3 or term.lower() in AMBIGUOUS
         cased_ok = term.lower() in CASED_OK and term == canonical  # "React", "Spark" as written by people, not "react"
         if short and not (term.isupper() or any(c in term for c in ".+#/") or cased_ok):
             continue  # ambiguous short/common words count only when listed in a skills section
-        flags = 0 if short else re.IGNORECASE
-        if re.search(rf"(?<![\w.+#]){re.escape(term)}(?![\w+#]|\.\w)", text, flags):
+        # All-caps acronyms that are also ordinary words ("SOLID", "REST") count only when written in capitals.
+        acronym = term.isupper() and term.isalpha() and term.lower() not in _LOWER_OK
+        flags = 0 if short or acronym else re.IGNORECASE
+        rx = re.compile(rf"(?<![\w.+#]){re.escape(term)}(?![\w+#]|\.\w)", flags)
+        if rx.search(text):
             add(canonical)
+            text = rx.sub(lambda m: " " * len(m.group(0)), text)
     return found
 
 

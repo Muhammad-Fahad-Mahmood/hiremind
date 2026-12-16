@@ -45,7 +45,7 @@ function LiveInterviews() {
         <div className="space-y-6 lg:col-span-2">
           <Card className="p-5" data-testid="interview-detail">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex items-center gap-3"><CompanyLogo company={iv.company || {}} /><div><p className="font-semibold">{iv.type} interview · {iv.jobTitle}</p><p className="text-sm text-ink-500">{iv.company?.name} · <span className={cx(iv.status === 'Cancelled' && 'text-rose-600')}>{iv.status}</span></p></div></div>
+              <div className="flex items-center gap-3"><CompanyLogo company={iv.company || {}} /><div><p className="font-semibold">{iv.type} interview · {iv.jobTitle}</p><p className="text-sm text-ink-500">{iv.company?.name} · <span className={cx(iv.status === 'Cancelled' && 'text-rose-700')}>{iv.status}</span></p></div></div>
               {open && <div className="flex gap-2">
                 <Button size="sm" icon={RefreshCw} disabled={iv.status === 'Reschedule requested'} onClick={() => { setReq({ date: iv.date, time: iv.time, reason: '' }); setResched(true); }}>Request new time</Button>
                 <Button size="sm" variant="primary" disabled={iv.status === 'Confirmed'} onClick={() => act(() => api.hiring.confirm(iv.id), 'Attendance confirmed · the recruiter has been told')}>{iv.status === 'Confirmed' ? 'Confirmed' : 'Confirm attendance'}</Button>

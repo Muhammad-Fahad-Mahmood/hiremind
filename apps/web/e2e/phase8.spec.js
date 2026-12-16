@@ -92,7 +92,7 @@ test('W1 (M3): apply → AI-ranked review → interview → confirm & prep → m
   }
 });
 
-test('talent search: chips can be edited, protected searches are blocked, a talent-pool student is invited', async ({ page }) => {
+test('W4: talent search: chips can be edited, protected searches are blocked, a talent-pool student is invited', async ({ page }) => {
   await signInAs(page, 'recruiter');
   await go(page, '/recruiter/candidates');
   const box = page.getByLabel('Describe who you’re looking for');

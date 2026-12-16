@@ -9,8 +9,12 @@ import { toCandidate } from '../profiles/profiles.routes.js';
 import { withCompanies, publicJobFilter } from '../jobs/jobs.service.js';
 import { publicId } from '../../lib/ids.js';
 
-export const ENGINE = '2.0.0';
+export const ENGINE = '2.1.0'; // must match the AI service's ENGINE_VERSION: a change re-scores every cached match
 const CHUNK = 400;
+// Pairs being scored right now, so concurrent requests for the same student or job wait for one answer instead of
+// each asking the AI service (seen in the Phase 11 load test). Key includes both versions, so edits aren't merged.
+const inflight = new Map();
+const flightKey = (p, j) => `${p._id}:${p.profileVersion}|${j._id}:${j.version}`;
 
 // Scores pairs of { profile, user, job } documents. Returns Map key `${profileId}|${jobId}` → result (or null).
 export async function scorePairs(pairs) {
@@ -20,11 +24,33 @@ export async function scorePairs(pairs) {
   const cached = await MatchResult.find({ $or: pairs.map(({ profile, job }) => ({ profileId: profile._id, jobId: job._id })) });
   const fresh = new Map(cached.filter((c) => c.engineVersion === ENGINE).map((c) => [`${c.profileId}|${c.jobId}`, c]));
   const todo = [];
+  const waits = [];
   for (const pr of pairs) {
     const c = fresh.get(key(pr.profile, pr.job));
     if (c && c.profileVersion === pr.profile.profileVersion && c.jobVersion === pr.job.version) out.set(key(pr.profile, pr.job), c.result);
+    else if (inflight.has(flightKey(pr.profile, pr.job))) waits.push(inflight.get(flightKey(pr.profile, pr.job)).then((m) => out.set(key(pr.profile, pr.job), m)));
     else todo.push(pr);
   }
+  const mine = new Map(todo.map((pr) => {
+    let resolve;
+    const p = new Promise((r) => { resolve = r; });
+    inflight.set(flightKey(pr.profile, pr.job), p);
+    return [flightKey(pr.profile, pr.job), resolve];
+  }));
+  try {
+    await scoreTodo(todo, out, key);
+  } finally {
+    for (const pr of todo) {
+      const k = flightKey(pr.profile, pr.job);
+      mine.get(k)(out.get(key(pr.profile, pr.job)) ?? null);
+      inflight.delete(k);
+    }
+  }
+  await Promise.all(waits);
+  return out;
+}
+
+async function scoreTodo(todo, out, key) {
   for (let i = 0; i < todo.length; i += CHUNK) {
     const chunk = todo.slice(i, i + CHUNK);
     const cands = [...new Map(chunk.map(({ profile, user }) => [String(profile._id), toCandidate(profile, user)])).values()];
@@ -52,7 +78,6 @@ export async function scorePairs(pairs) {
     });
     if (ops.length) await MatchResult.bulkWrite(ops, { ordered: false }).catch((err) => logger.warn({ err: err.message }, 'Match cache write failed'));
   }
-  return out;
 }
 
 // One student against many jobs (default: every open job plus jobs they applied to).

@@ -59,7 +59,7 @@ export function SubscriptionsPage() {
         </div>
       )}
       <Card>
-        <CardHeader title="Company subscriptions" action={<div className="flex gap-2"><SearchInput value={filter.q} onChange={(q) => setFilter({ ...filter, q })} placeholder="Company" className="w-48" /><Select value={filter.status} onChange={(status) => setFilter({ ...filter, status })} options={[{ value: '', label: 'All statuses' }, ...Object.entries(SUB_LABEL).map(([value, label]) => ({ value, label }))]} className="w-40" /></div>} />
+        <CardHeader title="Company subscriptions" action={<div className="flex flex-wrap gap-2"><SearchInput value={filter.q} onChange={(q) => setFilter({ ...filter, q })} placeholder="Company" className="w-48" /><Select label="Filter subscriptions" value={filter.status} onChange={(status) => setFilter({ ...filter, status })} options={[{ value: '', label: 'All statuses' }, ...Object.entries(SUB_LABEL).map(([value, label]) => ({ value, label }))]} className="w-40" /></div>} />
         {subs.isError ? <Failed error={subs.error} /> : subs.isLoading ? <Loading /> : (
           <Table head={<><Th>Company</Th><Th>Plan</Th><Th>Status</Th><Th>Amount</Th><Th>Renews</Th><Th>Active jobs</Th><Th>Seats</Th><Th>AI screens (month)</Th><Th /></>}>
             {subs.data.items.map((s) => (
@@ -230,7 +230,7 @@ export function NotificationsAdminPage() {
           <CardHeader title="System emails" subtitle={emails.data ? `Sent in the last 30 days · delivery: ${emails.data.driver === 'smtp' ? 'SMTP' : emails.data.driver === 'log' ? 'printed to the API log (MAIL_DRIVER=log, not delivered)' : emails.data.driver}` : ''} />
           {emails.isLoading ? <Loading /> : emails.isError ? <Failed error={emails.error} /> : (
             <Table head={<><Th>Email</Th><Th>Trigger</Th><Th>Sent (30 days)</Th><Th>Failed</Th><Th>Last sent</Th></>}>
-              {emails.data.items.map((e) => <tr key={e.kind}><Td className="font-medium"><Mail className="mr-2 inline h-4 w-4 text-ink-400" />{e.name}</Td><Td className="text-ink-600">{e.trigger}</Td><Td>{e.sent.toLocaleString()}</Td><Td className={e.failed ? 'text-rose-600' : ''}>{e.failed}</Td><Td className="text-xs text-ink-500">{when(e.lastAt)}</Td></tr>)}
+              {emails.data.items.map((e) => <tr key={e.kind}><Td className="font-medium"><Mail className="mr-2 inline h-4 w-4 text-ink-400" />{e.name}</Td><Td className="text-ink-600">{e.trigger}</Td><Td>{e.sent.toLocaleString()}</Td><Td className={e.failed ? 'text-rose-700' : ''}>{e.failed}</Td><Td className="text-xs text-ink-500">{when(e.lastAt)}</Td></tr>)}
             </Table>
           )}
         </Card>
@@ -267,7 +267,7 @@ function LiveAuditPage() {
   return (
     <div className="space-y-5">
       <PageHeader title="Audit logs" subtitle="Append-only record of sensitive actions. Retained for 2 years." actions={<Button icon={Download} onClick={exportCsv} disabled={!data?.items?.length}>Export CSV</Button>} />
-      <div className="flex flex-col gap-3 sm:flex-row"><SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Actor, action or target" className="flex-1" /><Select value={role} onChange={(v) => { setRole(v); setPage(1); }} options={ROLE_FILTERS} className="sm:w-52" /></div>
+      <div className="flex flex-col gap-3 sm:flex-row"><SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Actor, action or target" className="flex-1" /><Select label="Actor role" value={role} onChange={(v) => { setRole(v); setPage(1); }} options={ROLE_FILTERS} className="sm:w-52" /></div>
       <Card>
         {error ? <EmptyState title="Couldn’t load the audit log" body={error.message} /> : isLoading ? <div className="space-y-2 p-5">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-8 w-full" />)}</div> : !data.items.length ? <EmptyState title="No entries match" /> : (
           <Table head={<><Th>Time (PKT)</Th><Th>Actor</Th><Th>Action</Th><Th>Target</Th><Th>IP</Th></>}>
@@ -301,7 +301,7 @@ export function ActivityPage() {
       <PageHeader title="System activity" subtitle="Service health right now, and notable events (refreshes every 30 seconds)" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5" data-testid="service-health">
         {(q.data?.services || []).map((s) => { const Icon = SERVICE_ICON[s.key] || Server; const ok = s.status === 'up'; return (
-          <Card key={s.key} className="flex items-start gap-3 p-4"><div className={cx('rounded-lg p-2', ok ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600')}><Icon className="h-5 w-5" /></div><div className="min-w-0"><p className="flex items-center gap-2 text-sm font-medium">{s.name}<Badge tone={ok ? 'good' : 'warn'}>{s.status}</Badge></p><p className="mt-0.5 text-xs text-ink-500">{serviceDetail(s)}</p></div></Card>
+          <Card key={s.key} className="flex items-start gap-3 p-4"><div className={cx('rounded-lg p-2', ok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700')}><Icon className="h-5 w-5" /></div><div className="min-w-0"><p className="flex items-center gap-2 text-sm font-medium">{s.name}<Badge tone={ok ? 'good' : 'warn'}>{s.status}</Badge></p><p className="mt-0.5 text-xs text-ink-500">{serviceDetail(s)}</p></div></Card>
         ); })}
         {q.isLoading && [1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-20" />)}
       </div>
@@ -309,7 +309,7 @@ export function ActivityPage() {
         <CardHeader title="Event stream · last 24 hours" action={<Segmented options={['All', 'info', 'warn', 'error']} value={level} onChange={setLevel} />} />
         <div className="divide-y divide-ink-100 font-mono text-xs">
           {events.map((e, i) => (
-            <div key={`${e.at}-${i}`} className="flex gap-4 px-5 py-2.5"><span className="whitespace-nowrap text-ink-400">{when(e.at)}</span><span className={cx('w-12 font-semibold uppercase', e.level === 'error' ? 'text-rose-600' : e.level === 'warn' ? 'text-amber-600' : 'text-sky-600')}>{e.level}</span><span className="w-24 text-ink-500">{e.service}</span><span className="flex-1 font-sans text-sm text-ink-800">{e.text}</span></div>
+            <div key={`${e.at}-${i}`} className="flex flex-wrap gap-x-4 gap-y-0.5 px-5 py-2.5 sm:flex-nowrap"><span className="whitespace-nowrap text-ink-400">{when(e.at)}</span><span className={cx('w-12 font-semibold uppercase', e.level === 'error' ? 'text-rose-700' : e.level === 'warn' ? 'text-amber-700' : 'text-sky-700')}>{e.level}</span><span className="w-24 text-ink-500">{e.service}</span><span className="min-w-0 basis-full break-words font-sans text-sm text-ink-800 [overflow-wrap:anywhere] sm:basis-auto sm:flex-1">{e.text}</span></div>
           ))}
           {q.data && !events.length && <p className="px-5 py-6 font-sans text-sm text-ink-500">No events{level !== 'All' ? ` at level ${level}` : ''}. Failures of background jobs, the AI service, email and server errors appear here.</p>}
         </div>

@@ -94,7 +94,6 @@ export async function seed({ reset = true } = {}) {
     history: [{ stage: 'Applied', at: toDate(a.appliedAt) }, ...(a.stage !== 'Applied' ? [{ stage: a.stage, at: toDate(a.updatedAt) }] : [])],
     seedKey: a.id,
   })));
-  const appId = Object.fromEntries(appDocs.map((d) => [d.seedKey, d._id]));
   // Interviews: past ones keep their place in history; upcoming ones are moved so they are still ahead of "now".
   const appByKey = Object.fromEntries(appDocs.map((d) => [d.seedKey, d]));
   const jobById = new Map(jobDocs.map((j) => [String(j._id), j]));

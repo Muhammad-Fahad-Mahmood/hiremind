@@ -76,7 +76,7 @@ export default function Profile() {
                   <div className="flex flex-wrap justify-between gap-2"><div><p className="font-medium">{e.title}</p><p className="text-sm text-ink-600">{e.company} · {e.location}</p></div><span className="text-xs text-ink-500">{fmtMonth(e.start)} – {fmtMonth(e.end)}</span></div>
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-700">{e.bullets.map((b) => <li key={b}>{b}</li>)}</ul>
                 </div>
-                <button className="self-start rounded p-1 text-ink-400 hover:bg-ink-100" onClick={() => { updateCandidate(me.id, (c) => ({ experience: c.experience.filter((_, j) => j !== i) })).catch(() => {}); toast('Experience removed'); }}><X className="h-4 w-4" /></button>
+                <button aria-label={`Remove ${e.title || "this role"}`} className="self-start rounded p-1 text-ink-400 hover:bg-ink-100" onClick={() => { updateCandidate(me.id, (c) => ({ experience: c.experience.filter((_, j) => j !== i) })).catch(() => {}); toast('Experience removed'); }}><X className="h-4 w-4" /></button>
               </div>
             ))}
           </div>
@@ -102,7 +102,7 @@ export default function Profile() {
               <div className="flex flex-wrap gap-2">
                 {me.skills.map((s) => (
                   <span key={s} className="group inline-flex items-center gap-1 rounded-md bg-ink-50 px-2 py-1 text-sm ring-1 ring-ink-200">{s}
-                    <button onClick={() => updateCandidate(me.id, (c) => ({ skills: c.skills.filter((x) => x !== s) })).catch(() => {})} className="text-ink-400 hover:text-rose-600"><X className="h-3 w-3" /></button>
+                    <button onClick={() => updateCandidate(me.id, (c) => ({ skills: c.skills.filter((x) => x !== s) })).catch(() => {})} className="text-ink-400 hover:text-rose-700"><X className="h-3 w-3" /></button>
                   </span>
                 ))}
               </div>

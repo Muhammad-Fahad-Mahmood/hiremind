@@ -1,5 +1,5 @@
 // Shared UI kit used by all three panels.
-import { useEffect, useRef, useState } from 'react';
+import { Component, useEffect, useRef, useState } from 'react';
 import { X, Search, ChevronLeft, ChevronRight, Sparkles, Inbox, ChevronDown } from 'lucide-react';
 import { cx, initials } from '../../lib/format';
 import { useApp } from '../../store/AppStore';
@@ -15,8 +15,10 @@ export function Button({ variant = 'secondary', size = 'md', icon: Icon, childre
   }[variant];
   const s = { sm: 'h-8 px-2.5 text-xs gap-1.5', md: 'h-9 px-3.5 text-sm gap-2', lg: 'h-10 px-4 text-sm gap-2' }[size];
   return (
-    <button className={cx('inline-flex items-center justify-center rounded-lg border font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap', v, s, className)} {...p}>
-      {Icon && <Icon className={size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4'} />}
+    // An icon-only button is named by its title (or aria-label), so screen readers don't announce just "button".
+    <button className={cx('inline-flex items-center justify-center rounded-lg border font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap', v, s, className)}
+      aria-label={p['aria-label'] ?? (children == null && p.title ? p.title : undefined)} {...p}>
+      {Icon && <Icon className={size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4'} aria-hidden="true" />}
       {children}
     </button>
   );
@@ -27,7 +29,9 @@ const TONES = {
   warn: 'bg-amber-50 text-amber-800 ring-amber-200', bad: 'bg-rose-50 text-rose-700 ring-rose-200', info: 'bg-sky-50 text-sky-700 ring-sky-200', ai: 'bg-ai-50 text-ai-700 ring-ai-200',
 };
 export function Badge({ tone = 'default', children, className }) {
-  return <span className={cx('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap', TONES[tone], className)}>{children}</span>;
+  // Short labels stay on one line; anything longer may wrap instead of pushing past a phone screen.
+  const short = typeof children === 'number' || (typeof children === 'string' && children.length <= 28);
+  return <span className={cx('inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset', short ? 'whitespace-nowrap' : 'whitespace-normal', TONES[tone], className)}>{children}</span>;
 }
 
 export const statusTone = (s) => ({
@@ -42,12 +46,12 @@ export const StatusBadge = ({ status }) => <Badge tone={statusTone(status)}>{sta
 export function Card({ className, children, ...p }) { return <div className={cx('card', className)} {...p}>{children}</div>; }
 export function CardHeader({ title, subtitle, action, icon: Icon, className }) {
   return (
-    <div className={cx('flex items-start justify-between gap-3 px-5 pt-4 pb-3', className)}>
+    <div className={cx('flex flex-wrap items-start justify-between gap-3 px-5 pt-4 pb-3', className)}>
       <div className="min-w-0">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">{Icon && <Icon className="h-4 w-4 text-ink-500" />}{title}</h3>
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">{Icon && <Icon className="h-4 w-4 text-ink-500" aria-hidden="true" />}{title}</h3>
         {subtitle && <p className="mt-0.5 text-xs text-ink-500">{subtitle}</p>}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="max-w-full shrink-0">{action}</div>}
     </div>
   );
 }
@@ -149,9 +153,12 @@ export function Avatar({ name, size = 'md', className }) {
   return <div className={cx('inline-flex shrink-0 items-center justify-center rounded-full font-semibold', col, s, className)}>{initials(name)}</div>;
 }
 
+// White initials need a dark enough tile (4.5:1): light shades stored on a company are drawn one step darker.
+// The darker classes are safelisted in tailwind.config.js because they're built here, not written in the source.
+const logoColor = (c) => (c || 'bg-ink-500').replace(/^bg-(amber|emerald|orange|sky|rose|teal|lime|yellow|cyan)-(400|500|600)$/, 'bg-$1-700');
 export function CompanyLogo({ company, size = 'md' }) {
   const s = { sm: 'h-8 w-8 text-[11px]', md: 'h-10 w-10 text-xs', lg: 'h-14 w-14 text-base' }[size];
-  return <div className={cx('inline-flex shrink-0 items-center justify-center rounded-lg font-bold text-white', company.color, s)}>{company.initials}</div>;
+  return <div aria-hidden="true" className={cx('inline-flex shrink-0 items-center justify-center rounded-lg font-bold text-white', logoColor(company.color), s)}>{company.initials}</div>;
 }
 
 export function SkillChip({ skill, status, title }) {
@@ -166,7 +173,7 @@ export function Stat({ label, value, delta, hint, icon: Icon, ai }) {
       <div className="flex items-center justify-between text-xs font-medium text-ink-500"><span className="flex items-center gap-1.5">{Icon && <Icon className="h-3.5 w-3.5" />}{label}</span>{ai && <AITag />}</div>
       <div className="mt-2 text-2xl font-semibold tracking-tight">{value}</div>
       <div className="mt-1 flex items-center gap-2 text-xs">
-        {delta != null && <span className={up ? 'text-emerald-600' : 'text-rose-600'}>{delta}</span>}
+        {delta != null && <span className={up ? 'text-emerald-700' : 'text-rose-700'}>{delta}</span>}
         {hint && <span className="text-ink-500">{hint}</span>}
       </div>
     </Card>
@@ -182,13 +189,14 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', classN
   );
 }
 
-export function Select({ value, onChange, options, className, ...rest }) {
+// `label` names the control for screen readers when there's no visible <label> around it.
+export function Select({ value, onChange, options, className, label, ...rest }) {
   return (
     <div className={cx('relative', className)}>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="input appearance-none pr-8" {...rest}>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="input appearance-none pr-8" aria-label={rest['aria-label'] ?? label} {...rest}>
         {options.map((o) => (typeof o === 'string' ? <option key={o}>{o}</option> : <option key={o.value} value={o.value}>{o.label}</option>))}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-2.5 top-2.5 h-4 w-4 text-ink-400" />
+      <ChevronDown className="pointer-events-none absolute right-2.5 top-2.5 h-4 w-4 text-ink-400" aria-hidden="true" />
     </div>
   );
 }
@@ -214,8 +222,8 @@ export function Pagination({ page, pages, onChange, total, label = 'results' }) 
     <div className="flex items-center justify-between px-4 py-3 text-xs text-ink-500">
       <span>{total} {label} · page {page} of {pages}</span>
       <div className="flex gap-1">
-        <Button size="sm" icon={ChevronLeft} disabled={page === 1} onClick={() => onChange(page - 1)} />
-        <Button size="sm" icon={ChevronRight} disabled={page === pages} onClick={() => onChange(page + 1)} />
+        <Button size="sm" icon={ChevronLeft} title="Previous page" disabled={page === 1} onClick={() => onChange(page - 1)} />
+        <Button size="sm" icon={ChevronRight} title="Next page" disabled={page === pages} onClick={() => onChange(page + 1)} />
       </div>
     </div>
   );
@@ -239,6 +247,55 @@ export function EmptyState({ icon: Icon = Inbox, title, body, action }) {
 }
 
 export const Skeleton = ({ className }) => <div className={cx('skeleton rounded-md', className)} />;
+
+// Shown while a panel's code loads.
+export function PageLoader() {
+  return (
+    <div role="status" aria-live="polite" className="flex min-h-[50vh] items-center justify-center gap-3 text-sm text-ink-500">
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-ink-200 border-t-brand-600" aria-hidden="true" />
+      Loading…
+    </div>
+  );
+}
+
+// A crash in one page shows this instead of a blank screen. A chunk that fails to load (usually a new deploy while the
+// tab was open) gets a reload button, because reloading fetches the new files.
+export class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error, info) {
+    console.error('[HireMind] page error', error, info?.componentStack);
+  }
+
+  componentDidUpdate(prev) {
+    if (this.state.error && prev.resetKey !== this.props.resetKey) this.setState({ error: null }); // navigating away clears it
+  }
+
+  render() {
+    const { error } = this.state;
+    if (!error) return this.props.children;
+    const stale = /dynamically imported module|Failed to fetch|Loading chunk|Importing a module script failed/i.test(String(error?.message || error));
+    return (
+      <div role="alert" className="mx-auto my-16 max-w-md rounded-xl border border-ink-200 bg-white p-6 text-center shadow-sm">
+        <h2 className="text-base font-semibold">{stale ? 'A newer version of HireMind is available' : 'Something went wrong on this page'}</h2>
+        <p className="mt-2 text-sm text-ink-500">
+          {stale ? 'Reload to get it. Nothing you saved is lost.' : 'Your data is safe. Try again, or go back and open the page again. If it keeps happening, tell support what you were doing.'}
+        </p>
+        <div className="mt-4 flex justify-center gap-2">
+          {!stale && <Button onClick={() => this.setState({ error: null })}>Try again</Button>}
+          <Button variant="primary" onClick={() => window.location.reload()}>Reload</Button>
+        </div>
+      </div>
+    );
+  }
+}
 
 export function Menu({ trigger, items, align = 'right' }) {
   const [open, setOpen] = useState(false);
@@ -292,7 +349,7 @@ export function Table({ head, children }) {
 export function Toasts() {
   const { toasts } = useApp();
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col gap-2">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col gap-2">
       {toasts.map((t) => (
         <div key={t.id} className={cx('pointer-events-auto rounded-lg px-4 py-2.5 text-sm text-white shadow-pop', t.tone === 'ai' ? 'bg-ai-700' : t.tone === 'bad' ? 'bg-rose-700' : 'bg-ink-900')}>{t.text}</div>
       ))}

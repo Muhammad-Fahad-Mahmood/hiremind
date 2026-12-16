@@ -97,6 +97,16 @@ npm run test:e2e                                   # Playwright: signs in, opens
 #   no Playwright browsers? CHROME_PATH=/path/to/chrome npm run test:e2e
 ```
 
+Quality checks added in Phase 11 (all run in CI):
+
+```bash
+cd services/ai && .venv/bin/python eval/run_eval.py --tag local --check   # AI evaluation, C1–C8 against targets
+node apps/api/src/scripts/explain.js --check     # frequent queries use indexes (real MongoDB; seeds MONGODB_URI)
+node load/autocannon.mjs --check                 # small load test (or: k6 run load/k6-smoke.js)
+```
+
+Results: [docs/reports/AI-EVALUATION.md](docs/reports/AI-EVALUATION.md) and [docs/reports/TEST-REPORT.md](docs/reports/TEST-REPORT.md).
+
 ## How pages go live
 
 Every page was built first as an interactive prototype on mock data, and each phase switched more of it to the live

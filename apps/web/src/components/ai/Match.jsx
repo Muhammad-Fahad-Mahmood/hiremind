@@ -21,7 +21,7 @@ export function MatchScore({ match, size = 88, showTier = true }) {
         <div>
           <span className={cx('inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ring-1 ring-inset', tierStyle[match.tier])}>{match.tier} fit</span>
           <p className="mt-1 text-xs text-ink-500">{match.matched.length} matched · {match.related.length} related · {match.missing.length} missing</p>
-          {match.cap && <p className="mt-1 text-[11px] font-medium text-rose-600">{match.cap}</p>}
+          {match.cap && <p className="mt-1 text-[11px] font-medium text-rose-700">{match.cap}</p>}
         </div>
       )}
     </div>
@@ -49,7 +49,7 @@ export function MatchBreakdown({ match, compact }) {
 }
 
 export function SkillEvidence({ match, showEvidence = true }) {
-  const icon = { match: <CheckCircle2 className="h-4 w-4 text-emerald-600" />, related: <CircleDashed className="h-4 w-4 text-amber-600" />, missing: <XCircle className="h-4 w-4 text-rose-500" /> };
+  const icon = { match: <CheckCircle2 className="h-4 w-4 text-emerald-700" />, related: <CircleDashed className="h-4 w-4 text-amber-700" />, missing: <XCircle className="h-4 w-4 text-rose-500" /> };
   return (
     <div className="divide-y divide-ink-100">
       {match.skills.map((s) => (
@@ -60,7 +60,7 @@ export function SkillEvidence({ match, showEvidence = true }) {
               <span className="text-sm font-medium">{s.skill}</span>
               <Badge tone={s.must ? 'brand' : 'default'}>{s.must ? 'Must-have' : 'Nice-to-have'}</Badge>
               {s.status === 'related' && <span className="text-xs text-amber-700">via related skill {s.via} (½ credit)</span>}
-              {s.status === 'missing' && <span className="text-xs text-rose-600">Not found in resume</span>}
+              {s.status === 'missing' && <span className="text-xs text-rose-700">Not found in resume</span>}
             </div>
             {showEvidence && s.evidence && (
               <p className="mt-1 flex gap-1.5 text-xs text-ink-500"><Quote className="mt-0.5 h-3 w-3 shrink-0 text-ink-300" /><span><span className="font-medium text-ink-600">{s.evidence.where}:</span> {s.evidence.text}</span></p>

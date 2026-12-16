@@ -1,13 +1,17 @@
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppProvider } from './store/AppStore';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
 import RequireRole from './auth/RequireRole';
 import Landing from './modules/Landing';
 import { Login, Register, VerifyEmail, ForgotPassword, ResetPassword, AcceptInvite } from './modules/auth';
-import StudentApp from './modules/student/StudentApp';
-import RecruiterApp from './modules/recruiter/RecruiterApp';
-import AdminApp from './modules/admin/AdminApp';
+import { ErrorBoundary, PageLoader } from './components/ui';
+
+// Each panel is its own chunk: a student never downloads the recruiter or admin code (Phase 11).
+const StudentApp = lazy(() => import('./modules/student/StudentApp'));
+const RecruiterApp = lazy(() => import('./modules/recruiter/RecruiterApp'));
+const AdminApp = lazy(() => import('./modules/admin/AdminApp'));
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 15_000 } } });
 
@@ -16,9 +20,16 @@ function Panel({ role, children }) {
   const { user } = useAuth();
   return (
     <RequireRole role={role}>
-      <AppProvider key={user?.id || 'demo'} user={user}>{children}</AppProvider>
+      <AppProvider key={user?.id || 'demo'} user={user}>
+        <Boundary><Suspense fallback={<PageLoader />}>{children}</Suspense></Boundary>
+      </AppProvider>
     </RequireRole>
   );
+}
+
+function Boundary({ children }) {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
 }
 
 // HashRouter keeps the app deployable as static files; switch to BrowserRouter if the host supports SPA fallbacks.
