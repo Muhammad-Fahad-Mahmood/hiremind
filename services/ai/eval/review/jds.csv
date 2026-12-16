@@ -1,0 +1,200 @@
+﻿id,job_description,draft_must_have,draft_nice_to_have,draft_min_years,agree,correct_must_have,correct_nice_to_have,notes
+jd01,"Backend Developer (Node.js)
+Systems Limited is a logistics company in Lahore serving customers across Pakistan and the Gulf.
+Location: Lahore (Remote)
+
+Responsibilities
+- Build and maintain product features
+- Review code and write tests
+
+Requirements
+- Node.js
+- Express.js
+- MongoDB
+- REST APIs
+- 2+ years of professional experience
+
+Nice to have
+- Docker
+- AWS",Node.js; Express.js; MongoDB; REST APIs,Docker; AWS,2,,,,
+jd02,"We're hiring a Senior Frontend Engineer!
+Emumba is a fintech company in Islamabad serving customers across Pakistan and the Gulf.
+This is a remote role based in Islamabad.
+
+What you'll do
+• Own features end to end
+• Work closely with design
+
+What you'll need
+• Solid experience with React
+• Solid experience with TypeScript
+• Solid experience with JavaScript
+• 4+ years building production software
+
+Bonus points
+• Next.js
+• Tailwind CSS
+• Jest",React; TypeScript; JavaScript,Next.js; Tailwind CSS; Jest,4,,,,
+jd03,"Data Analyst — Tkxel, Rawalpindi
+
+Tkxel is a fintech company in Rawalpindi serving customers across Pakistan and the Gulf. We are looking for someone with 1+ years of experience. You must have hands-on experience with SQL, Excel and Power BI. Experience with Python or Tableau is a plus. The role is hybrid.",SQL; Excel; Power BI,Python; Tableau,1,,,,
+jd04,"About the job
+Systems Limited is a fintech company in Islamabad serving customers across Pakistan and the Gulf.
+
+Role: Machine Learning Engineer
+Workplace: Hybrid, Islamabad
+
+Minimum qualifications
+Bachelor's degree in Computer Science or related field
+Experience with Python
+Experience with PyTorch
+Experience with scikit-learn
+2+ years of relevant experience
+
+Preferred qualifications
+Familiarity with Docker
+Familiarity with NLP",Python; PyTorch; scikit-learn,Docker; Natural Language Processing,2,,,,
+jd05,"FLUTTER DEVELOPER
+Confiz is a health-tech company in Rawalpindi serving customers across Pakistan and the Gulf.
+
+Must have:
+Flutter, Dart, Firebase
+
+Good to have:
+Kotlin, Swift
+
+Experience: 1+ years
+Job type: Full-time, Hybrid
+City: Rawalpindi",Flutter; Dart; Firebase,Kotlin; Swift,1,,,,
+jd06,"DevOps Engineer
+NetSol Technologies is a SaaS company in Lahore serving customers across Pakistan and the Gulf.
+Location: Lahore (Remote)
+
+Responsibilities
+- Build and maintain product features
+- Review code and write tests
+
+Requirements
+- Kubernetes
+- Docker
+- AWS
+- Terraform
+- 3+ years of professional experience
+
+Nice to have
+- Prometheus
+- Jenkins",Kubernetes; Docker; AWS; Terraform,Prometheus; Jenkins,3,,,,
+jd07,"We're hiring a QA Automation Engineer!
+10Pearls is a health-tech company in Lahore serving customers across Pakistan and the Gulf.
+This is a remote role based in Lahore.
+
+What you'll do
+• Own features end to end
+• Work closely with design
+
+What you'll need
+• Solid experience with Selenium
+• Solid experience with Java
+• Solid experience with Postman
+• 2+ years building production software
+
+Bonus points
+• Cypress
+• JIRA",Selenium; Java; Postman,Cypress; Jira,2,,,,
+jd08,"Java Backend Engineer — 10Pearls, Karachi
+
+10Pearls is a health-tech company in Karachi serving customers across Pakistan and the Gulf. We are looking for someone with 3+ years of experience. You must have hands-on experience with Java, Spring Boot, MySQL and Microservices. Experience with Kafka or Docker is a plus. The role is on-site.",Java; Spring Boot; MySQL; Microservices,Apache Kafka; Docker,3,,,,
+jd09,"About the job
+Techlogix is a SaaS company in Islamabad serving customers across Pakistan and the Gulf.
+
+Role: Junior Python Developer
+Workplace: Remote, Islamabad
+
+Minimum qualifications
+Bachelor's degree in Computer Science or related field
+Experience with Python
+Experience with Django
+Experience with PostgreSQL
+0–1 years (fresh graduates welcome) of relevant experience
+
+Preferred qualifications
+Familiarity with Docker
+Familiarity with Redis",Python; Django; PostgreSQL,Docker; Redis,0,,,,
+jd10,"FULL STACK DEVELOPER (MERN)
+i2c Inc is a e-commerce company in Karachi serving customers across Pakistan and the Gulf.
+
+Must have:
+MongoDB, Express.js, React, Node.js
+
+Good to have:
+TypeScript, AWS
+
+Experience: 2+ years
+Job type: Full-time, On-site
+City: Karachi",MongoDB; Express.js; React; Node.js,TypeScript; AWS,2,,,,
+jd11,"Data Engineer
+Contour Software is a health-tech company in Lahore serving customers across Pakistan and the Gulf.
+Location: Lahore (Hybrid)
+
+Responsibilities
+- Build and maintain product features
+- Review code and write tests
+
+Requirements
+- Python
+- SQL
+- Airflow
+- Spark
+- 3+ years of professional experience
+
+Nice to have
+- AWS
+- Kafka",Python; SQL; Apache Airflow; Apache Spark,AWS; Apache Kafka,3,,,,
+jd12,"We're hiring a Android Developer!
+Confiz is a fintech company in Karachi serving customers across Pakistan and the Gulf.
+This is a hybrid role based in Karachi.
+
+What you'll do
+• Own features end to end
+• Work closely with design
+
+What you'll need
+• Solid experience with Kotlin
+• Solid experience with Android
+• Solid experience with Firebase
+• 2+ years building production software
+
+Bonus points
+• Jetpack Compose
+• Java",Kotlin; Android Development; Firebase,Jetpack Compose; Java,2,,,,
+jd13,"Cloud Engineer (Azure) — NetSol Technologies, Karachi
+
+NetSol Technologies is a health-tech company in Karachi serving customers across Pakistan and the Gulf. We are looking for someone with 3+ years of experience. You must have hands-on experience with Azure, Terraform and Linux. Experience with Kubernetes or Python is a plus. The role is hybrid.",Microsoft Azure; Terraform; Linux,Kubernetes; Python,3,,,,
+jd14,"About the job
+i2c Inc is a health-tech company in Karachi serving customers across Pakistan and the Gulf.
+
+Role: BI Developer
+Workplace: On-site, Karachi
+
+Minimum qualifications
+Bachelor's degree in Computer Science or related field
+Experience with Power BI
+Experience with SQL
+Experience with ETL
+2+ years of relevant experience
+
+Preferred qualifications
+Familiarity with Azure
+Familiarity with Python",Power BI; SQL; ETL,Microsoft Azure; Python,2,,,,
+jd15,"SOFTWARE ENGINEER INTERN
+Zameen.com is a health-tech company in Rawalpindi serving customers across Pakistan and the Gulf.
+
+Must have:
+JavaScript, Git, HTML, CSS
+
+Good to have:
+React, Node.js
+
+Experience: 0–1 years (fresh graduates welcome)
+Job type: Full-time, On-site
+City: Rawalpindi",JavaScript; Git; HTML; CSS,React; Node.js,0,,,,

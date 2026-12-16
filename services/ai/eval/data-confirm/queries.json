@@ -1,0 +1,266 @@
+[
+ {
+  "id": "q01",
+  "q": "Laravel developers in Karachi",
+  "gold": {
+   "skills": [
+    "Laravel"
+   ],
+   "roles": [],
+   "city": "Karachi",
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q02",
+  "q": "senior data scientists with TensorFlow, 5+ years",
+  "gold": {
+   "skills": [
+    "TensorFlow"
+   ],
+   "roles": [
+    "ml"
+   ],
+   "city": null,
+   "minYears": 5,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q03",
+  "q": "iOS developers who know Swift",
+  "gold": {
+   "skills": [
+    "Swift"
+   ],
+   "roles": [
+    "mobile"
+   ],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q04",
+  "q": "remote React Native developers",
+  "gold": {
+   "skills": [
+    "React Native"
+   ],
+   "roles": [
+    "mobile"
+   ],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": true,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q05",
+  "q": "MEAN stack developers in Lahore",
+  "gold": {
+   "skills": [
+    "MongoDB",
+    "Express.js",
+    "Angular",
+    "Node.js"
+   ],
+   "roles": [
+    "web"
+   ],
+   "city": "Lahore",
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q06",
+  "q": "Golang engineers with 3 years experience",
+  "gold": {
+   "skills": [
+    "Go"
+   ],
+   "roles": [],
+   "city": null,
+   "minYears": 3,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q07",
+  "q": "business intelligence analysts with Power BI in Islamabad",
+  "gold": {
+   "skills": [
+    "Power BI"
+   ],
+   "roles": [
+    "data"
+   ],
+   "city": "Islamabad",
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q08",
+  "q": "platform engineers with terraform and aws, remote",
+  "gold": {
+   "skills": [
+    "Terraform",
+    "AWS"
+   ],
+   "roles": [
+    "devops"
+   ],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": true,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q09",
+  "q": "manual testers with Postman",
+  "gold": {
+   "skills": [
+    "Postman"
+   ],
+   "roles": [
+    "qa"
+   ],
+   "city": null,
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q10",
+  "q": "Spring Boot microservices developers in Lahore",
+  "gold": {
+   "skills": [
+    "Spring Boot",
+    "Microservices"
+   ],
+   "roles": [],
+   "city": "Lahore",
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q11",
+  "q": "Angular developers open to relocating",
+  "gold": {
+   "skills": [
+    "Angular"
+   ],
+   "roles": [],
+   "city": null,
+   "minYears": 0,
+   "relocate": true,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q12",
+  "q": "python developers with a bachelor's degree and 2 years",
+  "gold": {
+   "skills": [
+    "Python"
+   ],
+   "roles": [],
+   "city": null,
+   "minYears": 2,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": "Bachelor"
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q13",
+  "q": "data analysts in Multan",
+  "gold": {
+   "skills": [],
+   "roles": [
+    "data"
+   ],
+   "city": "Multan",
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q14",
+  "q": "Kotlin android engineers, 2+ yrs",
+  "gold": {
+   "skills": [
+    "Kotlin"
+   ],
+   "roles": [
+    "mobile"
+   ],
+   "city": null,
+   "minYears": 2,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "q15",
+  "q": "NLP engineers with PyTorch in Karachi",
+  "gold": {
+   "skills": [
+    "Natural Language Processing",
+    "PyTorch"
+   ],
+   "roles": [
+    "ml"
+   ],
+   "city": "Karachi",
+   "minYears": 0,
+   "relocate": false,
+   "remote": false,
+   "educationLevel": null
+  },
+  "labelledBy": "claude-draft"
+ }
+]

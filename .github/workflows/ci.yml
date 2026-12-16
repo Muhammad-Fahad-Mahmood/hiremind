@@ -26,8 +26,10 @@ jobs:
         with: { python-version: "3.12", cache: pip, cache-dependency-path: services/ai/requirements-dev.txt }
       - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
       - run: pip install -r requirements-dev.txt
-      - run: ruff check app tests scripts
+      - run: ruff check app tests scripts eval
       - run: pytest -q
+      # AI evaluation (Phase 11): every core feature against its target, on both labelled sets
+      - run: python eval/run_eval.py --tag ci --check && python eval/run_eval.py --tag ci-confirm --data data-confirm --check
 
   web:
     runs-on: ubuntu-latest

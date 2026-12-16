@@ -9,13 +9,13 @@ globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.lengt
 
 const root = new URL('../../../', import.meta.url);
 const { computeMatch } = await import(new URL('apps/web/src/lib/matching.js', root));
-const { candidates } = await import(new URL('apps/web/src/data/candidates.js', root));
-const { jobs } = await import(new URL('apps/web/src/data/jobs.js', root));
+const { candidates } = await import(new URL('apps/api/src/scripts/seed-data/candidates.js', root));
+const { jobs } = await import(new URL('apps/api/src/scripts/seed-data/jobs.js', root));
 const out = {};
 for (const c of candidates) for (const j of jobs) {
   const m = computeMatch(c, j);
   out[`${c.id}|${j.id}`] = { total: m.total, tier: m.tier, cap: m.cap, years: m.years, overqualified: m.overqualified, locationOk: m.locationOk,
-    components: Object.fromEntries(m.components.map((x) => [x.key, x.score])), skills: m.skills.map((s) => [s.skill, s.status, s.via, s.evidence?.where ?? null]), missingMust: m.missingMust };
+    components: Object.fromEntries(m.components.map((x) => [x.key, x.score])), skills: m.skills.map((s) => [s.skill, s.status, s.via, s.evidence?.where ?? null, s.credit]), missingMust: m.missingMust };
 }
 const file = fileURLToPath(new URL('services/ai/tests/fixtures/matching/js_engine_scores.json', root));
 writeFileSync(file, `${JSON.stringify({ candidates, jobs, scores: out })}\n`);

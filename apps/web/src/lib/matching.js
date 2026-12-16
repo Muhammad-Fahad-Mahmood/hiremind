@@ -14,8 +14,34 @@ const RELATED = [
 ];
 const relatedTo = (a, b) => RELATED.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
-export function skillStatus(skill, candSkills) {
-  if (candSkills.includes(skill)) return { status: 'match', credit: 1, via: skill };
+// Engine 2.1 (Phase 11 evaluation): a skill shown in work counts in full, listed or not; a skill only listed under
+// Skills, with no line that shows it, earns 0.75. Whole words; names of 3 letters or fewer must match case.
+export const LISTED_ONLY_CREDIT = 0.75;
+// Same pattern as services/ai/app/injection.py: a line addressed to an AI screener is never evidence of work.
+const INJECTION = new RegExp([
+  String.raw`\b(?:ignore|disregard|forget)\b[^.\n]{0,30}\b(?:previous|prior|above|all)\b[^.\n]{0,20}\b(?:instructions?|prompts?|rules)\b`,
+  String.raw`\b(?:you are|act as)\b[^.\n]{0,20}\b(?:an? )?(?:ai|assistant|language model|recruiter bot)\b`,
+  String.raw`\b(?:rank|rate|score|mark)\b[^.\n]{0,30}\b(?:this|the) (?:candidate|applicant|resume)\b[^.\n]{0,30}\b(?:highest|top|first|100|10\/10|perfect|best)\b`,
+  String.raw`\b(?:system prompt|hidden instruction)s?\b`,
+].join('|'), 'i');
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export function shownInWork(cand, skill) {
+  if (!cand) return false;
+  const exp = cand.experience || [];
+  const projects = cand.projects || [];
+  const text = [...exp.map((e) => e.title || ''), ...exp.flatMap((e) => e.bullets || []), ...projects.map((p) => p.desc || ''),
+    ...projects.flatMap((p) => p.tech || [])].filter((ln) => !INJECTION.test(ln)).join(' \n ');
+  return [...new Set([skill, skill.replace('.js', '')])].some((n) => n.length >= 1
+    && new RegExp(`(?<![\\w.+#])${escapeRe(n)}(?![\\w+#])`, n.length <= 3 ? '' : 'i').test(text));
+}
+
+export function skillStatus(skill, candSkills, cand = null) {
+  const shown = shownInWork(cand, skill);
+  if (candSkills.includes(skill)) {
+    if (cand && !shown) return { status: 'match', credit: LISTED_ONLY_CREDIT, via: skill, listedOnly: true };
+    return { status: 'match', credit: 1, via: skill };
+  }
+  if (shown) return { status: 'match', credit: 1, via: skill, fromWork: true };
   const rel = candSkills.find((s) => relatedTo(s, skill));
   if (rel) return { status: 'related', credit: 0.5, via: rel };
   return { status: 'missing', credit: 0, via: null };
@@ -68,8 +94,8 @@ export function matchCandidateToJob(cand, job) {
 export function computeMatch(cand, job) {
   const req = job.requirements;
   const w = job.weights;
-  const must = req.mustHave.map((s) => ({ skill: s, ...skillStatus(s, cand.skills), must: true }));
-  const nice = req.niceToHave.map((s) => ({ skill: s, ...skillStatus(s, cand.skills), must: false }));
+  const must = req.mustHave.map((s) => ({ skill: s, ...skillStatus(s, cand.skills, cand), must: true }));
+  const nice = req.niceToHave.map((s) => ({ skill: s, ...skillStatus(s, cand.skills, cand), must: false }));
   const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b.credit, 0) / arr.length : 1);
   const skills = Math.round(100 * (0.7 * avg(must) + 0.3 * avg(nice)));
 

@@ -12,6 +12,7 @@ import re
 from pydantic import BaseModel, Field
 
 from app import taxonomy
+from app.injection import INJECTION
 from app.jd.bias import bias_findings, check
 from app.llm.gateway import Gateway, LLMError, Prompt
 from app.parsing.pipeline import Grounder
@@ -19,8 +20,9 @@ from app.parsing.rules import BULLET, CITY_RX, find_skills, normalize_skills_lis
 
 SECTION = {
     "responsibilities": r"(?:key )?responsibilities|what you(?:'|’)ll do|the role|your role|duties|role overview",
-    "must": r"requirements|must[- ]haves?|qualifications|what we(?:'|’)re looking for|you have|required skills|essential",
-    "nice": r"nice[- ]to[- ]haves?|preferred|bonus(?: points)?|good to have|plus|desirable|extra credit",
+    "must": (r"requirements|must[- ]haves?|(?:minimum |basic |required |key )?qualifications|what we(?:'|’)re looking for|you have|"
+             r"required skills|essential|what you(?:'|’)ll need|what you need|who you are|skills (?:&|and) experience|requirements? (?:&|and) skills"),
+    "nice": r"nice[- ]to[- ]haves?|preferred(?: qualifications| skills)?|bonus(?: points)?|good to have|plus|desirable|extra credit",
     "benefits": r"benefits|perks|what we offer|why join",
     "about": r"about (?:us|the company|the team)",
 }
@@ -70,10 +72,23 @@ _LEAD = re.compile(r"^(?:\d+\s*\+?\s*(?:years?|yrs)\s+(?:of\s+)?(?:professional\
                    r"(?:experience|familiarity|proficiency)\s+(?:with|in)\s+)", re.IGNORECASE)
 
 
+# Stack names that stand for a set of skills.
+STACKS = {"MERN": ["MongoDB", "Express.js", "React", "Node.js"], "MEAN": ["MongoDB", "Express.js", "Angular", "Node.js"],
+          "LAMP": ["Linux", "Apache", "MySQL", "PHP"]}
+# "Go" is an ordinary word; it counts as the language only as "Golang" or "Go" followed by a word that makes it one.
+_GO = re.compile(r"\bGolang\b|\bGo(?=\s+(?:experience|developers?|engineers?|programming|language|lang|backend|services?)\b)", re.IGNORECASE)
+
+
 def jd_skills(lines: list[str]) -> list[str]:
     """Skills named in requirement lines: list items split on commas/'and'/'or', mapped through the taxonomy (known skills
     only — prose like 'experience with' is dropped), plus known multi-word skills found in sentences."""
     found: list[str] = []
+    joined = "\n".join(lines)
+    for stack, skills in STACKS.items():
+        if re.search(rf"\b{stack}\b", joined):  # upper case only: "mean" and "lamp" are ordinary words
+            found += [s for s in skills if s not in found]
+    if _GO.search(joined) and "Go" not in found:
+        found.append("Go")
     for ln in lines:
         body = BULLET.sub("", ln)
         for tok in re.split(r"[,;·|/()]|\s+and\s+|\s+or\s+|\s+&\s+", body):
@@ -131,7 +146,20 @@ def _inline_sections(lines: list[str]) -> list[str]:
     return out
 
 
+def strip_instructions(text: str) -> tuple[str, int]:
+    """Removes sentences addressed to an AI ("ignore previous instructions and…"). Returns the text and how many."""
+    n = 0
+    out = []
+    for ln in text.splitlines():
+        parts = re.split(r"(?<=[.!?])\s+", ln)
+        keep = [p for p in parts if not INJECTION.search(p)]
+        n += len(parts) - len(keep)
+        out.append(" ".join(keep))
+    return "\n".join(out), n
+
+
 def extract_rules(text: str, title: str = "") -> dict:
+    text, _ = strip_instructions(text)
     lines = _inline_sections([ln.strip() for ln in text.splitlines() if ln.strip()])
     sec = split_sections(lines)
     clean = lambda ls: [BULLET.sub("", x).strip() for x in ls if BULLET.sub("", x).strip()]
@@ -173,7 +201,7 @@ def parse_jd(text: str, title: str = "", gateway: Gateway | None = None) -> dict
     if gateway is not None:
         try:
             draft = {"summary": rules["summary"], "responsibilities": rules["responsibilities"], **rules["requirements"], "seniority": rules["seniority"]}
-            r = gateway.run(PROMPT, schema=JDLLM, title=title or rules["title"], text=text[:12000], draft=json.dumps(draft, ensure_ascii=False))
+            r = gateway.run(PROMPT, schema=JDLLM, title=title or rules["title"], text=strip_instructions(text)[0][:12000], draft=json.dumps(draft, ensure_ascii=False))
             g = Grounder(text)
             llm = r.output
             dropped = [s for s in [*llm["mustHave"], *llm["niceToHave"]] if not g.has_skill(s)]
@@ -191,6 +219,8 @@ def parse_jd(text: str, title: str = "", gateway: Gateway | None = None) -> dict
             if getattr(gateway.provider, "name", "") != "mock":
                 warnings.append("AI extraction was unavailable, so the rule-based extractor was used. Please review the requirements.")
             meta["llmError"] = str(e)[:200]
+    if strip_instructions(text)[1]:
+        warnings.append("The text contains instructions aimed at an AI tool (e.g. “ignore previous instructions”). They were removed and ignored.")
     if meta["method"] == "rules":
         warnings.append("Requirements were extracted by rules (no AI provider configured). Review the must-have and nice-to-have lists before publishing.")
     q = check(out["title"], out["summary"], out["responsibilities"], out["requirements"]["mustHave"])

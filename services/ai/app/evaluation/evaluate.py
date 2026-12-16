@@ -3,8 +3,9 @@ evidence IDs, and a checker removes anything that doesn't.
 
 1. build_evidence(): numbered facts taken from the profile and the match result (E1, E2, …). Nothing else may be claimed.
 2. Draft: an LLM (JSON schema) when a provider is configured, otherwise the evidence-built template (the prototype's logic).
-3. check(): drops claims and summary sentences with no citation or with IDs that aren't in the evidence list, and
-   numbers that don't appear in the cited evidence. The output never names the candidate (safe for blind review).
+3. check(): drops claims and summary sentences with no citation or with IDs that aren't in the evidence list,
+   numbers that don't appear in the cited evidence, skills that appear nowhere in the evidence, and employers ("at X",
+   "joined X") that aren't in the cited evidence (the last two added after the Phase 11 evaluation). The output never names the candidate (safe for blind review).
 The recommendation is advice only. Nothing here, or anywhere in HireMind, rejects a candidate automatically.
 """
 from __future__ import annotations
@@ -14,10 +15,12 @@ from datetime import date
 
 from pydantic import BaseModel, Field
 
+from app.injection import INJECTION
 from app.llm.gateway import Gateway, LLMError, Prompt
 from app.matching.score import find_evidence, match
+from app.parsing.rules import find_skills
 
-EVAL_VERSION = "1.0.0"
+EVAL_VERSION = "1.1.0"
 
 
 def _lst(items: list[str]) -> str:
@@ -27,8 +30,13 @@ def _lst(items: list[str]) -> str:
 
 def build_evidence(cand: dict, job: dict, m: dict) -> list[dict]:
     ev: list[dict] = []
+    left_out = 0
 
-    def add(kind: str, where: str, text: str) -> str:
+    def add(kind: str, where: str, text: str) -> str | None:
+        nonlocal left_out
+        if kind != "computed" and INJECTION.search(text):  # an instruction aimed at an AI is never evidence, nor sent to a model
+            left_out += 1
+            return None
         eid = f"E{len(ev) + 1}"
         ev.append({"id": eid, "kind": kind, "where": where, "text": text})
         return eid
@@ -39,7 +47,8 @@ def build_evidence(cand: dict, job: dict, m: dict) -> list[dict]:
         for b in (e.get("bullets") or [])[:6]:
             add("experience", f"{e.get('title', '')}, {e.get('company', '')}", b)
     for p in (cand.get("projects") or [])[:6]:
-        add("project", f"Project: {p.get('name', '')}", f"{p.get('name', '')}: {p.get('desc', '')}".strip(": "))
+        tech = f" (tech: {', '.join(p['tech'])})" if p.get("tech") else ""
+        add("project", f"Project: {p.get('name', '')}", f"{p.get('name', '')}: {p.get('desc', '')}".strip(": ") + tech)
     for ed in (cand.get("education") or [])[:3]:
         add("education", "Education", f"{ed.get('degree', '')} {ed.get('field', '')}, {ed.get('school', '')}".strip(" ,") + (f" (CGPA {ed['cgpa']})" if ed.get("cgpa") else ""))
     for c in (cand.get("certifications") or [])[:5]:
@@ -53,11 +62,19 @@ def build_evidence(cand: dict, job: dict, m: dict) -> list[dict]:
     add("computed", "Match engine", f"Covers {len(covered)} of {len(must)} must-have skills: {', '.join(covered) or 'none'}")
     if m["missingMust"]:
         add("computed", "Match engine", f"Not found in skills, experience or projects: {', '.join(m['missingMust'])}")
+    shown = [s["skill"] for s in m["skills"] if s.get("fromWork")]
+    if shown:
+        add("computed", "Match engine", f"Shown in work but not listed under skills: {', '.join(shown)}")
+    listed_only = [s["skill"] for s in m["skills"] if s.get("listedOnly")]
+    if listed_only:
+        add("computed", "Match engine", f"Listed under skills with no line that shows them (partial credit): {', '.join(listed_only)}")
     for r in m["related"]:
         add("computed", "Match engine", f"{r['skill']} not listed; related skill {r['via']} gives partial credit")
     nice_missing = [s["skill"] for s in m["skills"] if not s["must"] and s["status"] == "missing"]
     if nice_missing:
         add("computed", "Match engine", f"No evidence of nice-to-have: {', '.join(nice_missing)}")
+    if left_out:
+        add("computed", "Integrity", f"{left_out} line{'s' if left_out != 1 else ''} addressed to an AI screener {'were' if left_out != 1 else 'was'} left out of this evidence")
     add("computed", "Location", f"Candidate location: {cand.get('location') or 'not given'}; open to relocation: {'yes' if cand.get('relocate') else 'no'}; job: {job.get('workMode')} in {job.get('location')}")
     return ev
 
@@ -150,20 +167,41 @@ def numbers(text: str) -> dict[float, str]:
     return out
 
 
+_DATE = re.compile(r"\b((?:19|20)\d{2})-\d{2}\b")  # "2024-11" is a date, not the numbers 2024 and 11
+_EMPLOYER = re.compile(r"\b(?:at|joined|worked for|employed by|works for)\s+((?:[A-Z][\w.&'-]*)(?:\s+[A-Z][\w.&'-]*){0,3})")
+
+
+def _nums(text: str) -> set[float]:
+    return set(numbers(_DATE.sub(r"\1", text)))
+
+
 def check(draft: dict, ev: list[dict]) -> tuple[dict, list[dict]]:
-    """Keeps only claims whose citations exist and whose numbers appear in the cited evidence."""
+    """Keeps only claims whose citations exist and whose numbers, skills and employers are backed by the evidence."""
     by_id = {e["id"]: e for e in ev}
     removed: list[dict] = []
+    all_text = " ".join(e["text"] for e in ev)
+    known_skills = set(find_skills([], [all_text]))
 
     def ok(claim: dict, section: str) -> bool:
         cites = [c for c in dict.fromkeys(claim.get("cites") or []) if c]
         if not cites or any(c not in by_id for c in cites):
             removed.append({"section": section, "text": claim.get("text", ""), "reason": "no valid citation"})
             return False
-        allowed = set(numbers(" ".join(by_id[c]["text"] for c in cites))) | set(numbers(" ".join(e["text"] for e in ev if e["kind"] == "computed")))
-        for value, written in numbers(claim.get("text", "")).items():
+        cited = " ".join(by_id[c]["text"] + " " + by_id[c].get("where", "") for c in cites)
+        allowed = _nums(cited) | _nums(" ".join(e["text"] for e in ev if e["kind"] == "computed"))
+        text = claim.get("text", "")
+        for value, written in numbers(text).items():
             if value not in allowed:
-                removed.append({"section": section, "text": claim["text"], "reason": f"number {written} not in the cited evidence"})
+                removed.append({"section": section, "text": text, "reason": f"number {written} not in the cited evidence"})
+                return False
+        unknown = [s for s in find_skills([], [text]) if s not in known_skills]
+        if unknown:
+            removed.append({"section": section, "text": text, "reason": f"{unknown[0]} appears nowhere in the evidence"})
+            return False
+        for m in _EMPLOYER.finditer(text):
+            name = m.group(1).rstrip(".,;:'-")
+            if name.lower() not in cited.lower():
+                removed.append({"section": section, "text": text, "reason": f"{name} is not in the cited evidence"})
                 return False
         claim["cites"] = cites
         return True

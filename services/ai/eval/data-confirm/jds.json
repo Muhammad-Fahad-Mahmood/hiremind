@@ -1,0 +1,190 @@
+[
+ {
+  "id": "jd01",
+  "style": "headings",
+  "title": "MERN Stack Developer",
+  "text": "MERN Stack Developer\nContour Software is a SaaS company in Lahore serving customers across Pakistan and the Gulf.\nLocation: Lahore (On-site)\n\nResponsibilities\n- Build and maintain product features\n- Review code and write tests\n\nRequirements\n- React\n- Node.js\n- MongoDB\n- 1+ years of professional experience\n\nNice to have\n- Redux\n- Docker",
+  "mustHave": [
+   "React",
+   "Node.js",
+   "MongoDB"
+  ],
+  "niceToHave": [
+   "Redux",
+   "Docker"
+  ],
+  "minYears": 1,
+  "workMode": "On-site",
+  "location": "Lahore",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd02",
+  "style": "need/bonus",
+  "title": "Senior Data Scientist",
+  "text": "We're hiring a Senior Data Scientist!\nSecuriti is a fintech company in Karachi serving customers across Pakistan and the Gulf.\nThis is a on-site role based in Karachi.\n\nWhat you'll do\n• Own features end to end\n• Work closely with design\n\nWhat you'll need\n• Solid experience with Python\n• Solid experience with TensorFlow\n• Solid experience with SQL\n• 5+ years building production software\n\nBonus points\n• Spark\n• AWS",
+  "mustHave": [
+   "Python",
+   "TensorFlow",
+   "SQL"
+  ],
+  "niceToHave": [
+   "Apache Spark",
+   "AWS"
+  ],
+  "minYears": 5,
+  "workMode": "On-site",
+  "location": "Karachi",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd03",
+  "style": "prose",
+  "title": "iOS Developer",
+  "text": "iOS Developer — Afiniti, Rawalpindi\n\nAfiniti is a logistics company in Rawalpindi serving customers across Pakistan and the Gulf. We are looking for someone with 2+ years of experience. You must have hands-on experience with Swift and Git. Experience with Firebase or Kotlin is a plus. The role is on-site.",
+  "mustHave": [
+   "Swift",
+   "Git"
+  ],
+  "niceToHave": [
+   "Firebase",
+   "Kotlin"
+  ],
+  "minYears": 2,
+  "workMode": "On-site",
+  "location": "Rawalpindi",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd04",
+  "style": "qualifications",
+  "title": "Site Reliability Engineer",
+  "text": "About the job\nArbisoft is a health-tech company in Rawalpindi serving customers across Pakistan and the Gulf.\n\nRole: Site Reliability Engineer\nWorkplace: Hybrid, Rawalpindi\n\nMinimum qualifications\nBachelor's degree in Computer Science or related field\nExperience with Linux\nExperience with Prometheus\nExperience with Kubernetes\n3+ years of relevant experience\n\nPreferred qualifications\nFamiliarity with Terraform\nFamiliarity with Bash",
+  "mustHave": [
+   "Linux",
+   "Prometheus",
+   "Kubernetes"
+  ],
+  "niceToHave": [
+   "Terraform",
+   "Bash"
+  ],
+  "minYears": 3,
+  "workMode": "Hybrid",
+  "location": "Rawalpindi",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd05",
+  "style": "inline lists",
+  "title": "Associate QA Engineer",
+  "text": "ASSOCIATE QA ENGINEER\nNetSol Technologies is a health-tech company in Islamabad serving customers across Pakistan and the Gulf.\n\nMust have:\nPostman, SQL\n\nGood to have:\nSelenium, JIRA\n\nExperience: 0–1 years (fresh graduates welcome)\nJob type: Full-time, Remote\nCity: Islamabad",
+  "mustHave": [
+   "Postman",
+   "SQL"
+  ],
+  "niceToHave": [
+   "Selenium",
+   "Jira"
+  ],
+  "minYears": 0,
+  "workMode": "Remote",
+  "location": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd06",
+  "style": "headings",
+  "title": "Laravel Developer",
+  "text": "Laravel Developer\nVentureDive is a e-commerce company in Islamabad serving customers across Pakistan and the Gulf.\nLocation: Islamabad (Remote)\n\nResponsibilities\n- Build and maintain product features\n- Review code and write tests\n\nRequirements\n- PHP\n- Laravel\n- MySQL\n- 2+ years of professional experience\n\nNice to have\n- Vue.js\n- Docker",
+  "mustHave": [
+   "PHP",
+   "Laravel",
+   "MySQL"
+  ],
+  "niceToHave": [
+   "Vue.js",
+   "Docker"
+  ],
+  "minYears": 2,
+  "workMode": "Remote",
+  "location": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd07",
+  "style": "need/bonus",
+  "title": "Golang Backend Engineer",
+  "text": "We're hiring a Golang Backend Engineer!\nAfiniti is a SaaS company in Lahore serving customers across Pakistan and the Gulf.\nThis is a on-site role based in Lahore.\n\nWhat you'll do\n• Own features end to end\n• Work closely with design\n\nWhat you'll need\n• Solid experience with Go\n• Solid experience with PostgreSQL\n• Solid experience with Docker\n• 3+ years building production software\n\nBonus points\n• Kubernetes\n• gRPC",
+  "mustHave": [
+   "Go",
+   "PostgreSQL",
+   "Docker"
+  ],
+  "niceToHave": [
+   "Kubernetes",
+   "gRPC"
+  ],
+  "minYears": 3,
+  "workMode": "On-site",
+  "location": "Lahore",
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd08",
+  "style": "prose",
+  "title": "Power BI Analyst",
+  "text": "Power BI Analyst — Arbisoft, Karachi\n\nArbisoft is a SaaS company in Karachi serving customers across Pakistan and the Gulf. We are looking for someone with 1+ years of experience. You must have hands-on experience with Power BI, SQL and Excel. Experience with Python or ETL is a plus. The role is remote.",
+  "mustHave": [
+   "Power BI",
+   "SQL",
+   "Excel"
+  ],
+  "niceToHave": [
+   "Python",
+   "ETL"
+  ],
+  "minYears": 1,
+  "workMode": "Remote",
+  "location": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd09",
+  "style": "qualifications",
+  "title": "React Native Developer",
+  "text": "About the job\nDevsinc is a logistics company in Karachi serving customers across Pakistan and the Gulf.\n\nRole: React Native Developer\nWorkplace: Remote, Karachi\n\nMinimum qualifications\nBachelor's degree in Computer Science or related field\nExperience with React Native\nExperience with JavaScript\nExperience with Redux\n2+ years of relevant experience\n\nPreferred qualifications\nFamiliarity with TypeScript\nFamiliarity with Firebase",
+  "mustHave": [
+   "React Native",
+   "JavaScript",
+   "Redux"
+  ],
+  "niceToHave": [
+   "TypeScript",
+   "Firebase"
+  ],
+  "minYears": 2,
+  "workMode": "Remote",
+  "location": null,
+  "labelledBy": "claude-draft"
+ },
+ {
+  "id": "jd10",
+  "style": "inline lists",
+  "title": "Platform Engineer (AWS)",
+  "text": "PLATFORM ENGINEER (AWS)\nTechlogix is a e-commerce company in Karachi serving customers across Pakistan and the Gulf.\n\nMust have:\nAWS, Terraform, CI/CD\n\nGood to have:\nPython, Docker\n\nExperience: 4+ years\nJob type: Full-time, On-site\nCity: Karachi",
+  "mustHave": [
+   "AWS",
+   "Terraform",
+   "CI/CD"
+  ],
+  "niceToHave": [
+   "Python",
+   "Docker"
+  ],
+  "minYears": 4,
+  "workMode": "On-site",
+  "location": "Karachi",
+  "labelledBy": "claude-draft"
+ }
+]

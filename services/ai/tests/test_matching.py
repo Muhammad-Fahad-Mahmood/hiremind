@@ -21,7 +21,7 @@ TODAY = date(2026, 11, 30)
 def summary(m):
     return {"total": m["total"], "tier": m["tier"], "cap": m["cap"], "years": m["years"], "overqualified": m["overqualified"], "locationOk": m["locationOk"],
             "components": {c["key"]: c["score"] for c in m["components"]},
-            "skills": [[s["skill"], s["status"], s["via"], (s["evidence"] or {}).get("where")] for s in m["skills"]], "missingMust": m["missingMust"]}
+            "skills": [[s["skill"], s["status"], s["via"], (s["evidence"] or {}).get("where"), s["credit"]] for s in m["skills"]], "missingMust": m["missingMust"]}
 
 
 @pytest.fixture(scope="module")
@@ -35,15 +35,41 @@ def test_identical_to_the_browser_engine_on_all_195_pairs(py_scores):
     assert diffs == []
 
 
-def test_reproduces_the_prototype_except_where_the_two_fixes_apply(py_scores):
-    changed = {k for k, v in PROTOTYPE.items() if py_scores[k]["total"] != v["total"]}
+def test_reproduces_the_prototype_except_where_the_fixes_apply(py_scores):
+    """2.0 changed totals only through the two caps; 2.1 changes the skills component only where a skill is listed
+    with nothing that shows it (0.75) or shown in work without being listed (now counted)."""
     for k in PROTOTYPE:
-        assert py_scores[k]["components"] == PROTOTYPE[k]["components"], k  # every component score is the prototype's
-    for k in changed:
-        cap = py_scores[k]["cap"] or ""
-        assert "of" in cap or "overqualified" in cap, (k, cap)  # only the new caps change totals
-        assert py_scores[k]["total"] < PROTOTYPE[k]["total"]
-    assert len(changed) == 18
+        p, v = PROTOTYPE[k]["components"], py_scores[k]["components"]
+        assert {c: x for c, x in v.items() if c != "skills"} == {c: x for c, x in p.items() if c != "skills"}, k
+        rows = match(CANDS[k.split("|")[0]], JOBS[k.split("|")[1]], TODAY)["skills"]
+        if not any(r.get("listedOnly") or r.get("fromWork") for r in rows):
+            assert v["skills"] == p["skills"], k
+            if py_scores[k]["total"] != PROTOTYPE[k]["total"]:
+                assert "of" in (py_scores[k]["cap"] or "") or "overqualified" in (py_scores[k]["cap"] or ""), k
+
+
+def test_evidence_aware_skill_credit():
+    job = {"title": "Backend", "requirements": {"mustHave": ["Node.js", "MongoDB"], "niceToHave": [], "minYears": 0}, "focus": [], "workMode": "Remote"}
+    base = {"skills": [], "focus": [], "experience": [{"title": "Developer", "company": "X", "start": "2024-01", "end": None, "bullets": []}], "education": []}
+    listed = match({**base, "skills": ["Node.js", "MongoDB"]}, job, TODAY)
+    shown = match({**base, "experience": [{**base["experience"][0], "bullets": ["Built Node.js APIs on MongoDB"]}]}, job, TODAY)
+    both = match({**base, "skills": ["Node.js", "MongoDB"], "experience": shown_exp(base)}, job, TODAY)
+    assert [s["credit"] for s in listed["skills"]] == [0.75, 0.75] and all(s["listedOnly"] for s in listed["skills"])
+    assert [s["credit"] for s in shown["skills"]] == [1, 1] and all(s["fromWork"] for s in shown["skills"]) and not shown["missingMust"]
+    assert [s["credit"] for s in both["skills"]] == [1, 1]
+    assert both["components"][0]["score"] > listed["components"][0]["score"]
+
+
+def shown_exp(base):
+    return [{**base["experience"][0], "bullets": ["Built Node.js APIs on MongoDB"]}]
+
+
+def test_short_skill_names_match_case_and_whole_words():
+    from app.matching.score import shown_in_work
+    cand = {"experience": [{"title": "Dev", "bullets": ["Let's go live with the Google Ads API", "Wrote services in Go"]}]}
+    assert shown_in_work(cand, "Go")
+    assert not shown_in_work({"experience": [{"title": "Dev", "bullets": ["let's go live on Google"]}]}, "Go")
+    assert not shown_in_work({"experience": [{"title": "Dev", "bullets": ["Built a reactive dashboard"]}]}, "React")
 
 
 def test_fix_half_the_must_haves_missing_is_never_possible(py_scores):
@@ -81,7 +107,7 @@ H = {"x-internal-key": "dev-internal-key"}
 def test_batch_endpoint_scores_every_pair():
     body = {"candidates": [CANDS["cand-001"], CANDS["cand-002"]], "jobs": [JOBS["job-101"], JOBS["job-207"]], "today": "2026-11-30"}
     res = client.post("/v1/match/batch", json=body, headers=H).json()
-    assert len(res["results"]) == 4 and res["engineVersion"] == "2.0.0"
+    assert len(res["results"]) == 4 and res["engineVersion"] == "2.1.0"
     one = next(r for r in res["results"] if r["candidateId"] == "cand-001" and r["jobId"] == "job-207")
     assert one["match"]["total"] == 79
     only = client.post("/v1/match/batch", json={**body, "pairs": [[1, 0]]}, headers=H).json()

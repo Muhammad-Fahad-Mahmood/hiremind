@@ -1,0 +1,779 @@
+{
+ "tag": "final",
+ "data": "data",
+ "ranAt": "2026-12-17 00:50",
+ "engine": "2.1.0",
+ "labels": "drafted by Claude; human review pending",
+ "c1": {
+  "n": 30,
+  "skills": {
+   "precision": 0.869,
+   "recall": 0.984,
+   "f1": 0.923,
+   "tp": 186,
+   "fp": 28,
+   "fn": 3
+  },
+  "experience": {
+   "precision": 0.98,
+   "recall": 0.926,
+   "f1": 0.952,
+   "tp": 50,
+   "fp": 1,
+   "fn": 4
+  },
+  "experienceDatesCorrect": 0.98,
+  "education": {
+   "precision": 1.0,
+   "recall": 0.925,
+   "f1": 0.961,
+   "tp": 37,
+   "fp": 0,
+   "fn": 3
+  },
+  "educationSchoolCorrect": 0.73,
+  "contact": {
+   "name": 1.0,
+   "email": 1.0,
+   "phone": 1.0
+  },
+  "byLayout": {
+   "single": {
+    "skillsF1": 0.901,
+    "experienceF1": 1.0
+   },
+   "two_column": {
+    "skillsF1": 0.918,
+    "experienceF1": 1.0
+   },
+   "docx": {
+    "skillsF1": 0.971,
+    "experienceF1": 0.941
+   },
+   "docx_tables": {
+    "skillsF1": 0.933,
+    "experienceF1": 1.0
+   },
+   "plain": {
+    "skillsF1": 0.917,
+    "experienceF1": 0.875
+   },
+   "scanned": {
+    "skillsF1": 0.905,
+    "experienceF1": 0.75
+   }
+  },
+  "target": "skills F1 >= 0.85 and experience F1 >= 0.85",
+  "met": true,
+  "errors": [
+   {
+    "file": "r01_single.pdf",
+    "layout": "single",
+    "skillsMissed": [
+     "Git"
+    ],
+    "skillsExtra": [
+     "Node.js"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r02_single.pdf",
+    "layout": "single",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Data Analysis"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r03_single.pdf",
+    "layout": "single",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Statistics"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r04_single.pdf",
+    "layout": "single",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Code Review",
+     "Data Analysis",
+     "Machine Learning"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r05_single.pdf",
+    "layout": "single",
+    "skillsMissed": [
+     "Git"
+    ],
+    "skillsExtra": [],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r07_single.pdf",
+    "layout": "single",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Code Review"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r09_two_column.pdf",
+    "layout": "two_column",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Code Review"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r10_two_column.pdf",
+    "layout": "two_column",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Code Review"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r11_two_column.pdf",
+    "layout": "two_column",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Statistics"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r12_two_column.pdf",
+    "layout": "two_column",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Code Review",
+     "Machine Learning"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r13_two_column.pdf",
+    "layout": "two_column",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Android Development",
+     "Code Review"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r14_docx.docx",
+    "layout": "docx",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Data Analysis"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r15_docx.docx",
+    "layout": "docx",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Code Review"
+    ],
+    "rolesMissed": [
+     "sdet @ systems limited"
+    ],
+    "rolesExtra": []
+   },
+   {
+    "file": "r19_docx_tables.docx",
+    "layout": "docx_tables",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Statistics"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r20_docx_tables.docx",
+    "layout": "docx_tables",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Code Review"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r21_docx_tables.docx",
+    "layout": "docx_tables",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Code Review"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r23_plain.pdf",
+    "layout": "plain",
+    "skillsMissed": [],
+    "skillsExtra": [],
+    "rolesMissed": [
+     "sdet @ 10pearls",
+     "sdet @ afiniti"
+    ],
+    "rolesExtra": []
+   },
+   {
+    "file": "r24_plain.pdf",
+    "layout": "plain",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Code Review",
+     "Java"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r25_plain.pdf",
+    "layout": "plain",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Code Review"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r26_plain.pdf",
+    "layout": "plain",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Code Review",
+     "React"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r27_plain.pdf",
+    "layout": "plain",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Statistics"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r28_scanned.pdf",
+    "layout": "scanned",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Code Review",
+     "Machine Learning"
+    ],
+    "rolesMissed": [
+     "ai engineer @ devsinc"
+    ],
+    "rolesExtra": [
+     "al engineer @ devsinc"
+    ]
+   },
+   {
+    "file": "r29_scanned.pdf",
+    "layout": "scanned",
+    "skillsMissed": [],
+    "skillsExtra": [
+     "Android Development"
+    ],
+    "rolesMissed": [],
+    "rolesExtra": []
+   },
+   {
+    "file": "r30_scanned.pdf",
+    "layout": "scanned",
+    "skillsMissed": [
+     "CI/CD"
+    ],
+    "skillsExtra": [],
+    "rolesMissed": [],
+    "rolesExtra": []
+   }
+  ]
+ },
+ "c2": {
+  "n": 15,
+  "skills": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "tp": 82,
+   "fp": 0,
+   "fn": 0
+  },
+  "mustNiceAccuracy": 1.0,
+  "minYearsAccuracy": 1.0,
+  "workModeAccuracy": 1.0,
+  "target": "skill F1 >= 0.80 and must/nice accuracy >= 0.80",
+  "met": true,
+  "errors": []
+ },
+ "c3": {
+  "n": 60,
+  "accuracy": 0.9,
+  "realSkillsMapped": 0.92,
+  "nonSkillsLeftUnmapped": 0.8,
+  "target": "accuracy >= 0.90 (our target)",
+  "met": true,
+  "errors": [
+   {
+    "raw": "ms azure",
+    "expected": "Microsoft Azure",
+    "got": null
+   },
+   {
+    "raw": "CI-CD",
+    "expected": "CI/CD",
+    "got": null
+   },
+   {
+    "raw": "ASP.NET Core",
+    "expected": ".NET",
+    "got": "ASP.NET Core"
+   },
+   {
+    "raw": "figma design",
+    "expected": "Figma",
+    "got": null
+   },
+   {
+    "raw": "teamwork",
+    "expected": null,
+    "got": "Teamwork"
+   },
+   {
+    "raw": "problem solving",
+    "expected": null,
+    "got": "Problem Solving"
+   }
+  ]
+ },
+ "c4": {
+  "jobs": 10,
+  "candidatesPerJob": 12,
+  "embedder": "hashing",
+  "systems": {
+   "hybrid": {
+    "ndcg@10": 0.909,
+    "p@5": 1.0
+   },
+   "tfidf": {
+    "ndcg@10": 0.891,
+    "p@5": 0.96
+   },
+   "embeddings": {
+    "ndcg@10": 0.874,
+    "p@5": 0.84
+   },
+   "hybrid -skills": {
+    "ndcg@10": 0.941,
+    "p@5": 0.98
+   },
+   "hybrid -semantic": {
+    "ndcg@10": 0.898,
+    "p@5": 0.88
+   },
+   "hybrid -experience": {
+    "ndcg@10": 0.903,
+    "p@5": 1.0
+   },
+   "hybrid -education": {
+    "ndcg@10": 0.9,
+    "p@5": 1.0
+   },
+   "hybrid -constraints": {
+    "ndcg@10": 0.911,
+    "p@5": 1.0
+   },
+   "hybrid -caps": {
+    "ndcg@10": 0.909,
+    "p@5": 1.0
+   }
+  },
+  "perJobNdcg": {
+   "job01": {
+    "hybrid": 0.884,
+    "tfidf": 0.855,
+    "embeddings": 0.862,
+    "hybrid -skills": 0.985,
+    "hybrid -semantic": 0.879,
+    "hybrid -experience": 0.861,
+    "hybrid -education": 0.884,
+    "hybrid -constraints": 0.884,
+    "hybrid -caps": 0.884
+   },
+   "job02": {
+    "hybrid": 0.937,
+    "tfidf": 1.0,
+    "embeddings": 0.963,
+    "hybrid -skills": 0.833,
+    "hybrid -semantic": 0.929,
+    "hybrid -experience": 0.932,
+    "hybrid -education": 0.862,
+    "hybrid -constraints": 0.937,
+    "hybrid -caps": 0.937
+   },
+   "job03": {
+    "hybrid": 0.82,
+    "tfidf": 0.857,
+    "embeddings": 0.9,
+    "hybrid -skills": 0.898,
+    "hybrid -semantic": 0.82,
+    "hybrid -experience": 0.813,
+    "hybrid -education": 0.82,
+    "hybrid -constraints": 0.82,
+    "hybrid -caps": 0.82
+   },
+   "job04": {
+    "hybrid": 0.87,
+    "tfidf": 0.937,
+    "embeddings": 0.817,
+    "hybrid -skills": 0.985,
+    "hybrid -semantic": 0.863,
+    "hybrid -experience": 0.884,
+    "hybrid -education": 0.867,
+    "hybrid -constraints": 0.87,
+    "hybrid -caps": 0.87
+   },
+   "job05": {
+    "hybrid": 0.869,
+    "tfidf": 0.936,
+    "embeddings": 0.933,
+    "hybrid -skills": 0.918,
+    "hybrid -semantic": 0.869,
+    "hybrid -experience": 0.869,
+    "hybrid -education": 0.869,
+    "hybrid -constraints": 0.869,
+    "hybrid -caps": 0.869
+   },
+   "job06": {
+    "hybrid": 0.884,
+    "tfidf": 0.936,
+    "embeddings": 0.909,
+    "hybrid -skills": 0.942,
+    "hybrid -semantic": 0.867,
+    "hybrid -experience": 0.884,
+    "hybrid -education": 0.882,
+    "hybrid -constraints": 0.884,
+    "hybrid -caps": 0.884
+   },
+   "job07": {
+    "hybrid": 0.944,
+    "tfidf": 0.791,
+    "embeddings": 0.896,
+    "hybrid -skills": 0.95,
+    "hybrid -semantic": 0.93,
+    "hybrid -experience": 0.944,
+    "hybrid -education": 0.944,
+    "hybrid -constraints": 0.971,
+    "hybrid -caps": 0.944
+   },
+   "job08": {
+    "hybrid": 0.959,
+    "tfidf": 0.835,
+    "embeddings": 0.817,
+    "hybrid -skills": 0.957,
+    "hybrid -semantic": 0.942,
+    "hybrid -experience": 0.959,
+    "hybrid -education": 0.957,
+    "hybrid -constraints": 0.959,
+    "hybrid -caps": 0.959
+   },
+   "job09": {
+    "hybrid": 0.959,
+    "tfidf": 0.939,
+    "embeddings": 0.888,
+    "hybrid -skills": 0.998,
+    "hybrid -semantic": 0.954,
+    "hybrid -experience": 0.936,
+    "hybrid -education": 0.959,
+    "hybrid -constraints": 0.959,
+    "hybrid -caps": 0.959
+   },
+   "job10": {
+    "hybrid": 0.959,
+    "tfidf": 0.821,
+    "embeddings": 0.756,
+    "hybrid -skills": 0.945,
+    "hybrid -semantic": 0.926,
+    "hybrid -experience": 0.95,
+    "hybrid -education": 0.959,
+    "hybrid -constraints": 0.959,
+    "hybrid -caps": 0.959
+   }
+  },
+  "hybridMeanRankByArchetype": {
+   "relocate": 1.5,
+   "ideal": 2.5,
+   "evidence_only": 4.6,
+   "less_experience": 5.0,
+   "one_must_missing": 4.9,
+   "stuffer": 7.4,
+   "half_musts": 8.5,
+   "adjacent": 8.8,
+   "junior": 9.3,
+   "unrelated": 10.9,
+   "non_tech": 12.0
+  },
+  "target": "hybrid beats TF-IDF and embeddings-only on NDCG@10 and P@5",
+  "met": true
+ },
+ "c5": {
+  "pairs": 30,
+  "claims": 230,
+  "validShare": 1.0,
+  "mode": "template (no LLM key)",
+  "failures": [],
+  "guard": {
+   "phantom citation": "30/30",
+   "no citation": "30/30",
+   "wrong number": "30/30",
+   "unsupported employer": "30/30",
+   "unsupported skill": "30/30"
+  },
+  "guardCaughtShare": 1.0,
+  "goodClaimsKept": 1.0,
+  "target": ">= 95% of claims valid",
+  "met": true
+ },
+ "c6": {
+  "cases": 220,
+  "detection": 1.0,
+  "falseAlarms": 0.0,
+  "byCheck": {
+   "c_email": {
+    "detected": "20/20",
+    "falseAlarms": "0/20"
+   },
+   "c_phone": {
+    "detected": "20/20",
+    "falseAlarms": "0/20"
+   },
+   "s_present": {
+    "detected": "20/20",
+    "falseAlarms": "0/20"
+   },
+   "e_dates": {
+    "detected": "20/20",
+    "falseAlarms": "0/20"
+   },
+   "e_numbers": {
+    "detected": "20/20",
+    "falseAlarms": "0/20"
+   },
+   "e_gaps": {
+    "detected": "20/20",
+    "falseAlarms": "0/20"
+   },
+   "e_vague": {
+    "detected": "20/20",
+    "falseAlarms": "0/20"
+   },
+   "p_present": {
+    "detected": "20/20",
+    "falseAlarms": "0/20"
+   },
+   "k_count": {
+    "detected": "20/20",
+    "falseAlarms": "0/20"
+   },
+   "d_present": {
+    "detected": "20/20",
+    "falseAlarms": "0/20"
+   }
+  },
+  "target": "detection >= 0.90 and false alarms <= 0.10 (our target)",
+  "met": true
+ },
+ "c7": {
+  "candidates": 60,
+  "hit@3": 1.0,
+  "mrr": 0.975,
+  "misses": [],
+  "target": "hit@3 >= 0.80 (our target)",
+  "met": true,
+  "note": "Only the job a candidate was built for counts as relevant, so a near-identical job ranked first (e.g. the two backend jobs) counts as a miss."
+ },
+ "c8": {
+  "n": 25,
+  "queryAccuracy": 0.88,
+  "fieldAccuracy": {
+   "skills": 0.88,
+   "roles": 1.0,
+   "city": 1.0,
+   "minYears": 1.0,
+   "relocate": 1.0,
+   "remote": 1.0,
+   "educationLevel": 1.0
+  },
+  "fieldAccuracyOverall": 0.983,
+  "errors": [
+   {
+    "id": "q08",
+    "q": "machine learning engineers who know PyTorch",
+    "wrong": [
+     {
+      "field": "skills",
+      "expected": [
+       "PyTorch"
+      ],
+      "got": [
+       "Machine Learning",
+       "PyTorch"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "q15",
+    "q": "android developers with Kotlin in Lahore",
+    "wrong": [
+     {
+      "field": "skills",
+      "expected": [
+       "Kotlin"
+      ],
+      "got": [
+       "Android Development",
+       "Kotlin"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "q21",
+    "q": "candidates with a PhD in machine learning",
+    "wrong": [
+     {
+      "field": "skills",
+      "expected": [],
+      "got": [
+       "Machine Learning"
+      ]
+     }
+    ]
+   }
+  ],
+  "target": ">= 0.85 of queries fully correct",
+  "met": true
+ },
+ "a6": {
+  "source": "app/trust/data/fraud_model.json (held-out set used when the detector was trained)",
+  "card": {
+   "meta": {
+    "version": "1.0.0",
+    "dataset": "jobs_labelled.jsonl",
+    "rows": 740,
+    "trainRows": 544,
+    "testRows": 196,
+    "scamShare": 0.297,
+    "metrics": {
+     "train": {
+      "n": 544,
+      "tp": 157,
+      "fp": 0,
+      "fn": 0,
+      "tn": 387,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "threshold": 0.5
+     },
+     "heldOut": {
+      "n": 196,
+      "tp": 63,
+      "fp": 0,
+      "fn": 0,
+      "tn": 133,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "threshold": 0.5
+     },
+     "handwritten": {
+      "n": 40,
+      "tp": 12,
+      "fp": 0,
+      "fn": 8,
+      "tn": 20,
+      "precision": 1.0,
+      "recall": 0.6,
+      "f1": 0.75,
+      "threshold": 0.5
+     }
+    },
+    "features": "hashed words + word pairs (2^15)",
+    "algorithm": "logistic regression, full-batch gradient descent, L2 1e-3, 200 epochs",
+    "system": {
+     "heldOut": {
+      "n": 196,
+      "tp": 63,
+      "fp": 0,
+      "fn": 0,
+      "tn": 133,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "threshold": 50
+     },
+     "development": {
+      "n": 40,
+      "tp": 20,
+      "fp": 1,
+      "fn": 0,
+      "tn": 19,
+      "precision": 0.952,
+      "recall": 1.0,
+      "f1": 0.976,
+      "threshold": 50
+     },
+     "blind": {
+      "n": 30,
+      "tp": 12,
+      "fp": 1,
+      "fn": 3,
+      "tn": 14,
+      "precision": 0.923,
+      "recall": 0.8,
+      "f1": 0.857,
+      "threshold": 50
+     },
+     "note": "development = hand-written set used while writing the rules; blind = written afterwards, never tuned on"
+    }
+   }
+  }
+ }
+}

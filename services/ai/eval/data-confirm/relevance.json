@@ -1,0 +1,6218 @@
+{
+ "jobs": [
+  {
+   "id": "job01",
+   "title": "Backend Developer (Node.js)",
+   "track": "backend",
+   "type": "Full-time",
+   "seniority": "Mid-level",
+   "workMode": "On-site",
+   "location": "Lahore",
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "summary": "We are hiring a Backend Developer (Node.js) to build and run backend systems for a growing product team.",
+   "responsibilities": [
+    "Build features with Node.js",
+    "Own quality and reliability of backend work",
+    "Collaborate with product and design"
+   ],
+   "requirements": {
+    "mustHave": [
+     "Node.js",
+     "Express.js",
+     "MongoDB"
+    ],
+    "niceToHave": [
+     "Docker",
+     "AWS",
+     "Redis"
+    ],
+    "minYears": 2,
+    "educationLevel": "Bachelor",
+    "educationFields": [
+     "Computer Science",
+     "Computer Science",
+     "Software Engineering"
+    ]
+   }
+  },
+  {
+   "id": "job02",
+   "title": "Frontend Engineer (React)",
+   "track": "frontend",
+   "type": "Full-time",
+   "seniority": "Mid-level",
+   "workMode": "Hybrid",
+   "location": "Karachi",
+   "focus": [
+    "frontend",
+    "web"
+   ],
+   "summary": "We are hiring a Frontend Engineer (React) to build and run frontend systems for a growing product team.",
+   "responsibilities": [
+    "Build features with React",
+    "Own quality and reliability of frontend work",
+    "Collaborate with product and design"
+   ],
+   "requirements": {
+    "mustHave": [
+     "React",
+     "TypeScript",
+     "JavaScript"
+    ],
+    "niceToHave": [
+     "Next.js",
+     "Tailwind CSS"
+    ],
+    "minYears": 2,
+    "educationLevel": "Bachelor",
+    "educationFields": [
+     "Software Engineering",
+     "Computer Science",
+     "Software Engineering"
+    ]
+   }
+  },
+  {
+   "id": "job03",
+   "title": "Data Analyst",
+   "track": "data",
+   "type": "Full-time",
+   "seniority": "Entry-level",
+   "workMode": "On-site",
+   "location": "Islamabad",
+   "focus": [
+    "data"
+   ],
+   "summary": "We are hiring a Data Analyst to build and run data systems for a growing product team.",
+   "responsibilities": [
+    "Build features with SQL",
+    "Own quality and reliability of data work",
+    "Collaborate with product and design"
+   ],
+   "requirements": {
+    "mustHave": [
+     "SQL",
+     "Power BI",
+     "Excel"
+    ],
+    "niceToHave": [
+     "Python",
+     "Tableau"
+    ],
+    "minYears": 1,
+    "educationLevel": "Bachelor",
+    "educationFields": [
+     "Statistics",
+     "Computer Science",
+     "Software Engineering"
+    ]
+   }
+  },
+  {
+   "id": "job04",
+   "title": "Machine Learning Engineer",
+   "track": "ml",
+   "type": "Full-time",
+   "seniority": "Mid-level",
+   "workMode": "Remote",
+   "location": "Lahore",
+   "focus": [
+    "ml",
+    "data"
+   ],
+   "summary": "We are hiring a Machine Learning Engineer to build and run ml systems for a growing product team.",
+   "responsibilities": [
+    "Build features with Python",
+    "Own quality and reliability of ml work",
+    "Collaborate with product and design"
+   ],
+   "requirements": {
+    "mustHave": [
+     "Python",
+     "PyTorch",
+     "scikit-learn"
+    ],
+    "niceToHave": [
+     "Natural Language Processing",
+     "Docker"
+    ],
+    "minYears": 2,
+    "educationLevel": "Bachelor",
+    "educationFields": [
+     "Computer Science",
+     "Computer Science",
+     "Software Engineering"
+    ]
+   }
+  },
+  {
+   "id": "job05",
+   "title": "Flutter Developer",
+   "track": "mobile",
+   "type": "Full-time",
+   "seniority": "Entry-level",
+   "workMode": "On-site",
+   "location": "Lahore",
+   "focus": [
+    "mobile"
+   ],
+   "summary": "We are hiring a Flutter Developer to build and run mobile systems for a growing product team.",
+   "responsibilities": [
+    "Build features with Flutter",
+    "Own quality and reliability of mobile work",
+    "Collaborate with product and design"
+   ],
+   "requirements": {
+    "mustHave": [
+     "Flutter",
+     "Dart",
+     "Firebase"
+    ],
+    "niceToHave": [
+     "Kotlin",
+     "Swift"
+    ],
+    "minYears": 1,
+    "educationLevel": "Bachelor",
+    "educationFields": [
+     "Software Engineering",
+     "Computer Science",
+     "Software Engineering"
+    ]
+   }
+  },
+  {
+   "id": "job06",
+   "title": "DevOps Engineer",
+   "track": "devops",
+   "type": "Full-time",
+   "seniority": "Mid-level",
+   "workMode": "Hybrid",
+   "location": "Islamabad",
+   "focus": [
+    "devops",
+    "cloud"
+   ],
+   "summary": "We are hiring a DevOps Engineer to build and run devops systems for a growing product team.",
+   "responsibilities": [
+    "Build features with Kubernetes",
+    "Own quality and reliability of devops work",
+    "Collaborate with product and design"
+   ],
+   "requirements": {
+    "mustHave": [
+     "Kubernetes",
+     "Docker",
+     "AWS",
+     "Terraform"
+    ],
+    "niceToHave": [
+     "Prometheus",
+     "Jenkins"
+    ],
+    "minYears": 3,
+    "educationLevel": "Bachelor",
+    "educationFields": [
+     "Computer Engineering",
+     "Computer Science",
+     "Software Engineering"
+    ]
+   }
+  },
+  {
+   "id": "job07",
+   "title": "QA Automation Engineer",
+   "track": "qa",
+   "type": "Full-time",
+   "seniority": "Mid-level",
+   "workMode": "On-site",
+   "location": "Karachi",
+   "focus": [
+    "testing"
+   ],
+   "summary": "We are hiring a QA Automation Engineer to build and run testing systems for a growing product team.",
+   "responsibilities": [
+    "Build features with Selenium",
+    "Own quality and reliability of testing work",
+    "Collaborate with product and design"
+   ],
+   "requirements": {
+    "mustHave": [
+     "Selenium",
+     "Java",
+     "Postman"
+    ],
+    "niceToHave": [
+     "Cypress",
+     "Jira"
+    ],
+    "minYears": 2,
+    "educationLevel": "Bachelor",
+    "educationFields": [
+     "Software Engineering",
+     "Computer Science",
+     "Software Engineering"
+    ]
+   }
+  },
+  {
+   "id": "job08",
+   "title": "Java Backend Engineer",
+   "track": "java",
+   "type": "Full-time",
+   "seniority": "Mid-level",
+   "workMode": "On-site",
+   "location": "Lahore",
+   "focus": [
+    "backend",
+    "apis"
+   ],
+   "summary": "We are hiring a Java Backend Engineer to build and run backend systems for a growing product team.",
+   "responsibilities": [
+    "Build features with Java",
+    "Own quality and reliability of backend work",
+    "Collaborate with product and design"
+   ],
+   "requirements": {
+    "mustHave": [
+     "Java",
+     "Spring Boot",
+     "MySQL"
+    ],
+    "niceToHave": [
+     "Apache Kafka",
+     "Microservices"
+    ],
+    "minYears": 3,
+    "educationLevel": "Bachelor",
+    "educationFields": [
+     "Computer Science",
+     "Computer Science",
+     "Software Engineering"
+    ]
+   }
+  },
+  {
+   "id": "job09",
+   "title": "Data Engineer",
+   "track": "data",
+   "type": "Full-time",
+   "seniority": "Mid-level",
+   "workMode": "Remote",
+   "location": "Lahore",
+   "focus": [
+    "data"
+   ],
+   "summary": "We are hiring a Data Engineer to build and run data systems for a growing product team.",
+   "responsibilities": [
+    "Build features with Python",
+    "Own quality and reliability of data work",
+    "Collaborate with product and design"
+   ],
+   "requirements": {
+    "mustHave": [
+     "Python",
+     "SQL",
+     "Apache Airflow"
+    ],
+    "niceToHave": [
+     "PostgreSQL",
+     "ETL"
+    ],
+    "minYears": 2,
+    "educationLevel": "Bachelor",
+    "educationFields": [
+     "Statistics",
+     "Computer Science",
+     "Software Engineering"
+    ]
+   }
+  },
+  {
+   "id": "job10",
+   "title": "Backend Engineer (TypeScript)",
+   "track": "backend",
+   "type": "Full-time",
+   "seniority": "Mid-level",
+   "workMode": "Hybrid",
+   "location": "Karachi",
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "summary": "We are hiring a Backend Engineer (TypeScript) to build and run backend systems for a growing product team.",
+   "responsibilities": [
+    "Build features with TypeScript",
+    "Own quality and reliability of backend work",
+    "Collaborate with product and design"
+   ],
+   "requirements": {
+    "mustHave": [
+     "TypeScript",
+     "Node.js",
+     "PostgreSQL"
+    ],
+    "niceToHave": [
+     "GraphQL",
+     "Docker"
+    ],
+    "minYears": 3,
+    "educationLevel": "Bachelor",
+    "educationFields": [
+     "Computer Science",
+     "Computer Science",
+     "Software Engineering"
+    ]
+   }
+  }
+ ],
+ "candidates": [
+  {
+   "id": "job01-c01",
+   "headline": "Software Engineer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "Node.js",
+    "Express.js",
+    "MongoDB",
+    "AWS",
+    "GraphQL",
+    "Jest"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Software Engineer",
+     "company": "10Pearls",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Designed and maintained AWS services with Express.js",
+      "Built MongoDB features for a product used by 25000 customers"
+     ]
+    },
+    {
+     "title": "Node.js Developer",
+     "company": "i2c Inc",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Designed and maintained GraphQL services with Node.js",
+      "Set up GraphQL monitoring and alerts for 12 services"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "Air University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job01",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job01-c02",
+   "headline": "Software Engineer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "Node.js",
+    "Express.js",
+    "MongoDB",
+    "Docker",
+    "GraphQL",
+    "Jest"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Software Engineer",
+     "company": "Securiti",
+     "start": "2025-08",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 35% using MongoDB and GraphQL",
+      "Reduced page load and API latency by 35% using Express.js and MongoDB"
+     ]
+    },
+    {
+     "title": "Node.js Developer",
+     "company": "i2c Inc",
+     "start": "2024-04",
+     "end": "2025-07",
+     "bullets": [
+      "Set up Node.js monitoring and alerts for 12 services",
+      "Mentored 2 junior engineers on Docker and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job01",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job01-c03",
+   "headline": "Node.js Developer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "Node.js",
+    "PostgreSQL"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Node.js Developer",
+     "company": "Zameen.com",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Designed and maintained MongoDB services with Express.js",
+      "Built Express.js features for a product used by 25000 customers"
+     ]
+    },
+    {
+     "title": "Backend Developer",
+     "company": "Folio3",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Built Node.js features for a product used by 1500 customers",
+      "Worked with designers and product managers to ship 6 releases using Express.js"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "GIKI",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job01",
+   "archetype": "evidence_only",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job01-c04",
+   "headline": "Node.js Developer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "Node.js",
+    "Express.js",
+    "Docker",
+    "TypeScript",
+    "PostgreSQL"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Node.js Developer",
+     "company": "Systems Limited",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 6 releases using Docker",
+      "Reduced page load and API latency by 60% using Node.js and Docker"
+     ]
+    },
+    {
+     "title": "Software Engineer",
+     "company": "Techlogix",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Set up Express.js monitoring and alerts for 18 services",
+      "Built Node.js features for a product used by 25000 customers"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job01",
+   "archetype": "one_must_missing",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job01-c05",
+   "headline": "Backend Developer",
+   "summary": "Early-career professional in backend.",
+   "skills": [
+    "Node.js",
+    "Express.js",
+    "MongoDB",
+    "TypeScript"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Backend Developer",
+     "company": "Motive",
+     "start": "2025-11",
+     "end": null,
+     "bullets": [
+      "Set up TypeScript monitoring and alerts for 6 services",
+      "Worked with designers and product managers to ship 6 releases using Express.js"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "GIKI",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job01",
+   "archetype": "less_experience",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job01-c06",
+   "headline": "Node.js Developer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "Node.js",
+    "Express.js",
+    "MongoDB",
+    "Docker"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Node.js Developer",
+     "company": "Arbisoft",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Automated reporting with Docker, saving 40 hours a month",
+      "Migrated a legacy module to Express.js with MongoDB tests"
+     ]
+    },
+    {
+     "title": "Backend Engineer",
+     "company": "VentureDive",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Set up Docker monitoring and alerts for 6 services",
+      "Mentored 2 junior engineers on Node.js and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "GIKI",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": true,
+   "jobId": "job01",
+   "archetype": "relocate",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job01-c07",
+   "headline": "Backend Engineer (Java)",
+   "summary": "Experienced professional in java.",
+   "skills": [
+    "Apache Kafka",
+    "Microservices",
+    "Hibernate",
+    "Docker",
+    "Spring Boot",
+    "Node.js"
+   ],
+   "focus": [
+    "backend",
+    "apis"
+   ],
+   "experience": [
+    {
+     "title": "Backend Engineer (Java)",
+     "company": "VentureDive",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Automated reporting with Spring Boot, saving 40 hours a month",
+      "Set up Microservices monitoring and alerts for 6 services"
+     ]
+    },
+    {
+     "title": "Java Developer",
+     "company": "Devsinc",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Set up Apache Kafka monitoring and alerts for 6 services",
+      "Migrated a legacy module to Node.js with Microservices tests"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "UET Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job01",
+   "archetype": "adjacent",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job01-c08",
+   "headline": "Fresh graduate (Computer Science)",
+   "summary": "Early-career professional in backend.",
+   "skills": [
+    "Node.js",
+    "Express.js",
+    "TypeScript"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job01",
+   "archetype": "junior",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job01-c09",
+   "headline": "Sales Executive",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Node.js",
+    "Express.js",
+    "MongoDB",
+    "Docker",
+    "AWS",
+    "Redis"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Sales Executive",
+     "company": "Arbisoft",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 6 releases using Communication",
+      "Reduced page load and API latency by 20% using Communication and Excel"
+     ]
+    },
+    {
+     "title": "Sales Executive",
+     "company": "Folio3",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Worked with designers and product managers to ship 12 releases using Communication",
+      "Reduced page load and API latency by 60% using Excel and Communication"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job01",
+   "archetype": "stuffer",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job01-c10",
+   "headline": "Software Engineer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "Node.js",
+    "TypeScript",
+    "PostgreSQL"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Software Engineer",
+     "company": "10Pearls",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Designed and maintained PostgreSQL services with TypeScript",
+      "Worked with designers and product managers to ship 18 releases using PostgreSQL"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job01",
+   "archetype": "half_musts",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job01-c11",
+   "headline": "Junior Data Analyst",
+   "summary": "Experienced professional in data.",
+   "skills": [
+    "Excel",
+    "Python",
+    "ETL",
+    "SQL",
+    "Apache Airflow"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Junior Data Analyst",
+     "company": "Xgrid",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 6 releases using Excel",
+      "Migrated a legacy module to ETL with SQL tests"
+     ]
+    },
+    {
+     "title": "Data Analyst",
+     "company": "Bykea",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Designed and maintained SQL services with Python",
+      "Worked with designers and product managers to ship 18 releases using Apache Airflow"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "University of Engineering and Technology Taxila",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job01",
+   "archetype": "unrelated",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job01-c12",
+   "headline": "Sales Executive",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Excel",
+    "Communication",
+    "Negotiation"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Sales Executive",
+     "company": "NetSol Technologies",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Built Negotiation features for a product used by 300 customers",
+      "Migrated a legacy module to Communication with Negotiation tests"
+     ]
+    },
+    {
+     "title": "Admin Officer",
+     "company": "NetSol Technologies",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Reduced page load and API latency by 60% using Communication and Negotiation",
+      "Worked with designers and product managers to ship 18 releases using Communication"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "NED University Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job01",
+   "archetype": "non_tech",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job02-c01",
+   "headline": "React Developer",
+   "summary": "Experienced professional in frontend.",
+   "skills": [
+    "React",
+    "TypeScript",
+    "JavaScript",
+    "Next.js",
+    "Git",
+    "CSS"
+   ],
+   "focus": [
+    "frontend",
+    "web"
+   ],
+   "experience": [
+    {
+     "title": "React Developer",
+     "company": "Confiz",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Automated reporting with Next.js, saving 10 hours a month",
+      "Set up TypeScript monitoring and alerts for 12 services"
+     ]
+    },
+    {
+     "title": "Frontend Developer",
+     "company": "Afiniti",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Worked with designers and product managers to ship 18 releases using React",
+      "Mentored 2 junior engineers on React and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "LUMS",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job02",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job02-c02",
+   "headline": "React Developer",
+   "summary": "Experienced professional in frontend.",
+   "skills": [
+    "React",
+    "TypeScript",
+    "JavaScript",
+    "Next.js",
+    "Figma",
+    "Jest"
+   ],
+   "focus": [
+    "frontend",
+    "web"
+   ],
+   "experience": [
+    {
+     "title": "React Developer",
+     "company": "Emumba",
+     "start": "2025-08",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to Next.js with Jest tests",
+      "Automated reporting with React, saving 40 hours a month"
+     ]
+    },
+    {
+     "title": "React Developer",
+     "company": "Motive",
+     "start": "2024-04",
+     "end": "2025-07",
+     "bullets": [
+      "Worked with designers and product managers to ship 12 releases using JavaScript",
+      "Built Next.js features for a product used by 25000 customers"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job02",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job02-c03",
+   "headline": "React Developer",
+   "summary": "Experienced professional in frontend.",
+   "skills": [
+    "React",
+    "Redux"
+   ],
+   "focus": [
+    "frontend",
+    "web"
+   ],
+   "experience": [
+    {
+     "title": "React Developer",
+     "company": "Zameen.com",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Built React features for a product used by 300 customers",
+      "Automated reporting with JavaScript, saving 10 hours a month"
+     ]
+    },
+    {
+     "title": "Frontend Engineer",
+     "company": "Bykea",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Built JavaScript features for a product used by 1500 customers",
+      "Migrated a legacy module to TypeScript with React tests"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job02",
+   "archetype": "evidence_only",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job02-c04",
+   "headline": "Frontend Engineer",
+   "summary": "Experienced professional in frontend.",
+   "skills": [
+    "React",
+    "TypeScript",
+    "Next.js",
+    "Redux",
+    "HTML"
+   ],
+   "focus": [
+    "frontend",
+    "web"
+   ],
+   "experience": [
+    {
+     "title": "Frontend Engineer",
+     "company": "Systems Limited",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 35% using Redux and Next.js",
+      "Reduced page load and API latency by 20% using Redux and React"
+     ]
+    },
+    {
+     "title": "Frontend Developer",
+     "company": "Techlogix",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Reduced page load and API latency by 60% using Redux and Next.js",
+      "Designed and maintained TypeScript services with Next.js"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "Air University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job02",
+   "archetype": "one_must_missing",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job02-c05",
+   "headline": "UI Engineer",
+   "summary": "Early-career professional in frontend.",
+   "skills": [
+    "React",
+    "TypeScript",
+    "JavaScript",
+    "Redux"
+   ],
+   "focus": [
+    "frontend",
+    "web"
+   ],
+   "experience": [
+    {
+     "title": "UI Engineer",
+     "company": "Motive",
+     "start": "2025-11",
+     "end": null,
+     "bullets": [
+      "Built React features for a product used by 300 customers",
+      "Automated reporting with React, saving 10 hours a month"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "NUST Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job02",
+   "archetype": "less_experience",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job02-c06",
+   "headline": "Frontend Developer",
+   "summary": "Experienced professional in frontend.",
+   "skills": [
+    "React",
+    "TypeScript",
+    "JavaScript",
+    "Next.js"
+   ],
+   "focus": [
+    "frontend",
+    "web"
+   ],
+   "experience": [
+    {
+     "title": "Frontend Developer",
+     "company": "Tkxel",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 35% using JavaScript and Next.js",
+      "Mentored 4 junior engineers on React and code reviews"
+     ]
+    },
+    {
+     "title": "UI Engineer",
+     "company": "Systems Limited",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Set up React monitoring and alerts for 12 services",
+      "Reduced page load and API latency by 20% using React and TypeScript"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": true,
+   "jobId": "job02",
+   "archetype": "relocate",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job02-c07",
+   "headline": "Mobile App Developer",
+   "summary": "Experienced professional in mobile.",
+   "skills": [
+    "Firebase",
+    "Git",
+    "REST APIs",
+    "Kotlin",
+    "Swift",
+    "React"
+   ],
+   "focus": [
+    "mobile"
+   ],
+   "experience": [
+    {
+     "title": "Mobile App Developer",
+     "company": "Devsinc",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Built Swift features for a product used by 300 customers",
+      "Automated reporting with Swift, saving 25 hours a month"
+     ]
+    },
+    {
+     "title": "Mobile Engineer",
+     "company": "Devsinc",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Designed and maintained Git services with Firebase",
+      "Set up Firebase monitoring and alerts for 12 services"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "Air University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job02",
+   "archetype": "adjacent",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job02-c08",
+   "headline": "Fresh graduate (Software Engineering)",
+   "summary": "Early-career professional in frontend.",
+   "skills": [
+    "React",
+    "TypeScript",
+    "Redux"
+   ],
+   "focus": [
+    "frontend",
+    "web"
+   ],
+   "experience": [],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "IBA Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job02",
+   "archetype": "junior",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job02-c09",
+   "headline": "Sales Executive",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "React",
+    "TypeScript",
+    "JavaScript",
+    "Next.js",
+    "Tailwind CSS"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Sales Executive",
+     "company": "Techlogix",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Set up Excel monitoring and alerts for 12 services",
+      "Built Communication features for a product used by 300 customers"
+     ]
+    },
+    {
+     "title": "Sales Executive",
+     "company": "Contour Software",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Automated reporting with Excel, saving 40 hours a month",
+      "Reduced page load and API latency by 60% using Excel and Communication"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job02",
+   "archetype": "stuffer",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job02-c10",
+   "headline": "React Developer",
+   "summary": "Experienced professional in frontend.",
+   "skills": [
+    "React",
+    "Redux",
+    "HTML"
+   ],
+   "focus": [
+    "frontend",
+    "web"
+   ],
+   "experience": [
+    {
+     "title": "React Developer",
+     "company": "Contour Software",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 20% using Redux and React",
+      "Set up Redux monitoring and alerts for 18 services"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "GIKI",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job02",
+   "archetype": "half_musts",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job02-c11",
+   "headline": "Platform Engineer",
+   "summary": "Experienced professional in devops.",
+   "skills": [
+    "Docker",
+    "Jenkins",
+    "CI/CD",
+    "Bash",
+    "Linux"
+   ],
+   "focus": [
+    "devops",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Platform Engineer",
+     "company": "Securiti",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 6 releases using CI/CD",
+      "Mentored 3 junior engineers on Linux and code reviews"
+     ]
+    },
+    {
+     "title": "Cloud Engineer",
+     "company": "Zameen.com",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Migrated a legacy module to Jenkins with CI/CD tests",
+      "Automated reporting with Bash, saving 40 hours a month"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Engineering",
+     "school": "NUST Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job02",
+   "archetype": "unrelated",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job02-c12",
+   "headline": "Customer Support Officer",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Excel",
+    "Communication",
+    "Negotiation"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Customer Support Officer",
+     "company": "Xgrid",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to Negotiation with Excel tests",
+      "Set up Excel monitoring and alerts for 18 services"
+     ]
+    },
+    {
+     "title": "Admin Officer",
+     "company": "Afiniti",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Reduced page load and API latency by 60% using Negotiation and Communication",
+      "Designed and maintained Excel services with Negotiation"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "IBA Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job02",
+   "archetype": "non_tech",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job03-c01",
+   "headline": "BI Analyst",
+   "summary": "Early-career professional in data.",
+   "skills": [
+    "SQL",
+    "Power BI",
+    "Excel",
+    "Tableau",
+    "ETL",
+    "PostgreSQL"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "BI Analyst",
+     "company": "Tkxel",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to Power BI with ETL tests",
+      "Set up Power BI monitoring and alerts for 12 services"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job03",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job03-c02",
+   "headline": "Data Analyst",
+   "summary": "Experienced professional in data.",
+   "skills": [
+    "SQL",
+    "Power BI",
+    "Excel",
+    "Python",
+    "PostgreSQL",
+    "Pandas"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Data Analyst",
+     "company": "Folio3",
+     "start": "2025-08",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 6 releases using Python",
+      "Worked with designers and product managers to ship 12 releases using Pandas"
+     ]
+    },
+    {
+     "title": "Business Intelligence Developer",
+     "company": "NetSol Technologies",
+     "start": "2024-04",
+     "end": "2025-07",
+     "bullets": [
+      "Migrated a legacy module to Pandas with Excel tests",
+      "Migrated a legacy module to SQL with Excel tests"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "NUST Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job03",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job03-c03",
+   "headline": "Junior Data Analyst",
+   "summary": "Experienced professional in data.",
+   "skills": [
+    "SQL",
+    "PostgreSQL"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Junior Data Analyst",
+     "company": "Techlogix",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Automated reporting with SQL, saving 25 hours a month",
+      "Built Power BI features for a product used by 1500 customers"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "NUST Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job03",
+   "archetype": "evidence_only",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job03-c04",
+   "headline": "BI Analyst",
+   "summary": "Experienced professional in data.",
+   "skills": [
+    "SQL",
+    "Power BI",
+    "Python",
+    "Pandas",
+    "PostgreSQL"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "BI Analyst",
+     "company": "Techlogix",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Automated reporting with Pandas, saving 40 hours a month",
+      "Automated reporting with Python, saving 10 hours a month"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "IBA Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job03",
+   "archetype": "one_must_missing",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job03-c05",
+   "headline": "Junior Data Analyst",
+   "summary": "Early-career professional in data.",
+   "skills": [
+    "SQL",
+    "Power BI",
+    "Excel",
+    "Pandas"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Junior Data Analyst",
+     "company": "Xgrid",
+     "start": "2026-05",
+     "end": null,
+     "bullets": [
+      "Automated reporting with Excel, saving 10 hours a month",
+      "Automated reporting with Excel, saving 40 hours a month"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "University of Engineering and Technology Taxila",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job03",
+   "archetype": "less_experience",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job03-c06",
+   "headline": "BI Analyst",
+   "summary": "Experienced professional in data.",
+   "skills": [
+    "SQL",
+    "Power BI",
+    "Excel",
+    "Python"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "BI Analyst",
+     "company": "Xgrid",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Set up Power BI monitoring and alerts for 18 services",
+      "Automated reporting with Power BI, saving 40 hours a month"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "GIKI",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": true,
+   "jobId": "job03",
+   "archetype": "relocate",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job03-c07",
+   "headline": "ML Engineer",
+   "summary": "Experienced professional in ml.",
+   "skills": [
+    "Natural Language Processing",
+    "TensorFlow",
+    "scikit-learn",
+    "Python",
+    "SQL",
+    "SQL"
+   ],
+   "focus": [
+    "ml",
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "ML Engineer",
+     "company": "Emumba",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Designed and maintained Python services with SQL",
+      "Automated reporting with scikit-learn, saving 10 hours a month"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job03",
+   "archetype": "adjacent",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job03-c08",
+   "headline": "Fresh graduate (Statistics)",
+   "summary": "Early-career professional in data.",
+   "skills": [
+    "SQL",
+    "Power BI",
+    "Pandas"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job03",
+   "archetype": "junior",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job03-c09",
+   "headline": "Admin Officer",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "SQL",
+    "Power BI",
+    "Excel",
+    "Python",
+    "Tableau"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Admin Officer",
+     "company": "NetSol Technologies",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Designed and maintained Communication services with Excel",
+      "Built Communication features for a product used by 1500 customers"
+     ]
+    },
+    {
+     "title": "Admin Officer",
+     "company": "Zameen.com",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Automated reporting with Excel, saving 40 hours a month",
+      "Automated reporting with Excel, saving 25 hours a month"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "University of Engineering and Technology Taxila",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job03",
+   "archetype": "stuffer",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job03-c10",
+   "headline": "Data Analyst",
+   "summary": "Early-career professional in data.",
+   "skills": [
+    "SQL",
+    "Pandas",
+    "PostgreSQL"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Data Analyst",
+     "company": "Arbisoft",
+     "start": "2025-11",
+     "end": null,
+     "bullets": [
+      "Designed and maintained SQL services with PostgreSQL",
+      "Reduced page load and API latency by 60% using PostgreSQL and Pandas"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "University of Engineering and Technology Taxila",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job03",
+   "archetype": "half_musts",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job03-c11",
+   "headline": "Android Developer",
+   "summary": "Experienced professional in mobile.",
+   "skills": [
+    "REST APIs",
+    "Swift",
+    "Firebase",
+    "Flutter",
+    "Git"
+   ],
+   "focus": [
+    "mobile"
+   ],
+   "experience": [
+    {
+     "title": "Android Developer",
+     "company": "Systems Limited",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Automated reporting with REST APIs, saving 40 hours a month",
+      "Built Swift features for a product used by 120000 customers"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "NUST Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job03",
+   "archetype": "unrelated",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job03-c12",
+   "headline": "Marketing Associate",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Excel",
+    "Communication",
+    "Negotiation"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Marketing Associate",
+     "company": "Motive",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Automated reporting with Negotiation, saving 40 hours a month",
+      "Worked with designers and product managers to ship 12 releases using Excel"
+     ]
+    },
+    {
+     "title": "Admin Officer",
+     "company": "Systems Limited",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Automated reporting with Excel, saving 40 hours a month",
+      "Set up Negotiation monitoring and alerts for 12 services"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "COMSATS University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job03",
+   "archetype": "non_tech",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job04-c01",
+   "headline": "Data Scientist",
+   "summary": "Experienced professional in ml.",
+   "skills": [
+    "Python",
+    "PyTorch",
+    "scikit-learn",
+    "Natural Language Processing",
+    "Pandas",
+    "SQL"
+   ],
+   "focus": [
+    "ml",
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Data Scientist",
+     "company": "Folio3",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Automated reporting with Natural Language Processing, saving 25 hours a month",
+      "Migrated a legacy module to Pandas with Python tests"
+     ]
+    },
+    {
+     "title": "Machine Learning Engineer",
+     "company": "Systems Limited",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Mentored 2 junior engineers on scikit-learn and code reviews",
+      "Mentored 3 junior engineers on Pandas and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "NUST Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Faisalabad",
+   "relocate": false,
+   "jobId": "job04",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job04-c02",
+   "headline": "Data Scientist",
+   "summary": "Experienced professional in ml.",
+   "skills": [
+    "Python",
+    "PyTorch",
+    "scikit-learn",
+    "Natural Language Processing",
+    "TensorFlow",
+    "NumPy"
+   ],
+   "focus": [
+    "ml",
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Data Scientist",
+     "company": "Afiniti",
+     "start": "2025-02",
+     "end": null,
+     "bullets": [
+      "Set up PyTorch monitoring and alerts for 6 services",
+      "Worked with designers and product managers to ship 18 releases using TensorFlow"
+     ]
+    },
+    {
+     "title": "AI Engineer",
+     "company": "Afiniti",
+     "start": "2023-04",
+     "end": "2025-01",
+     "bullets": [
+      "Mentored 4 junior engineers on Natural Language Processing and code reviews",
+      "Worked with designers and product managers to ship 6 releases using TensorFlow"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "Air University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Faisalabad",
+   "relocate": false,
+   "jobId": "job04",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job04-c03",
+   "headline": "AI Engineer",
+   "summary": "Experienced professional in ml.",
+   "skills": [
+    "Python",
+    "SQL"
+   ],
+   "focus": [
+    "ml",
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "AI Engineer",
+     "company": "Jazz",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Set up scikit-learn monitoring and alerts for 12 services",
+      "Automated reporting with Python, saving 10 hours a month"
+     ]
+    },
+    {
+     "title": "Data Scientist",
+     "company": "VentureDive",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Mentored 2 junior engineers on Python and code reviews",
+      "Built Python features for a product used by 1500 customers"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "COMSATS University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Faisalabad",
+   "relocate": false,
+   "jobId": "job04",
+   "archetype": "evidence_only",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job04-c04",
+   "headline": "AI Engineer",
+   "summary": "Experienced professional in ml.",
+   "skills": [
+    "Python",
+    "PyTorch",
+    "Natural Language Processing",
+    "TensorFlow",
+    "Pandas"
+   ],
+   "focus": [
+    "ml",
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "AI Engineer",
+     "company": "NetSol Technologies",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to PyTorch with Python tests",
+      "Set up Pandas monitoring and alerts for 12 services"
+     ]
+    },
+    {
+     "title": "Machine Learning Engineer",
+     "company": "Bykea",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Worked with designers and product managers to ship 6 releases using Natural Language Processing",
+      "Reduced page load and API latency by 35% using Python and Natural Language Processing"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "LUMS",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Faisalabad",
+   "relocate": false,
+   "jobId": "job04",
+   "archetype": "one_must_missing",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job04-c05",
+   "headline": "ML Engineer",
+   "summary": "Early-career professional in ml.",
+   "skills": [
+    "Python",
+    "PyTorch",
+    "scikit-learn",
+    "TensorFlow"
+   ],
+   "focus": [
+    "ml",
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "ML Engineer",
+     "company": "Techlogix",
+     "start": "2025-11",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 60% using PyTorch and Python",
+      "Reduced page load and API latency by 20% using Python and scikit-learn"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "LUMS",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Faisalabad",
+   "relocate": false,
+   "jobId": "job04",
+   "archetype": "less_experience",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job04-c06",
+   "headline": "ML Engineer",
+   "summary": "Experienced professional in ml.",
+   "skills": [
+    "Python",
+    "PyTorch",
+    "scikit-learn",
+    "Natural Language Processing"
+   ],
+   "focus": [
+    "ml",
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "ML Engineer",
+     "company": "Techlogix",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 35% using PyTorch and Natural Language Processing",
+      "Set up Natural Language Processing monitoring and alerts for 6 services"
+     ]
+    },
+    {
+     "title": "AI Engineer",
+     "company": "Zameen.com",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Automated reporting with PyTorch, saving 25 hours a month",
+      "Mentored 2 junior engineers on Python and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Faisalabad",
+   "relocate": true,
+   "jobId": "job04",
+   "archetype": "relocate",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job04-c07",
+   "headline": "Junior Data Analyst",
+   "summary": "Experienced professional in data.",
+   "skills": [
+    "Tableau",
+    "PostgreSQL",
+    "Pandas",
+    "Excel",
+    "Apache Airflow",
+    "Python"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Junior Data Analyst",
+     "company": "Afiniti",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 60% using Python and Tableau",
+      "Automated reporting with Python, saving 10 hours a month"
+     ]
+    },
+    {
+     "title": "BI Analyst",
+     "company": "i2c Inc",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Worked with designers and product managers to ship 12 releases using PostgreSQL",
+      "Mentored 3 junior engineers on Tableau and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Faisalabad",
+   "relocate": false,
+   "jobId": "job04",
+   "archetype": "adjacent",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job04-c08",
+   "headline": "Fresh graduate (Computer Science)",
+   "summary": "Early-career professional in ml.",
+   "skills": [
+    "Python",
+    "PyTorch",
+    "TensorFlow"
+   ],
+   "focus": [
+    "ml",
+    "data"
+   ],
+   "experience": [],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "GIKI",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Faisalabad",
+   "relocate": false,
+   "jobId": "job04",
+   "archetype": "junior",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job04-c09",
+   "headline": "Admin Officer",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Python",
+    "PyTorch",
+    "scikit-learn",
+    "Natural Language Processing",
+    "Docker"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Admin Officer",
+     "company": "Zameen.com",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Mentored 3 junior engineers on Communication and code reviews",
+      "Automated reporting with Excel, saving 10 hours a month"
+     ]
+    },
+    {
+     "title": "Marketing Associate",
+     "company": "Jazz",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Migrated a legacy module to Excel with Communication tests",
+      "Worked with designers and product managers to ship 18 releases using Communication"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "NUST Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Faisalabad",
+   "relocate": false,
+   "jobId": "job04",
+   "archetype": "stuffer",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job04-c10",
+   "headline": "AI Engineer",
+   "summary": "Experienced professional in ml.",
+   "skills": [
+    "Python",
+    "TensorFlow",
+    "Pandas"
+   ],
+   "focus": [
+    "ml",
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "AI Engineer",
+     "company": "VentureDive",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Designed and maintained Pandas services with TensorFlow",
+      "Automated reporting with Pandas, saving 40 hours a month"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "NED University Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Faisalabad",
+   "relocate": false,
+   "jobId": "job04",
+   "archetype": "half_musts",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job04-c11",
+   "headline": "SQA Engineer",
+   "summary": "Experienced professional in qa.",
+   "skills": [
+    "Selenium",
+    "Cypress",
+    "Postman",
+    "Java",
+    "Jira"
+   ],
+   "focus": [
+    "testing"
+   ],
+   "experience": [
+    {
+     "title": "SQA Engineer",
+     "company": "Confiz",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Set up Cypress monitoring and alerts for 6 services",
+      "Designed and maintained Selenium services with Cypress"
+     ]
+    },
+    {
+     "title": "SDET",
+     "company": "Tkxel",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Automated reporting with Jira, saving 25 hours a month",
+      "Designed and maintained Jira services with Cypress"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Faisalabad",
+   "relocate": false,
+   "jobId": "job04",
+   "archetype": "unrelated",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job04-c12",
+   "headline": "Admin Officer",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Excel",
+    "Communication",
+    "Negotiation"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Admin Officer",
+     "company": "VentureDive",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Automated reporting with Negotiation, saving 10 hours a month",
+      "Designed and maintained Communication services with Negotiation"
+     ]
+    },
+    {
+     "title": "Marketing Associate",
+     "company": "Contour Software",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Built Negotiation features for a product used by 300 customers",
+      "Worked with designers and product managers to ship 6 releases using Negotiation"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "GIKI",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Faisalabad",
+   "relocate": false,
+   "jobId": "job04",
+   "archetype": "non_tech",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job05-c01",
+   "headline": "Flutter Developer",
+   "summary": "Experienced professional in mobile.",
+   "skills": [
+    "Flutter",
+    "Dart",
+    "Firebase",
+    "Swift",
+    "Git",
+    "REST APIs"
+   ],
+   "focus": [
+    "mobile"
+   ],
+   "experience": [
+    {
+     "title": "Flutter Developer",
+     "company": "Jazz",
+     "start": "2025-08",
+     "end": null,
+     "bullets": [
+      "Designed and maintained Swift services with REST APIs",
+      "Built Git features for a product used by 25000 customers"
+     ]
+    },
+    {
+     "title": "Android Developer",
+     "company": "VentureDive",
+     "start": "2024-04",
+     "end": "2025-07",
+     "bullets": [
+      "Designed and maintained Flutter services with Swift",
+      "Set up Swift monitoring and alerts for 6 services"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job05",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job05-c02",
+   "headline": "Mobile Engineer",
+   "summary": "Experienced professional in mobile.",
+   "skills": [
+    "Flutter",
+    "Dart",
+    "Firebase",
+    "Swift",
+    "Git",
+    "REST APIs"
+   ],
+   "focus": [
+    "mobile"
+   ],
+   "experience": [
+    {
+     "title": "Mobile Engineer",
+     "company": "Motive",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Designed and maintained Dart services with Git",
+      "Worked with designers and product managers to ship 6 releases using REST APIs"
+     ]
+    },
+    {
+     "title": "Mobile App Developer",
+     "company": "Xgrid",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Set up REST APIs monitoring and alerts for 18 services",
+      "Automated reporting with REST APIs, saving 40 hours a month"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "COMSATS University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job05",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job05-c03",
+   "headline": "Android Developer",
+   "summary": "Experienced professional in mobile.",
+   "skills": [
+    "Flutter",
+    "Git"
+   ],
+   "focus": [
+    "mobile"
+   ],
+   "experience": [
+    {
+     "title": "Android Developer",
+     "company": "i2c Inc",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Built Dart features for a product used by 25000 customers",
+      "Set up Flutter monitoring and alerts for 12 services"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "NED University Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job05",
+   "archetype": "evidence_only",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job05-c04",
+   "headline": "Flutter Developer",
+   "summary": "Experienced professional in mobile.",
+   "skills": [
+    "Flutter",
+    "Dart",
+    "Kotlin",
+    "REST APIs",
+    "Git"
+   ],
+   "focus": [
+    "mobile"
+   ],
+   "experience": [
+    {
+     "title": "Flutter Developer",
+     "company": "Techlogix",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 18 releases using REST APIs",
+      "Mentored 2 junior engineers on Kotlin and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job05",
+   "archetype": "one_must_missing",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job05-c05",
+   "headline": "Android Developer",
+   "summary": "Early-career professional in mobile.",
+   "skills": [
+    "Flutter",
+    "Dart",
+    "Firebase",
+    "REST APIs"
+   ],
+   "focus": [
+    "mobile"
+   ],
+   "experience": [
+    {
+     "title": "Android Developer",
+     "company": "Confiz",
+     "start": "2026-05",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 12 releases using Dart",
+      "Designed and maintained Flutter services with Firebase"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "GIKI",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job05",
+   "archetype": "less_experience",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job05-c06",
+   "headline": "Mobile Engineer",
+   "summary": "Experienced professional in mobile.",
+   "skills": [
+    "Flutter",
+    "Dart",
+    "Firebase",
+    "Kotlin"
+   ],
+   "focus": [
+    "mobile"
+   ],
+   "experience": [
+    {
+     "title": "Mobile Engineer",
+     "company": "VentureDive",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Mentored 2 junior engineers on Flutter and code reviews",
+      "Built Dart features for a product used by 1500 customers"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "Air University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": true,
+   "jobId": "job05",
+   "archetype": "relocate",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job05-c07",
+   "headline": "UI Engineer",
+   "summary": "Experienced professional in frontend.",
+   "skills": [
+    "Jest",
+    "HTML",
+    "React",
+    "JavaScript",
+    "Tailwind CSS",
+    "Flutter"
+   ],
+   "focus": [
+    "frontend",
+    "web"
+   ],
+   "experience": [
+    {
+     "title": "UI Engineer",
+     "company": "Arbisoft",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Built React features for a product used by 1500 customers",
+      "Automated reporting with React, saving 40 hours a month"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "NUST Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job05",
+   "archetype": "adjacent",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job05-c08",
+   "headline": "Fresh graduate (Software Engineering)",
+   "summary": "Early-career professional in mobile.",
+   "skills": [
+    "Flutter",
+    "Dart",
+    "REST APIs"
+   ],
+   "focus": [
+    "mobile"
+   ],
+   "experience": [],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "University of Engineering and Technology Taxila",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job05",
+   "archetype": "junior",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job05-c09",
+   "headline": "Admin Officer",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Flutter",
+    "Dart",
+    "Firebase",
+    "Kotlin",
+    "Swift"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Admin Officer",
+     "company": "Tkxel",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 35% using Excel and Communication",
+      "Built Excel features for a product used by 300 customers"
+     ]
+    },
+    {
+     "title": "Admin Officer",
+     "company": "Afiniti",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Built Communication features for a product used by 300 customers",
+      "Migrated a legacy module to Excel with Communication tests"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "University of Engineering and Technology Taxila",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job05",
+   "archetype": "stuffer",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job05-c10",
+   "headline": "Mobile Engineer",
+   "summary": "Early-career professional in mobile.",
+   "skills": [
+    "Flutter",
+    "REST APIs",
+    "Git"
+   ],
+   "focus": [
+    "mobile"
+   ],
+   "experience": [
+    {
+     "title": "Mobile Engineer",
+     "company": "i2c Inc",
+     "start": "2025-11",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 35% using Git and REST APIs",
+      "Automated reporting with REST APIs, saving 40 hours a month"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "Air University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job05",
+   "archetype": "half_musts",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job05-c11",
+   "headline": "Data Analyst",
+   "summary": "Experienced professional in data.",
+   "skills": [
+    "Python",
+    "Tableau",
+    "PostgreSQL",
+    "Pandas",
+    "SQL"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Data Analyst",
+     "company": "Confiz",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Automated reporting with PostgreSQL, saving 25 hours a month",
+      "Reduced page load and API latency by 20% using SQL and Pandas"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "NED University Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job05",
+   "archetype": "unrelated",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job05-c12",
+   "headline": "Marketing Associate",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Excel",
+    "Communication",
+    "Negotiation"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Marketing Associate",
+     "company": "Emumba",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 35% using Excel and Communication",
+      "Mentored 2 junior engineers on Communication and code reviews"
+     ]
+    },
+    {
+     "title": "Marketing Associate",
+     "company": "Jazz",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Worked with designers and product managers to ship 12 releases using Communication",
+      "Mentored 4 junior engineers on Communication and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "LUMS",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job05",
+   "archetype": "non_tech",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job06-c01",
+   "headline": "Cloud Engineer",
+   "summary": "Experienced professional in devops.",
+   "skills": [
+    "Kubernetes",
+    "Docker",
+    "AWS",
+    "Terraform",
+    "Jenkins",
+    "CI/CD",
+    "Linux"
+   ],
+   "focus": [
+    "devops",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Cloud Engineer",
+     "company": "Xgrid",
+     "start": "2025-02",
+     "end": null,
+     "bullets": [
+      "Designed and maintained Docker services with Kubernetes",
+      "Mentored 3 junior engineers on Docker and code reviews"
+     ]
+    },
+    {
+     "title": "Platform Engineer",
+     "company": "Folio3",
+     "start": "2023-04",
+     "end": "2025-01",
+     "bullets": [
+      "Mentored 3 junior engineers on Linux and code reviews",
+      "Mentored 4 junior engineers on Kubernetes and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Engineering",
+     "school": "UET Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job06",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job06-c02",
+   "headline": "Site Reliability Engineer",
+   "summary": "Experienced professional in devops.",
+   "skills": [
+    "Kubernetes",
+    "Docker",
+    "AWS",
+    "Terraform",
+    "Prometheus",
+    "CI/CD",
+    "Python"
+   ],
+   "focus": [
+    "devops",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Site Reliability Engineer",
+     "company": "Emumba",
+     "start": "2024-08",
+     "end": null,
+     "bullets": [
+      "Set up Prometheus monitoring and alerts for 6 services",
+      "Designed and maintained Terraform services with AWS"
+     ]
+    },
+    {
+     "title": "DevOps Engineer",
+     "company": "10Pearls",
+     "start": "2022-04",
+     "end": "2024-07",
+     "bullets": [
+      "Reduced page load and API latency by 35% using CI/CD and AWS",
+      "Migrated a legacy module to Kubernetes with Prometheus tests"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Engineering",
+     "school": "NED University Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job06",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job06-c03",
+   "headline": "DevOps Engineer",
+   "summary": "Experienced professional in devops.",
+   "skills": [
+    "Kubernetes",
+    "CI/CD"
+   ],
+   "focus": [
+    "devops",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "DevOps Engineer",
+     "company": "Confiz",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Automated reporting with AWS, saving 40 hours a month",
+      "Reduced page load and API latency by 20% using Terraform and Kubernetes"
+     ]
+    },
+    {
+     "title": "Site Reliability Engineer",
+     "company": "Tkxel",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Set up Docker monitoring and alerts for 12 services",
+      "Set up Kubernetes monitoring and alerts for 6 services"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Engineering",
+     "school": "University of Engineering and Technology Taxila",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job06",
+   "archetype": "evidence_only",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job06-c04",
+   "headline": "Site Reliability Engineer",
+   "summary": "Experienced professional in devops.",
+   "skills": [
+    "Kubernetes",
+    "Docker",
+    "AWS",
+    "Prometheus",
+    "Linux",
+    "CI/CD"
+   ],
+   "focus": [
+    "devops",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Site Reliability Engineer",
+     "company": "Systems Limited",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 18 releases using Prometheus",
+      "Automated reporting with Linux, saving 40 hours a month"
+     ]
+    },
+    {
+     "title": "Site Reliability Engineer",
+     "company": "Arbisoft",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Mentored 4 junior engineers on Linux and code reviews",
+      "Worked with designers and product managers to ship 6 releases using Docker"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Engineering",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job06",
+   "archetype": "one_must_missing",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job06-c05",
+   "headline": "Site Reliability Engineer",
+   "summary": "Experienced professional in devops.",
+   "skills": [
+    "Kubernetes",
+    "Docker",
+    "AWS",
+    "Terraform",
+    "Linux"
+   ],
+   "focus": [
+    "devops",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Site Reliability Engineer",
+     "company": "NetSol Technologies",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 18 releases using AWS",
+      "Migrated a legacy module to Kubernetes with Linux tests"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Engineering",
+     "school": "NED University Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job06",
+   "archetype": "less_experience",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job06-c06",
+   "headline": "Cloud Engineer",
+   "summary": "Experienced professional in devops.",
+   "skills": [
+    "Kubernetes",
+    "Docker",
+    "AWS",
+    "Terraform",
+    "Prometheus"
+   ],
+   "focus": [
+    "devops",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Cloud Engineer",
+     "company": "i2c Inc",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to Terraform with Kubernetes tests",
+      "Worked with designers and product managers to ship 12 releases using Kubernetes"
+     ]
+    },
+    {
+     "title": "Site Reliability Engineer",
+     "company": "i2c Inc",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Designed and maintained Terraform services with Docker",
+      "Worked with designers and product managers to ship 6 releases using Docker"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Engineering",
+     "school": "LUMS",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": true,
+   "jobId": "job06",
+   "archetype": "relocate",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job06-c07",
+   "headline": "Backend Engineer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "Jest",
+    "Git",
+    "GraphQL",
+    "Express.js",
+    "Node.js",
+    "Kubernetes"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Backend Engineer",
+     "company": "i2c Inc",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 60% using Jest and Node.js",
+      "Built Git features for a product used by 120000 customers"
+     ]
+    },
+    {
+     "title": "Software Engineer",
+     "company": "Systems Limited",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Set up Git monitoring and alerts for 6 services",
+      "Mentored 4 junior engineers on Express.js and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "UET Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job06",
+   "archetype": "adjacent",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job06-c08",
+   "headline": "Fresh graduate (Computer Engineering)",
+   "summary": "Early-career professional in devops.",
+   "skills": [
+    "Kubernetes",
+    "Docker",
+    "Linux"
+   ],
+   "focus": [
+    "devops",
+    "cloud"
+   ],
+   "experience": [],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Engineering",
+     "school": "NED University Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job06",
+   "archetype": "junior",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job06-c09",
+   "headline": "Marketing Associate",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Kubernetes",
+    "Docker",
+    "AWS",
+    "Terraform",
+    "Prometheus",
+    "Jenkins"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Marketing Associate",
+     "company": "VentureDive",
+     "start": "2024-05",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 35% using Excel and Communication",
+      "Set up Communication monitoring and alerts for 18 services"
+     ]
+    },
+    {
+     "title": "Admin Officer",
+     "company": "Tkxel",
+     "start": "2021-10",
+     "end": "2024-04",
+     "bullets": [
+      "Migrated a legacy module to Excel with Communication tests",
+      "Migrated a legacy module to Communication with Excel tests"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "COMSATS University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job06",
+   "archetype": "stuffer",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job06-c10",
+   "headline": "Platform Engineer",
+   "summary": "Experienced professional in devops.",
+   "skills": [
+    "Kubernetes",
+    "Linux",
+    "CI/CD"
+   ],
+   "focus": [
+    "devops",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Platform Engineer",
+     "company": "Zameen.com",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Set up CI/CD monitoring and alerts for 6 services",
+      "Designed and maintained Kubernetes services with CI/CD"
+     ]
+    },
+    {
+     "title": "Site Reliability Engineer",
+     "company": "NetSol Technologies",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Migrated a legacy module to Kubernetes with CI/CD tests",
+      "Worked with designers and product managers to ship 12 releases using Linux"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Engineering",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job06",
+   "archetype": "half_musts",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job06-c11",
+   "headline": "React Developer",
+   "summary": "Experienced professional in frontend.",
+   "skills": [
+    "Redux",
+    "React",
+    "Figma",
+    "CSS",
+    "HTML"
+   ],
+   "focus": [
+    "frontend",
+    "web"
+   ],
+   "experience": [
+    {
+     "title": "React Developer",
+     "company": "Zameen.com",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to HTML with CSS tests",
+      "Mentored 4 junior engineers on React and code reviews"
+     ]
+    },
+    {
+     "title": "Frontend Developer",
+     "company": "Systems Limited",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Migrated a legacy module to Figma with CSS tests",
+      "Worked with designers and product managers to ship 12 releases using Figma"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "University of Engineering and Technology Taxila",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job06",
+   "archetype": "unrelated",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job06-c12",
+   "headline": "Marketing Associate",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Excel",
+    "Communication",
+    "Negotiation"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Marketing Associate",
+     "company": "Xgrid",
+     "start": "2024-05",
+     "end": null,
+     "bullets": [
+      "Automated reporting with Excel, saving 10 hours a month",
+      "Worked with designers and product managers to ship 6 releases using Negotiation"
+     ]
+    },
+    {
+     "title": "Admin Officer",
+     "company": "Folio3",
+     "start": "2021-10",
+     "end": "2024-04",
+     "bullets": [
+      "Automated reporting with Excel, saving 40 hours a month",
+      "Reduced page load and API latency by 35% using Excel and Negotiation"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Islamabad",
+   "relocate": false,
+   "jobId": "job06",
+   "archetype": "non_tech",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job07-c01",
+   "headline": "SQA Engineer",
+   "summary": "Experienced professional in qa.",
+   "skills": [
+    "Selenium",
+    "Java",
+    "Postman",
+    "Cypress",
+    "Python",
+    "Test Automation"
+   ],
+   "focus": [
+    "testing"
+   ],
+   "experience": [
+    {
+     "title": "SQA Engineer",
+     "company": "Afiniti",
+     "start": "2025-02",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 20% using Java and Selenium",
+      "Reduced page load and API latency by 20% using Java and Selenium"
+     ]
+    },
+    {
+     "title": "SQA Engineer",
+     "company": "Securiti",
+     "start": "2023-04",
+     "end": "2025-01",
+     "bullets": [
+      "Worked with designers and product managers to ship 18 releases using Cypress",
+      "Worked with designers and product managers to ship 12 releases using Postman"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "NED University Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job07",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job07-c02",
+   "headline": "Test Engineer",
+   "summary": "Experienced professional in qa.",
+   "skills": [
+    "Selenium",
+    "Java",
+    "Postman",
+    "Jira",
+    "SQL",
+    "Python"
+   ],
+   "focus": [
+    "testing"
+   ],
+   "experience": [
+    {
+     "title": "Test Engineer",
+     "company": "Motive",
+     "start": "2025-02",
+     "end": null,
+     "bullets": [
+      "Designed and maintained Java services with SQL",
+      "Automated reporting with Selenium, saving 25 hours a month"
+     ]
+    },
+    {
+     "title": "SDET",
+     "company": "i2c Inc",
+     "start": "2023-04",
+     "end": "2025-01",
+     "bullets": [
+      "Built Jira features for a product used by 25000 customers",
+      "Built Java features for a product used by 300 customers"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "LUMS",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job07",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job07-c03",
+   "headline": "SDET",
+   "summary": "Experienced professional in qa.",
+   "skills": [
+    "Selenium",
+    "SQL"
+   ],
+   "focus": [
+    "testing"
+   ],
+   "experience": [
+    {
+     "title": "SDET",
+     "company": "Systems Limited",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 18 releases using Postman",
+      "Worked with designers and product managers to ship 12 releases using Selenium"
+     ]
+    },
+    {
+     "title": "QA Automation Engineer",
+     "company": "VentureDive",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Reduced page load and API latency by 60% using Postman and Java",
+      "Reduced page load and API latency by 20% using Java and Postman"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "NED University Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job07",
+   "archetype": "evidence_only",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job07-c04",
+   "headline": "SQA Engineer",
+   "summary": "Experienced professional in qa.",
+   "skills": [
+    "Selenium",
+    "Java",
+    "Cypress",
+    "Python",
+    "SQL"
+   ],
+   "focus": [
+    "testing"
+   ],
+   "experience": [
+    {
+     "title": "SQA Engineer",
+     "company": "Jazz",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 60% using Cypress and SQL",
+      "Mentored 4 junior engineers on Selenium and code reviews"
+     ]
+    },
+    {
+     "title": "SDET",
+     "company": "VentureDive",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Automated reporting with SQL, saving 10 hours a month",
+      "Worked with designers and product managers to ship 6 releases using Java"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "UET Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job07",
+   "archetype": "one_must_missing",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job07-c05",
+   "headline": "Test Engineer",
+   "summary": "Early-career professional in qa.",
+   "skills": [
+    "Selenium",
+    "Java",
+    "Postman",
+    "Python"
+   ],
+   "focus": [
+    "testing"
+   ],
+   "experience": [
+    {
+     "title": "Test Engineer",
+     "company": "Systems Limited",
+     "start": "2025-11",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to Selenium with Python tests",
+      "Migrated a legacy module to Postman with Selenium tests"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job07",
+   "archetype": "less_experience",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job07-c06",
+   "headline": "SDET",
+   "summary": "Experienced professional in qa.",
+   "skills": [
+    "Selenium",
+    "Java",
+    "Postman",
+    "Cypress"
+   ],
+   "focus": [
+    "testing"
+   ],
+   "experience": [
+    {
+     "title": "SDET",
+     "company": "Bykea",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Mentored 2 junior engineers on Postman and code reviews",
+      "Worked with designers and product managers to ship 6 releases using Selenium"
+     ]
+    },
+    {
+     "title": "SQA Engineer",
+     "company": "Emumba",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Automated reporting with Selenium, saving 10 hours a month",
+      "Designed and maintained Cypress services with Selenium"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "NUST Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": true,
+   "jobId": "job07",
+   "archetype": "relocate",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job07-c07",
+   "headline": "Associate Software Engineer",
+   "summary": "Experienced professional in java.",
+   "skills": [
+    "Microservices",
+    "Apache Kafka",
+    "Git",
+    "MySQL",
+    "Java",
+    "Selenium"
+   ],
+   "focus": [
+    "backend",
+    "apis"
+   ],
+   "experience": [
+    {
+     "title": "Associate Software Engineer",
+     "company": "i2c Inc",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 20% using Selenium and Java",
+      "Worked with designers and product managers to ship 6 releases using Selenium"
+     ]
+    },
+    {
+     "title": "Java Developer",
+     "company": "Confiz",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Worked with designers and product managers to ship 18 releases using MySQL",
+      "Worked with designers and product managers to ship 12 releases using Git"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "NED University Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job07",
+   "archetype": "adjacent",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job07-c08",
+   "headline": "Fresh graduate (Software Engineering)",
+   "summary": "Early-career professional in qa.",
+   "skills": [
+    "Selenium",
+    "Java",
+    "Python"
+   ],
+   "focus": [
+    "testing"
+   ],
+   "experience": [],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "NED University Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job07",
+   "archetype": "junior",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job07-c09",
+   "headline": "Admin Officer",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Selenium",
+    "Java",
+    "Postman",
+    "Cypress",
+    "Jira"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Admin Officer",
+     "company": "Tkxel",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 12 releases using Excel",
+      "Designed and maintained Excel services with Communication"
+     ]
+    },
+    {
+     "title": "Customer Support Officer",
+     "company": "Afiniti",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Mentored 2 junior engineers on Excel and code reviews",
+      "Built Communication features for a product used by 120000 customers"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "COMSATS University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job07",
+   "archetype": "stuffer",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job07-c10",
+   "headline": "SDET",
+   "summary": "Experienced professional in qa.",
+   "skills": [
+    "Selenium",
+    "Python",
+    "SQL"
+   ],
+   "focus": [
+    "testing"
+   ],
+   "experience": [
+    {
+     "title": "SDET",
+     "company": "Systems Limited",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 12 releases using SQL",
+      "Migrated a legacy module to Selenium with SQL tests"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "COMSATS University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job07",
+   "archetype": "half_musts",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job07-c11",
+   "headline": "Machine Learning Engineer",
+   "summary": "Experienced professional in ml.",
+   "skills": [
+    "TensorFlow",
+    "scikit-learn",
+    "NumPy",
+    "Natural Language Processing",
+    "Pandas"
+   ],
+   "focus": [
+    "ml",
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Machine Learning Engineer",
+     "company": "Emumba",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to Natural Language Processing with NumPy tests",
+      "Worked with designers and product managers to ship 18 releases using Natural Language Processing"
+     ]
+    },
+    {
+     "title": "Machine Learning Engineer",
+     "company": "Motive",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Worked with designers and product managers to ship 18 releases using NumPy",
+      "Built TensorFlow features for a product used by 1500 customers"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "UET Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job07",
+   "archetype": "unrelated",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job07-c12",
+   "headline": "Admin Officer",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Excel",
+    "Communication",
+    "Negotiation"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Admin Officer",
+     "company": "Motive",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to Negotiation with Communication tests",
+      "Reduced page load and API latency by 20% using Excel and Negotiation"
+     ]
+    },
+    {
+     "title": "Customer Support Officer",
+     "company": "Arbisoft",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Mentored 4 junior engineers on Communication and code reviews",
+      "Set up Negotiation monitoring and alerts for 12 services"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "Air University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job07",
+   "archetype": "non_tech",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job08-c01",
+   "headline": "Java Developer",
+   "summary": "Experienced professional in java.",
+   "skills": [
+    "Java",
+    "Spring Boot",
+    "MySQL",
+    "Apache Kafka",
+    "Hibernate",
+    "Docker"
+   ],
+   "focus": [
+    "backend",
+    "apis"
+   ],
+   "experience": [
+    {
+     "title": "Java Developer",
+     "company": "Zameen.com",
+     "start": "2024-05",
+     "end": null,
+     "bullets": [
+      "Set up Apache Kafka monitoring and alerts for 18 services",
+      "Worked with designers and product managers to ship 12 releases using Spring Boot"
+     ]
+    },
+    {
+     "title": "Software Engineer",
+     "company": "Securiti",
+     "start": "2021-10",
+     "end": "2024-04",
+     "bullets": [
+      "Worked with designers and product managers to ship 18 releases using Spring Boot",
+      "Mentored 2 junior engineers on Hibernate and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "NED University Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job08",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job08-c02",
+   "headline": "Associate Software Engineer",
+   "summary": "Experienced professional in java.",
+   "skills": [
+    "Java",
+    "Spring Boot",
+    "MySQL",
+    "Apache Kafka",
+    "Hibernate",
+    "Git"
+   ],
+   "focus": [
+    "backend",
+    "apis"
+   ],
+   "experience": [
+    {
+     "title": "Associate Software Engineer",
+     "company": "Jazz",
+     "start": "2025-02",
+     "end": null,
+     "bullets": [
+      "Automated reporting with MySQL, saving 25 hours a month",
+      "Automated reporting with Spring Boot, saving 10 hours a month"
+     ]
+    },
+    {
+     "title": "Associate Software Engineer",
+     "company": "Arbisoft",
+     "start": "2023-04",
+     "end": "2025-01",
+     "bullets": [
+      "Reduced page load and API latency by 60% using Hibernate and Git",
+      "Designed and maintained Apache Kafka services with Hibernate"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "University of Engineering and Technology Taxila",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job08",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job08-c03",
+   "headline": "Backend Engineer (Java)",
+   "summary": "Experienced professional in java.",
+   "skills": [
+    "Java",
+    "Hibernate"
+   ],
+   "focus": [
+    "backend",
+    "apis"
+   ],
+   "experience": [
+    {
+     "title": "Backend Engineer (Java)",
+     "company": "Techlogix",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Designed and maintained Java services with Spring Boot",
+      "Mentored 2 junior engineers on MySQL and code reviews"
+     ]
+    },
+    {
+     "title": "Backend Engineer (Java)",
+     "company": "VentureDive",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Set up Java monitoring and alerts for 6 services",
+      "Worked with designers and product managers to ship 6 releases using Spring Boot"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "Air University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job08",
+   "archetype": "evidence_only",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job08-c04",
+   "headline": "Java Developer",
+   "summary": "Experienced professional in java.",
+   "skills": [
+    "Java",
+    "Spring Boot",
+    "Apache Kafka",
+    "Hibernate",
+    "Docker"
+   ],
+   "focus": [
+    "backend",
+    "apis"
+   ],
+   "experience": [
+    {
+     "title": "Java Developer",
+     "company": "Tkxel",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Automated reporting with Spring Boot, saving 40 hours a month",
+      "Worked with designers and product managers to ship 6 releases using Spring Boot"
+     ]
+    },
+    {
+     "title": "Java Developer",
+     "company": "Devsinc",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Worked with designers and product managers to ship 18 releases using Docker",
+      "Worked with designers and product managers to ship 18 releases using Hibernate"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "COMSATS University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job08",
+   "archetype": "one_must_missing",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job08-c05",
+   "headline": "Associate Software Engineer",
+   "summary": "Experienced professional in java.",
+   "skills": [
+    "Java",
+    "Spring Boot",
+    "MySQL",
+    "Hibernate"
+   ],
+   "focus": [
+    "backend",
+    "apis"
+   ],
+   "experience": [
+    {
+     "title": "Associate Software Engineer",
+     "company": "Bykea",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Mentored 4 junior engineers on Java and code reviews",
+      "Set up Hibernate monitoring and alerts for 6 services"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job08",
+   "archetype": "less_experience",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job08-c06",
+   "headline": "Java Developer",
+   "summary": "Experienced professional in java.",
+   "skills": [
+    "Java",
+    "Spring Boot",
+    "MySQL",
+    "Apache Kafka"
+   ],
+   "focus": [
+    "backend",
+    "apis"
+   ],
+   "experience": [
+    {
+     "title": "Java Developer",
+     "company": "Emumba",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 35% using Spring Boot and Apache Kafka",
+      "Worked with designers and product managers to ship 12 releases using MySQL"
+     ]
+    },
+    {
+     "title": "Java Developer",
+     "company": "NetSol Technologies",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Automated reporting with Java, saving 25 hours a month",
+      "Mentored 3 junior engineers on Java and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "COMSATS University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": true,
+   "jobId": "job08",
+   "archetype": "relocate",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job08-c07",
+   "headline": "Node.js Developer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "MongoDB",
+    "Git",
+    "TypeScript",
+    "Express.js",
+    "GraphQL",
+    "Java"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Node.js Developer",
+     "company": "Confiz",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to Java with Git tests",
+      "Designed and maintained GraphQL services with TypeScript"
+     ]
+    },
+    {
+     "title": "Backend Developer",
+     "company": "Confiz",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Built GraphQL features for a product used by 120000 customers",
+      "Designed and maintained MongoDB services with Git"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job08",
+   "archetype": "adjacent",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job08-c08",
+   "headline": "Fresh graduate (Computer Science)",
+   "summary": "Early-career professional in java.",
+   "skills": [
+    "Java",
+    "Spring Boot",
+    "Hibernate"
+   ],
+   "focus": [
+    "backend",
+    "apis"
+   ],
+   "experience": [],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "NUST Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job08",
+   "archetype": "junior",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job08-c09",
+   "headline": "Customer Support Officer",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Java",
+    "Spring Boot",
+    "MySQL",
+    "Apache Kafka",
+    "Microservices"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Customer Support Officer",
+     "company": "Jazz",
+     "start": "2024-05",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to Communication with Excel tests",
+      "Worked with designers and product managers to ship 6 releases using Excel"
+     ]
+    },
+    {
+     "title": "Customer Support Officer",
+     "company": "VentureDive",
+     "start": "2021-10",
+     "end": "2024-04",
+     "bullets": [
+      "Automated reporting with Excel, saving 40 hours a month",
+      "Set up Communication monitoring and alerts for 18 services"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job08",
+   "archetype": "stuffer",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job08-c10",
+   "headline": "Backend Engineer (Java)",
+   "summary": "Experienced professional in java.",
+   "skills": [
+    "Java",
+    "Hibernate",
+    "Docker"
+   ],
+   "focus": [
+    "backend",
+    "apis"
+   ],
+   "experience": [
+    {
+     "title": "Backend Engineer (Java)",
+     "company": "i2c Inc",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 12 releases using Docker",
+      "Reduced page load and API latency by 60% using Docker and Java"
+     ]
+    },
+    {
+     "title": "Software Engineer",
+     "company": "NetSol Technologies",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Reduced page load and API latency by 60% using Docker and Java",
+      "Migrated a legacy module to Hibernate with Docker tests"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "University of Engineering and Technology Taxila",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job08",
+   "archetype": "half_musts",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job08-c11",
+   "headline": "React Developer",
+   "summary": "Experienced professional in frontend.",
+   "skills": [
+    "JavaScript",
+    "Jest",
+    "TypeScript",
+    "Git",
+    "React"
+   ],
+   "focus": [
+    "frontend",
+    "web"
+   ],
+   "experience": [
+    {
+     "title": "React Developer",
+     "company": "Jazz",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to JavaScript with Git tests",
+      "Worked with designers and product managers to ship 18 releases using JavaScript"
+     ]
+    },
+    {
+     "title": "UI Engineer",
+     "company": "10Pearls",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Migrated a legacy module to React with Git tests",
+      "Worked with designers and product managers to ship 6 releases using Jest"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "Air University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job08",
+   "archetype": "unrelated",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job08-c12",
+   "headline": "Marketing Associate",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Excel",
+    "Communication",
+    "Negotiation"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Marketing Associate",
+     "company": "VentureDive",
+     "start": "2024-05",
+     "end": null,
+     "bullets": [
+      "Set up Excel monitoring and alerts for 18 services",
+      "Migrated a legacy module to Communication with Negotiation tests"
+     ]
+    },
+    {
+     "title": "Customer Support Officer",
+     "company": "Arbisoft",
+     "start": "2021-10",
+     "end": "2024-04",
+     "bullets": [
+      "Mentored 3 junior engineers on Negotiation and code reviews",
+      "Set up Excel monitoring and alerts for 12 services"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "UET Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": false,
+   "jobId": "job08",
+   "archetype": "non_tech",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job09-c01",
+   "headline": "BI Analyst",
+   "summary": "Experienced professional in data.",
+   "skills": [
+    "Python",
+    "SQL",
+    "Apache Airflow",
+    "PostgreSQL",
+    "Excel",
+    "Power BI"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "BI Analyst",
+     "company": "Arbisoft",
+     "start": "2025-02",
+     "end": null,
+     "bullets": [
+      "Automated reporting with PostgreSQL, saving 25 hours a month",
+      "Designed and maintained Excel services with Power BI"
+     ]
+    },
+    {
+     "title": "Business Intelligence Developer",
+     "company": "Devsinc",
+     "start": "2023-04",
+     "end": "2025-01",
+     "bullets": [
+      "Set up Excel monitoring and alerts for 6 services",
+      "Migrated a legacy module to PostgreSQL with Python tests"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Multan",
+   "relocate": false,
+   "jobId": "job09",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job09-c02",
+   "headline": "Business Intelligence Developer",
+   "summary": "Experienced professional in data.",
+   "skills": [
+    "Python",
+    "SQL",
+    "Apache Airflow",
+    "PostgreSQL",
+    "Tableau",
+    "Power BI"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Business Intelligence Developer",
+     "company": "Zameen.com",
+     "start": "2025-02",
+     "end": null,
+     "bullets": [
+      "Built Power BI features for a product used by 300 customers",
+      "Migrated a legacy module to PostgreSQL with Python tests"
+     ]
+    },
+    {
+     "title": "Business Intelligence Developer",
+     "company": "Xgrid",
+     "start": "2023-04",
+     "end": "2025-01",
+     "bullets": [
+      "Mentored 3 junior engineers on Power BI and code reviews",
+      "Mentored 3 junior engineers on Power BI and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Multan",
+   "relocate": false,
+   "jobId": "job09",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job09-c03",
+   "headline": "Business Intelligence Developer",
+   "summary": "Experienced professional in data.",
+   "skills": [
+    "Python",
+    "Pandas"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Business Intelligence Developer",
+     "company": "Contour Software",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to Apache Airflow with SQL tests",
+      "Migrated a legacy module to Apache Airflow with SQL tests"
+     ]
+    },
+    {
+     "title": "Junior Data Analyst",
+     "company": "Arbisoft",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Migrated a legacy module to Apache Airflow with SQL tests",
+      "Set up Python monitoring and alerts for 12 services"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "Air University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Multan",
+   "relocate": false,
+   "jobId": "job09",
+   "archetype": "evidence_only",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job09-c04",
+   "headline": "Data Analyst",
+   "summary": "Experienced professional in data.",
+   "skills": [
+    "Python",
+    "SQL",
+    "PostgreSQL",
+    "Power BI",
+    "Tableau"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Data Analyst",
+     "company": "Bykea",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Reduced page load and API latency by 60% using Tableau and Power BI",
+      "Mentored 3 junior engineers on SQL and code reviews"
+     ]
+    },
+    {
+     "title": "Junior Data Analyst",
+     "company": "Devsinc",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Mentored 3 junior engineers on Power BI and code reviews",
+      "Designed and maintained Tableau services with Power BI"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "NED University Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Multan",
+   "relocate": false,
+   "jobId": "job09",
+   "archetype": "one_must_missing",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job09-c05",
+   "headline": "Data Analyst",
+   "summary": "Early-career professional in data.",
+   "skills": [
+    "Python",
+    "SQL",
+    "Apache Airflow",
+    "Power BI"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Data Analyst",
+     "company": "Bykea",
+     "start": "2025-11",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 12 releases using Python",
+      "Migrated a legacy module to Apache Airflow with SQL tests"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Multan",
+   "relocate": false,
+   "jobId": "job09",
+   "archetype": "less_experience",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job09-c06",
+   "headline": "Business Intelligence Developer",
+   "summary": "Experienced professional in data.",
+   "skills": [
+    "Python",
+    "SQL",
+    "Apache Airflow",
+    "PostgreSQL"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Business Intelligence Developer",
+     "company": "Bykea",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Automated reporting with Apache Airflow, saving 10 hours a month",
+      "Designed and maintained Python services with SQL"
+     ]
+    },
+    {
+     "title": "Junior Data Analyst",
+     "company": "Motive",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Migrated a legacy module to Apache Airflow with PostgreSQL tests",
+      "Mentored 4 junior engineers on Python and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "COMSATS University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Multan",
+   "relocate": true,
+   "jobId": "job09",
+   "archetype": "relocate",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job09-c07",
+   "headline": "AI Engineer",
+   "summary": "Experienced professional in ml.",
+   "skills": [
+    "NumPy",
+    "PyTorch",
+    "Pandas",
+    "scikit-learn",
+    "TensorFlow",
+    "Python"
+   ],
+   "focus": [
+    "ml",
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "AI Engineer",
+     "company": "Emumba",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Set up Python monitoring and alerts for 6 services",
+      "Migrated a legacy module to TensorFlow with scikit-learn tests"
+     ]
+    },
+    {
+     "title": "Machine Learning Engineer",
+     "company": "Arbisoft",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Reduced page load and API latency by 60% using Pandas and TensorFlow",
+      "Worked with designers and product managers to ship 6 releases using Pandas"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "University of Engineering and Technology Taxila",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Multan",
+   "relocate": false,
+   "jobId": "job09",
+   "archetype": "adjacent",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job09-c08",
+   "headline": "Fresh graduate (Statistics)",
+   "summary": "Early-career professional in data.",
+   "skills": [
+    "Python",
+    "SQL",
+    "Power BI"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "IBA Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Multan",
+   "relocate": false,
+   "jobId": "job09",
+   "archetype": "junior",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job09-c09",
+   "headline": "Admin Officer",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Python",
+    "SQL",
+    "Apache Airflow",
+    "PostgreSQL",
+    "ETL"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Admin Officer",
+     "company": "10Pearls",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Set up Communication monitoring and alerts for 18 services",
+      "Set up Excel monitoring and alerts for 12 services"
+     ]
+    },
+    {
+     "title": "Sales Executive",
+     "company": "i2c Inc",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Automated reporting with Excel, saving 40 hours a month",
+      "Automated reporting with Excel, saving 10 hours a month"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "IBA Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Multan",
+   "relocate": false,
+   "jobId": "job09",
+   "archetype": "stuffer",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job09-c10",
+   "headline": "BI Analyst",
+   "summary": "Experienced professional in data.",
+   "skills": [
+    "Python",
+    "Power BI",
+    "Tableau"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "BI Analyst",
+     "company": "Arbisoft",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Built Python features for a product used by 120000 customers",
+      "Mentored 3 junior engineers on Tableau and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "GIKI",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Multan",
+   "relocate": false,
+   "jobId": "job09",
+   "archetype": "half_musts",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job09-c11",
+   "headline": "Mobile App Developer",
+   "summary": "Experienced professional in mobile.",
+   "skills": [
+    "Flutter",
+    "Kotlin",
+    "REST APIs",
+    "Git",
+    "Firebase"
+   ],
+   "focus": [
+    "mobile"
+   ],
+   "experience": [
+    {
+     "title": "Mobile App Developer",
+     "company": "Emumba",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Set up Firebase monitoring and alerts for 6 services",
+      "Worked with designers and product managers to ship 12 releases using Firebase"
+     ]
+    },
+    {
+     "title": "Flutter Developer",
+     "company": "Tkxel",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Built Firebase features for a product used by 120000 customers",
+      "Built Firebase features for a product used by 25000 customers"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Software Engineering",
+     "school": "UET Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Multan",
+   "relocate": false,
+   "jobId": "job09",
+   "archetype": "unrelated",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job09-c12",
+   "headline": "Admin Officer",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Excel",
+    "Communication",
+    "Negotiation"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Admin Officer",
+     "company": "Devsinc",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Mentored 2 junior engineers on Negotiation and code reviews",
+      "Set up Communication monitoring and alerts for 12 services"
+     ]
+    },
+    {
+     "title": "Marketing Associate",
+     "company": "Bykea",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Built Communication features for a product used by 25000 customers",
+      "Worked with designers and product managers to ship 6 releases using Communication"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "NUST Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Multan",
+   "relocate": false,
+   "jobId": "job09",
+   "archetype": "non_tech",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job10-c01",
+   "headline": "Backend Developer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "TypeScript",
+    "Node.js",
+    "PostgreSQL",
+    "GraphQL",
+    "Jest",
+    "MongoDB"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Backend Developer",
+     "company": "Afiniti",
+     "start": "2024-08",
+     "end": null,
+     "bullets": [
+      "Worked with designers and product managers to ship 12 releases using MongoDB",
+      "Migrated a legacy module to MongoDB with Node.js tests"
+     ]
+    },
+    {
+     "title": "Backend Engineer",
+     "company": "Contour Software",
+     "start": "2022-04",
+     "end": "2024-07",
+     "bullets": [
+      "Mentored 3 junior engineers on Jest and code reviews",
+      "Automated reporting with MongoDB, saving 10 hours a month"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "IBA Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job10",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job10-c02",
+   "headline": "Node.js Developer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "TypeScript",
+    "Node.js",
+    "PostgreSQL",
+    "Docker",
+    "Git",
+    "AWS"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Node.js Developer",
+     "company": "Techlogix",
+     "start": "2025-02",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to Node.js with Docker tests",
+      "Reduced page load and API latency by 60% using Node.js and Git"
+     ]
+    },
+    {
+     "title": "Node.js Developer",
+     "company": "Bykea",
+     "start": "2023-04",
+     "end": "2025-01",
+     "bullets": [
+      "Automated reporting with PostgreSQL, saving 40 hours a month",
+      "Set up Node.js monitoring and alerts for 18 services"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "IBA Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job10",
+   "archetype": "ideal",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job10-c03",
+   "headline": "Backend Developer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "TypeScript",
+    "MongoDB"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Backend Developer",
+     "company": "Confiz",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Designed and maintained TypeScript services with PostgreSQL",
+      "Mentored 3 junior engineers on TypeScript and code reviews"
+     ]
+    },
+    {
+     "title": "Node.js Developer",
+     "company": "Afiniti",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Set up TypeScript monitoring and alerts for 12 services",
+      "Built TypeScript features for a product used by 300 customers"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job10",
+   "archetype": "evidence_only",
+   "label": 3,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job10-c04",
+   "headline": "Backend Engineer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "TypeScript",
+    "Node.js",
+    "GraphQL",
+    "Express.js",
+    "MongoDB"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Backend Engineer",
+     "company": "Systems Limited",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to MongoDB with Node.js tests",
+      "Migrated a legacy module to Express.js with TypeScript tests"
+     ]
+    },
+    {
+     "title": "Software Engineer",
+     "company": "Confiz",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Automated reporting with TypeScript, saving 40 hours a month",
+      "Mentored 2 junior engineers on MongoDB and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "PUCIT Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job10",
+   "archetype": "one_must_missing",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job10-c05",
+   "headline": "Backend Engineer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "TypeScript",
+    "Node.js",
+    "PostgreSQL",
+    "Express.js"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Backend Engineer",
+     "company": "VentureDive",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to PostgreSQL with TypeScript tests",
+      "Mentored 4 junior engineers on Node.js and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "LUMS",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job10",
+   "archetype": "less_experience",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job10-c06",
+   "headline": "Backend Engineer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "TypeScript",
+    "Node.js",
+    "PostgreSQL",
+    "GraphQL"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Backend Engineer",
+     "company": "i2c Inc",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Set up TypeScript monitoring and alerts for 18 services",
+      "Automated reporting with TypeScript, saving 25 hours a month"
+     ]
+    },
+    {
+     "title": "Backend Developer",
+     "company": "i2c Inc",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Reduced page load and API latency by 60% using PostgreSQL and GraphQL",
+      "Designed and maintained PostgreSQL services with GraphQL"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "COMSATS University Islamabad",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Lahore",
+   "relocate": true,
+   "jobId": "job10",
+   "archetype": "relocate",
+   "label": 2,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job10-c07",
+   "headline": "Associate Software Engineer",
+   "summary": "Experienced professional in java.",
+   "skills": [
+    "MySQL",
+    "Microservices",
+    "Apache Kafka",
+    "Spring Boot",
+    "Docker",
+    "TypeScript"
+   ],
+   "focus": [
+    "backend",
+    "apis"
+   ],
+   "experience": [
+    {
+     "title": "Associate Software Engineer",
+     "company": "i2c Inc",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Set up MySQL monitoring and alerts for 6 services",
+      "Built MySQL features for a product used by 300 customers"
+     ]
+    },
+    {
+     "title": "Backend Engineer (Java)",
+     "company": "Contour Software",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Designed and maintained Microservices services with MySQL",
+      "Automated reporting with Spring Boot, saving 10 hours a month"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "LUMS",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job10",
+   "archetype": "adjacent",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job10-c08",
+   "headline": "Fresh graduate (Computer Science)",
+   "summary": "Early-career professional in backend.",
+   "skills": [
+    "TypeScript",
+    "Node.js",
+    "Express.js"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "LUMS",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job10",
+   "archetype": "junior",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job10-c09",
+   "headline": "Admin Officer",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "TypeScript",
+    "Node.js",
+    "PostgreSQL",
+    "GraphQL",
+    "Docker"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Admin Officer",
+     "company": "NetSol Technologies",
+     "start": "2024-05",
+     "end": null,
+     "bullets": [
+      "Migrated a legacy module to Communication with Excel tests",
+      "Automated reporting with Communication, saving 10 hours a month"
+     ]
+    },
+    {
+     "title": "Admin Officer",
+     "company": "Emumba",
+     "start": "2021-10",
+     "end": "2024-04",
+     "bullets": [
+      "Automated reporting with Excel, saving 25 hours a month",
+      "Designed and maintained Excel services with Communication"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job10",
+   "archetype": "stuffer",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job10-c10",
+   "headline": "Backend Developer",
+   "summary": "Experienced professional in backend.",
+   "skills": [
+    "TypeScript",
+    "Express.js",
+    "MongoDB"
+   ],
+   "focus": [
+    "backend",
+    "apis",
+    "cloud"
+   ],
+   "experience": [
+    {
+     "title": "Backend Developer",
+     "company": "10Pearls",
+     "start": "2025-05",
+     "end": null,
+     "bullets": [
+      "Designed and maintained MongoDB services with Express.js",
+      "Reduced page load and API latency by 60% using TypeScript and Express.js"
+     ]
+    },
+    {
+     "title": "Software Engineer",
+     "company": "Securiti",
+     "start": "2023-10",
+     "end": "2025-04",
+     "bullets": [
+      "Set up Express.js monitoring and alerts for 12 services",
+      "Mentored 2 junior engineers on TypeScript and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Computer Science",
+     "school": "LUMS",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job10",
+   "archetype": "half_musts",
+   "label": 1,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job10-c11",
+   "headline": "Business Intelligence Developer",
+   "summary": "Experienced professional in data.",
+   "skills": [
+    "SQL",
+    "Python",
+    "PostgreSQL",
+    "Tableau",
+    "ETL"
+   ],
+   "focus": [
+    "data"
+   ],
+   "experience": [
+    {
+     "title": "Business Intelligence Developer",
+     "company": "Securiti",
+     "start": "2024-11",
+     "end": null,
+     "bullets": [
+      "Designed and maintained ETL services with PostgreSQL",
+      "Reduced page load and API latency by 35% using PostgreSQL and ETL"
+     ]
+    },
+    {
+     "title": "BI Analyst",
+     "company": "Bykea",
+     "start": "2022-10",
+     "end": "2024-10",
+     "bullets": [
+      "Worked with designers and product managers to ship 6 releases using Tableau",
+      "Mentored 3 junior engineers on ETL and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Statistics",
+     "school": "NED University Karachi",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job10",
+   "archetype": "unrelated",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  },
+  {
+   "id": "job10-c12",
+   "headline": "Sales Executive",
+   "summary": "Experienced professional in non_tech.",
+   "skills": [
+    "Excel",
+    "Communication",
+    "Negotiation"
+   ],
+   "focus": [],
+   "experience": [
+    {
+     "title": "Sales Executive",
+     "company": "Folio3",
+     "start": "2024-05",
+     "end": null,
+     "bullets": [
+      "Mentored 3 junior engineers on Negotiation and code reviews",
+      "Worked with designers and product managers to ship 12 releases using Excel"
+     ]
+    },
+    {
+     "title": "Customer Support Officer",
+     "company": "Techlogix",
+     "start": "2021-10",
+     "end": "2024-04",
+     "bullets": [
+      "Mentored 2 junior engineers on Communication and code reviews",
+      "Mentored 3 junior engineers on Communication and code reviews"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "degree": "BS",
+     "field": "Business Administration",
+     "school": "FAST-NUCES Lahore",
+     "end": "2022"
+    }
+   ],
+   "projects": [],
+   "certifications": [],
+   "location": "Karachi",
+   "relocate": false,
+   "jobId": "job10",
+   "archetype": "non_tech",
+   "label": 0,
+   "labelledBy": "claude-draft"
+  }
+ ],
+ "today": "2026-12-01",
+ "grades": {
+  "3": "would shortlist",
+  "2": "worth a look",
+  "1": "weak",
+  "0": "not relevant"
+ }
+}
