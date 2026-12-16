@@ -68,7 +68,7 @@ export default function Jobs() {
       <PageHeader title="Find jobs" subtitle="Every job shows your match score and why. Recommended jobs are re-ranked daily from your profile." />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <SearchInput value={q} onChange={setQ} placeholder="Job title, company or skill (e.g. Node.js)" className="flex-1" />
-        <Select value={sort} onChange={setSort} options={[{ value: 'match', label: view === 'Recommended' ? 'Sort: Recommended' : 'Sort: Best match' }, { value: 'new', label: 'Sort: Newest' }, { value: 'salary', label: 'Sort: Highest salary' }]} className="sm:w-48" />
+        <Select label="Sort jobs" value={sort} onChange={setSort} options={[{ value: 'match', label: view === 'Recommended' ? 'Sort: Recommended' : 'Sort: Best match' }, { value: 'new', label: 'Sort: Newest' }, { value: 'salary', label: 'Sort: Highest salary' }]} className="sm:w-48" />
         <Button icon={SlidersHorizontal} className="lg:hidden" onClick={() => setShowFilters((s) => !s)}>Filters</Button>
       </div>
       <div className="flex gap-6">
@@ -78,8 +78,8 @@ export default function Jobs() {
             <div><p className="label">Work mode</p>{MODES.map((m) => <Check key={m} label={m} on={modes.includes(m)} onClick={() => toggle(modes, setModes, m)} />)}</div>
             <div><p className="label">Job type</p>{TYPES.map((m) => <Check key={m} label={m} on={types.includes(m)} onClick={() => toggle(types, setTypes, m)} />)}</div>
             <div><p className="label">City</p>{CITIES.map((m) => <Check key={m} label={m} on={cities.includes(m)} onClick={() => toggle(cities, setCities, m)} />)}</div>
-            <div><p className="label">Minimum salary: PKR {minSalary / 1000}k</p><input type="range" min={0} max={400000} step={20000} value={minSalary} onChange={(e) => setMinSalary(+e.target.value)} className="w-full accent-brand-600" /></div>
-            <div><p className="label flex items-center gap-1"><Sparkles className="h-3 w-3 text-ai-600" />Minimum match: {minMatch}%</p><input type="range" min={0} max={90} step={5} value={minMatch} onChange={(e) => setMinMatch(+e.target.value)} className="w-full accent-ai-600" /></div>
+            <div><p className="label">Minimum salary: PKR {minSalary / 1000}k</p><input type="range" aria-label="Minimum salary" min={0} max={400000} step={20000} value={minSalary} onChange={(e) => setMinSalary(+e.target.value)} className="w-full accent-brand-600" /></div>
+            <div><p className="label flex items-center gap-1"><Sparkles className="h-3 w-3 text-ai-600" />Minimum match: {minMatch}%</p><input type="range" aria-label="Minimum match" min={0} max={90} step={5} value={minMatch} onChange={(e) => setMinMatch(+e.target.value)} className="w-full accent-ai-600" /></div>
           </Card>
         </aside>
         <div className="min-w-0 flex-1">

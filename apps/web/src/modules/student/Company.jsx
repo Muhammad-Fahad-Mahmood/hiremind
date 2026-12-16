@@ -14,7 +14,10 @@ export default function Company() {
   const q = useQuery({ queryKey: ['company', id], queryFn: () => api.companies.get(id), retry: false });
   const company = q.data?.company ? { benefits: [], techStack: [], ...q.data.company, id } : null;
   const jobs = useStudentMatches().filter((m) => m.job.companyId === id);
-  if (!company) return q.isLoading ? <p className="text-sm text-ink-500">Loading company…</p> : <p>Company not found.</p>;
+  if (!company) {
+    if (q.isLoading) return <p className="text-sm text-ink-500">Loading company…</p>;
+    return q.error?.status === 404 ? <p>Company not found.</p> : <p>This company couldn’t be loaded right now. Please try again in a moment.</p>;
+  }
   return (
     <div className="space-y-6">
       <button onClick={() => nav(-1)} className="flex items-center gap-1 text-sm text-ink-500 hover:text-ink-800"><ArrowLeft className="h-4 w-4" />Back</button>

@@ -97,7 +97,7 @@ export default function JobApplicants() {
               return (
                 <div key={x.app.id} className="border-b border-ink-100 last:border-0">
                   <div className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-ink-50/60" onClick={() => setOpen(open === x.app.id ? null : x.app.id)}>
-                    <input type="checkbox" checked={sel.includes(x.app.id)} onClick={(e) => e.stopPropagation()} onChange={() => toggle(x.app.id)} className="h-4 w-4 accent-brand-600" />
+                    <input type="checkbox" aria-label={`Select ${blindName(x.cand, blind)}`} checked={sel.includes(x.app.id)} onClick={(e) => e.stopPropagation()} onChange={() => toggle(x.app.id)} className="h-4 w-4 accent-brand-600" />
                     <span className="w-5 text-center text-xs font-semibold text-ink-400">{i + 1}</span>
                     {blind ? <div className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-200 text-xs text-ink-500">?</div> : <Avatar name={x.cand.name} size="sm" />}
                     <div className="min-w-0 flex-1">
@@ -109,8 +109,8 @@ export default function JobApplicants() {
                     <MatchPill value={m.total} />
                     <div className="hidden sm:block" onClick={(e) => e.stopPropagation()}><StageSelect app={x.app} label={`Stage for ${blindName(x.cand, blind)}`} onReject={() => setReject([x])} /></div>
                     <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                      <button title="Shortlist" onClick={() => moveApplication(x.app.id, 'Shortlisted').then(() => toast(`${x.cand.name} shortlisted`)).catch(() => {})} className="rounded-md p-1.5 text-ink-400 hover:bg-emerald-50 hover:text-emerald-600"><Check className="h-4 w-4" /></button>
-                      <button title="Reject" onClick={() => setReject([x])} className="rounded-md p-1.5 text-ink-400 hover:bg-rose-50 hover:text-rose-600"><X className="h-4 w-4" /></button>
+                      <button title="Shortlist" onClick={() => moveApplication(x.app.id, 'Shortlisted').then(() => toast(`${x.cand.name} shortlisted`)).catch(() => {})} className="rounded-md p-1.5 text-ink-400 hover:bg-emerald-50 hover:text-emerald-700"><Check className="h-4 w-4" /></button>
+                      <button title="Reject" onClick={() => setReject([x])} className="rounded-md p-1.5 text-ink-400 hover:bg-rose-50 hover:text-rose-700"><X className="h-4 w-4" /></button>
                     </div>
                     <ChevronDown className={cx('h-4 w-4 text-ink-400 transition-transform', open === x.app.id && 'rotate-180')} />
                   </div>

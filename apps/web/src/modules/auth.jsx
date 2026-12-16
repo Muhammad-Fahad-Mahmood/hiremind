@@ -140,7 +140,7 @@ export function VerifyEmail() {
   return (
     <AuthLayout title="Email verification">
       {state.status === 'working' && <p className="text-sm text-ink-600">Checking your link…</p>}
-      {state.status === 'ok' && <div className="text-center"><CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" /><p className="mt-3 font-medium">Your email is verified.</p><Link to={auth.user ? homeFor(auth.user) : '/login'}><Button variant="primary" className="mt-4">{auth.user ? 'Continue' : 'Sign in'}</Button></Link></div>}
+      {state.status === 'ok' && <div className="text-center"><CheckCircle2 className="mx-auto h-10 w-10 text-emerald-700" /><p className="mt-3 font-medium">Your email is verified.</p><Link to={auth.user ? homeFor(auth.user) : '/login'}><Button variant="primary" className="mt-4">{auth.user ? 'Continue' : 'Sign in'}</Button></Link></div>}
       {state.status === 'error' && <div className="text-center"><XCircle className="mx-auto h-10 w-10 text-rose-500" /><p className="mt-3 text-sm text-ink-700">{state.message}</p><p className="mt-1 text-xs text-ink-500">Sign in and use “Resend email” on the banner to get a new link.</p></div>}
     </AuthLayout>
   );
@@ -171,7 +171,7 @@ export function ResetPassword() {
   const [error, setError] = useState(null);
   return (
     <AuthLayout title="Choose a new password" footer={<Link to="/login" className="font-medium text-brand-700">Back to sign in</Link>}>
-      {done ? <div className="text-center"><CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" /><p className="mt-3 text-sm">Password changed. You’ve been signed out everywhere.</p><Link to="/login"><Button variant="primary" className="mt-4">Sign in</Button></Link></div> : (
+      {done ? <div className="text-center"><CheckCircle2 className="mx-auto h-10 w-10 text-emerald-700" /><p className="mt-3 text-sm">Password changed. You’ve been signed out everywhere.</p><Link to="/login"><Button variant="primary" className="mt-4">Sign in</Button></Link></div> : (
         <form className="space-y-4" onSubmit={async (e) => {
           e.preventDefault(); setError(null);
           if (p1 !== p2) return setError('The passwords don’t match.');

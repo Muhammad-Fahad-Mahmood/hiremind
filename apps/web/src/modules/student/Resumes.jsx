@@ -90,7 +90,7 @@ function LiveResumes() {
           <Table head={<><Th>File</Th><Th>Uploaded</Th><Th>AI score</Th><Th>Status</Th><Th /></>}>
             {resumes.map((r) => (
               <tr key={r.id} className="hover:bg-ink-50/50">
-                <Td><div className="flex items-center gap-3"><div className="rounded-md bg-rose-50 p-2 text-rose-600"><FileText className="h-4 w-4" /></div><div><p className="font-medium">{r.name}</p><p className="text-xs text-ink-500">v{r.version} · {r.size} · {r.pages} page{r.pages > 1 ? 's' : ''}</p></div>{r.isDefault && <Badge tone="brand"><Star className="h-3 w-3" />Default</Badge>}</div></Td>
+                <Td><div className="flex items-center gap-3"><div className="rounded-md bg-rose-50 p-2 text-rose-700"><FileText className="h-4 w-4" /></div><div><p className="font-medium">{r.name}</p><p className="text-xs text-ink-500">v{r.version} · {r.size} · {r.pages} page{r.pages > 1 ? 's' : ''}</p></div>{r.isDefault && <Badge tone="brand"><Star className="h-3 w-3" />Default</Badge>}</div></Td>
                 <Td className="text-ink-600">{fmtDate(r.uploaded)}</Td>
                 <Td>{r.overall != null ? <><span className={`font-semibold ${scoreColor(r.overall)}`}>{r.overall}</span><span className="text-ink-400">/100</span></> : <span className="text-xs text-ink-400" title="Resume scoring arrives with resume analysis">—</span>}</Td>
                 <Td><StatusCell r={r} onRetry={() => reparseResume(r.id).then(() => setActiveId(r.id)).catch(() => {})} /></Td>

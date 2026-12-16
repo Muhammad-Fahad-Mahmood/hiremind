@@ -139,11 +139,11 @@ export function LiveCompaniesPage() {
                     <div className="mt-3 flex flex-wrap gap-2">{c.documents.length ? c.documents.map((d) => <button key={d.id} onClick={() => openDoc(d)} className="inline-flex items-center gap-1 rounded-md bg-ink-50 px-2 py-1 text-xs ring-1 ring-ink-200 hover:bg-ink-100"><FileText className="h-3 w-3" />{d.name}</button>) : <Badge tone="bad">No documents uploaded</Badge>}</div>
                   </div>
                   <div className="w-full rounded-xl bg-ai-50/50 p-4 ring-1 ring-ai-100 lg:w-80">
-                    <div className="flex items-center justify-between"><AITag>Risk assessment</AITag>{v.risk != null ? <span className={`text-2xl font-semibold ${v.risk >= 70 ? 'text-rose-600' : v.risk >= 40 ? 'text-amber-600' : 'text-emerald-600'}`}>{v.risk}</span> : <span className="text-xs text-ink-500">Not scored (AI offline)</span>}</div>
+                    <div className="flex items-center justify-between"><AITag>Risk assessment</AITag>{v.risk != null ? <span className={`text-2xl font-semibold ${v.risk >= 70 ? 'text-rose-700' : v.risk >= 40 ? 'text-amber-700' : 'text-emerald-700'}`}>{v.risk}</span> : <span className="text-xs text-ink-500">Not scored (AI offline)</span>}</div>
                     {v.risk != null && <Bar value={v.risk} className="mt-2" color={v.risk >= 70 ? 'bg-rose-500' : v.risk >= 40 ? 'bg-amber-500' : 'bg-emerald-500'} />}
                     <ul className="mt-3 space-y-1.5 text-xs text-ink-700">
                       {v.reasons.map((r) => <li key={r} className="flex gap-1.5"><Flag className="mt-0.5 h-3 w-3 shrink-0 text-rose-400" />{r}</li>)}
-                      {v.positives.map((r) => <li key={r} className="flex gap-1.5"><Check className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600" />{r}</li>)}
+                      {v.positives.map((r) => <li key={r} className="flex gap-1.5"><Check className="mt-0.5 h-3 w-3 shrink-0 text-emerald-700" />{r}</li>)}
                     </ul>
                     <div className="mt-4 flex flex-wrap gap-2">
                       <Button size="sm" variant="primary" icon={Check} onClick={() => act(() => api.trust.decideVerification(c.id, 'approve'), `${c.name} verified · can now publish jobs`, keys)}>Approve</Button>

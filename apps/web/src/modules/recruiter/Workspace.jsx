@@ -64,10 +64,10 @@ function LiveCompanyPage() {
       <Card className="p-5">
         <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Verification</h3><Badge tone={STATUS[0]}>{STATUS[1]}</Badge></div>
         <p className="mt-1 text-sm text-ink-600">{status === 'verified' ? 'Your company is verified. Candidates see a verified badge on your jobs.' : status === 'pending' ? 'Your documents are with the HireMind team for review.' : c.verification?.note ? `${status === 'rejected' ? 'Your last request was rejected' : 'The HireMind team asked for more information'}: ${c.verification.note} Upload the documents below and submit again.` : 'Upload your SECP incorporation certificate, NTN certificate or a utility bill for your office (PDF, PNG or JPG, up to 5 MB each). Jobs can be published once you’re verified.'}</p>
-        {c.verification?.documents?.length > 0 && <ul className="mt-3 space-y-1 text-sm">{c.verification.documents.map((d) => <li key={d.id} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600" />{d.name}</li>)}</ul>}
+        {c.verification?.documents?.length > 0 && <ul className="mt-3 space-y-1 text-sm">{c.verification.documents.map((d) => <li key={d.id} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-700" />{d.name}</li>)}</ul>}
         {editable && status !== 'verified' && status !== 'pending' && (
           <div className="mt-4 space-y-3">
-            {docs.map((d) => <p key={d.id} className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-emerald-600" />{d.name} <span className="text-xs text-ink-400">({Math.round(d.size / 1024)} KB)</span></p>)}
+            {docs.map((d) => <p key={d.id} className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-emerald-700" />{d.name} <span className="text-xs text-ink-400">({Math.round(d.size / 1024)} KB)</span></p>)}
             <div className="flex flex-wrap gap-2">
               <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-ink-200 px-3 py-2 text-sm font-medium hover:bg-ink-50"><Upload className="h-4 w-4" />{uploading ? 'Uploading…' : 'Upload document'}<input type="file" accept=".pdf,.png,.jpg,.jpeg" className="hidden" disabled={uploading} onChange={(e) => { upload(e.target.files[0]); e.target.value = ''; }} /></label>
               <Button variant="primary" disabled={!docs.length} onClick={submit}>Submit for verification</Button>
@@ -106,7 +106,7 @@ function LiveTeamPage() {
             {data.members.map((m) => (
               <tr key={m.id}>
                 <Td><div className="flex items-center gap-3"><Avatar name={m.name} size="sm" /><div><p className="font-medium">{m.name}{m.isYou && <span className="ml-1 text-xs text-ink-400">(you)</span>}</p><p className="text-xs text-ink-500">{m.title ? `${m.title} · ` : ''}{m.email}</p></div></div></Td>
-                <Td>{manage && !m.isYou ? <Select value={m.companyRole} onChange={(v) => run(() => api.companies.setRole(m.id, v), `${m.name} is now ${ROLE_OPTIONS.find((r) => r.value === v).label}`)} options={ROLE_OPTIONS} className="w-44" /> : m.role}</Td>
+                <Td>{manage && !m.isYou ? <Select label={`Role for ${m.name}`} value={m.companyRole} onChange={(v) => run(() => api.companies.setRole(m.id, v), `${m.name} is now ${ROLE_OPTIONS.find((r) => r.value === v).label}`)} options={ROLE_OPTIONS} className="w-44" /> : m.role}</Td>
                 <Td>{m.jobs}</Td>
                 <Td className="text-ink-600">{ago(m.lastActive)}</Td>
                 <Td>{manage && !m.isYou && <Button size="sm" variant="ghost" icon={Trash2} onClick={() => setRemove(m)}>Remove</Button>}</Td>
@@ -157,7 +157,7 @@ export function ReportsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Reports" subtitle="Download a report as CSV (opens in Excel or Google Sheets), or have it emailed to your hiring team."
-        actions={<Select value={weeks} onChange={setWeeks} options={[{ value: '4', label: 'Last 4 weeks' }, { value: '12', label: 'Last 12 weeks' }, { value: '26', label: 'Last 26 weeks' }, { value: '52', label: 'Last 52 weeks' }]} className="w-44" />} />
+        actions={<Select label="Period" value={weeks} onChange={setWeeks} options={[{ value: '4', label: 'Last 4 weeks' }, { value: '12', label: 'Last 12 weeks' }, { value: '26', label: 'Last 26 weeks' }, { value: '52', label: 'Last 52 weeks' }]} className="w-44" />} />
       <Card className="divide-y divide-ink-100">
         {q.isLoading && <div className="space-y-2 p-5">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-10 w-full" />)}</div>}
         {q.isError && <EmptyState title="Couldn’t load reports" body={q.error.message} />}

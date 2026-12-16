@@ -31,7 +31,7 @@ export default function MatchLab() {
           <Card className="p-4">
             <p className="label">Jobs to compare (up to 3)</p>
             <div className="flex flex-wrap gap-2">
-              {picked.map(({ job }) => <span key={job.id} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-2.5 py-1 text-sm text-brand-800 ring-1 ring-brand-200">{job.title}<button onClick={() => setIds(ids.filter((x) => x !== job.id))}><X className="h-3.5 w-3.5" /></button></span>)}
+              {picked.map(({ job }) => <span key={job.id} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-2.5 py-1 text-sm text-brand-800 ring-1 ring-brand-200">{job.title}<button aria-label={`Remove ${job.title}`} onClick={() => setIds(ids.filter((x) => x !== job.id))}><X className="h-3.5 w-3.5" /></button></span>)}
               {ids.length < 3 && (
                 <select className="input w-auto" value="" onChange={(e) => e.target.value && setIds([...ids, e.target.value])}>
                   <option value="">+ Add job…</option>
@@ -52,7 +52,7 @@ export default function MatchLab() {
                   </div>
                   <div className="mt-auto border-t border-ink-100 p-4">
                     <p className="text-xs font-medium text-ink-500">Missing</p>
-                    <div className="mt-1.5 flex flex-wrap gap-1">{match.missing.length ? match.missing.map((s) => <SkillChip key={s} skill={s} status="missing" />) : <span className="text-xs text-emerald-600">Nothing missing</span>}</div>
+                    <div className="mt-1.5 flex flex-wrap gap-1">{match.missing.length ? match.missing.map((s) => <SkillChip key={s} skill={s} status="missing" />) : <span className="text-xs text-emerald-700">Nothing missing</span>}</div>
                   </div>
                 </Card>
               );

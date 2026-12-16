@@ -13,7 +13,12 @@ export default defineConfig(({ mode }) => ({
     proxy: apiProxy,
   },
   preview: { proxy: apiProxy },
-  build: { outDir: mode === 'single' ? 'dist-single' : 'dist', chunkSizeWarningLimit: 2000 },
+  build: {
+    outDir: mode === 'single' ? 'dist-single' : 'dist',
+    chunkSizeWarningLimit: 600,
+    // Panels are lazy-loaded (src/App.jsx), so Rollup splits shared code itself. Hand-written manualChunks broke React's
+    // load order ("Cannot read properties of undefined (reading 'useState')"), so there are none.
+  },
   // Default to Node; component tests opt into a browser DOM with a `// @vitest-environment jsdom` comment.
   test: { environment: 'node', include: ['src/**/*.test.{js,jsx}'] },
 }));

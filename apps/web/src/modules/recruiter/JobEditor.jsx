@@ -168,7 +168,7 @@ export default function JobEditor() {
               <div className="sm:col-span-2">
                 <p className="label">Responsibilities</p>
                 <div className="space-y-2">{job.responsibilities.map((r, i) => (
-                  <div key={i} className="flex gap-2"><input className="input" value={r} onChange={(e) => set({ responsibilities: job.responsibilities.map((x, j) => (j === i ? e.target.value : x)) })} /><Button variant="ghost" icon={Trash2} onClick={() => set({ responsibilities: job.responsibilities.filter((_, j) => j !== i) })} /></div>
+                  <div key={i} className="flex gap-2"><input className="input" aria-label={`Responsibility ${i + 1}`} value={r} onChange={(e) => set({ responsibilities: job.responsibilities.map((x, j) => (j === i ? e.target.value : x)) })} /><Button variant="ghost" icon={Trash2} title="Remove responsibility" onClick={() => set({ responsibilities: job.responsibilities.filter((_, j) => j !== i) })} /></div>
                 ))}</div>
                 <Button size="sm" icon={Plus} className="mt-2" onClick={() => set({ responsibilities: [...job.responsibilities, ''] })}>Add responsibility</Button>
               </div>
@@ -184,7 +184,7 @@ export default function JobEditor() {
                   <div className="flex min-h-[40px] flex-wrap gap-1.5 rounded-lg border border-dashed border-ink-200 p-2">
                     {arr.map((s) => (
                       <span key={s} className={cx('inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm ring-1', k === 'must' ? 'bg-brand-50 text-brand-800 ring-brand-200' : 'bg-ink-50 text-ink-700 ring-ink-200')}>
-                        {s}<button title="Move" onClick={() => moveSkill(s, k)}><ArrowLeftRight className="h-3 w-3" /></button><button onClick={() => setReq(k === 'must' ? { mustHave: arr.filter((x) => x !== s) } : { niceToHave: arr.filter((x) => x !== s) })}><X className="h-3 w-3" /></button>
+                        {s}<button title={`Move ${s} to ${k === 'must' ? 'nice-to-have' : 'must-have'}`} aria-label={`Move ${s} to ${k === 'must' ? 'nice-to-have' : 'must-have'}`} onClick={() => moveSkill(s, k)}><ArrowLeftRight className="h-3 w-3" aria-hidden="true" /></button><button aria-label={`Remove ${s}`} onClick={() => setReq(k === 'must' ? { mustHave: arr.filter((x) => x !== s) } : { niceToHave: arr.filter((x) => x !== s) })}><X className="h-3 w-3" /></button>
                       </span>
                     ))}
                   </div>
@@ -206,7 +206,7 @@ export default function JobEditor() {
             <CardHeader title="Match weights" subtitle="How the AI weighs each factor for this job. Defaults suit most roles." />
             <div className="space-y-3 px-5 pb-5">
               {Object.entries(job.weights).map(([k, v]) => (
-                <div key={k} className="flex items-center gap-3"><span className="w-28 text-sm capitalize text-ink-600">{k === 'constraints' ? 'Location' : k}</span><input type="range" min={0} max={60} value={v} onChange={(e) => set({ weights: { ...job.weights, [k]: +e.target.value } })} className="flex-1 accent-brand-600" /><span className="w-12 text-right text-sm font-medium">{Math.round((v / wsum) * 100)}%</span></div>
+                <div key={k} className="flex items-center gap-3"><span className="w-28 text-sm capitalize text-ink-600">{k === 'constraints' ? 'Location' : k}</span><input type="range" aria-label={`Weight for ${k === 'constraints' ? 'location' : k}`} min={0} max={60} value={v} onChange={(e) => set({ weights: { ...job.weights, [k]: +e.target.value } })} className="flex-1 accent-brand-600" /><span className="w-12 text-right text-sm font-medium">{Math.round((v / wsum) * 100)}%</span></div>
               ))}
             </div>
           </Card>
@@ -215,7 +215,7 @@ export default function JobEditor() {
         <div className="space-y-6">
           <AIPanel title="JD quality check" subtitle="Updates as you type">
             <div className="flex items-center gap-4"><ScoreRing value={shownChecks.score} size={72} label="clarity" /><p className="text-sm text-ink-600">{shownChecks.blocked ? 'This description contains wording that isn’t allowed on HireMind.' : shownChecks.score >= 80 ? 'This description is clear and inclusive.' : 'A few changes will attract more qualified applicants.'}</p></div>
-            <ul className="mt-4 space-y-2">{shownChecks.list.map((c) => <li key={c.text} className="flex gap-2 text-sm">{c.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />}{c.text}</li>)}</ul>
+            <ul className="mt-4 space-y-2">{shownChecks.list.map((c) => <li key={c.text} className="flex gap-2 text-sm">{c.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />}{c.text}</li>)}</ul>
             {shownChecks.bias.map((b) => (
               <div key={b.word} className={cx('mt-3 rounded-lg bg-white p-3 ring-1', b.severity === 'block' ? 'ring-rose-300' : 'ring-amber-200')}>
                 <p className="text-sm">{b.severity === 'block' && <span className="mr-1 inline-flex items-center gap-1 rounded bg-rose-100 px-1 text-xs font-semibold text-rose-700"><Ban className="h-3 w-3" />Not allowed</span>}<span className={cx('rounded px-1 font-medium', b.severity === 'block' ? 'bg-rose-50' : 'bg-amber-100')}>“{b.word}”</span> {b.why}</p>

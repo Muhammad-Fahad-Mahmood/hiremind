@@ -95,7 +95,7 @@ export default function Interviews() {
       {past.length > 0 && <Card><CardHeader title="Completed & cancelled" /><div className="divide-y divide-ink-100">{past.slice().reverse().map((iv) => <Row key={iv.id} iv={iv} />)}</div></Card>}
 
       <Modal open={pick} onClose={() => setPick(false)} size="sm" title="Who are you interviewing?" footer={<><Button onClick={() => setPick(false)}>Cancel</Button><Button variant="primary" disabled={!pickApp} onClick={() => { setSchedFor(all.find((x) => x.app.id === pickApp)); setPick(false); }}>Continue</Button></>}>
-        <Select value={pickApp} onChange={setPickApp} options={[{ value: '', label: 'Select a candidate…' }, ...all.filter((x) => ['Applied', 'Screening', 'Shortlisted', 'Interview'].includes(x.app.stage)).map((x) => ({ value: x.app.id, label: `${x.cand.name} · ${x.job.title} (${x.ev.match.total}%)` }))]} />
+        <Select label="Candidate" value={pickApp} onChange={setPickApp} options={[{ value: '', label: 'Select a candidate…' }, ...all.filter((x) => ['Applied', 'Screening', 'Shortlisted', 'Interview'].includes(x.app.stage)).map((x) => ({ value: x.app.id, label: `${x.cand.name} · ${x.job.title} (${x.ev.match.total}%)` }))]} />
       </Modal>
       {schedFor && <ScheduleModal open onClose={() => setSchedFor(null)} app={schedFor.app} cand={schedFor.cand} job={schedFor.job} />}
       {feedback && <FeedbackModal iv={feedback} onClose={() => setFeedback(null)} />}

@@ -149,7 +149,7 @@ function ParsedProfile({ cand, app }) {
   const q = useQuery({ queryKey: ['application-resume', app.id], queryFn: () => api.applications.resume(app.id), retry: false });
   const fc = q.data?.resume?.parse?.fieldConfidence || null;
   const conf = (k) => (fc ? Math.round((fc[{ name: 'contact', email: 'contact', phone: 'contact', location: 'contact', title: 'experience', dates: 'experience', degree: 'education', gpa: 'education', skills: 'skills' }[k]] || 0) * 100) : null);
-  const Row = ({ k, v, c }) => <div className="flex items-start justify-between gap-3 py-2 text-sm"><span className="w-28 shrink-0 text-ink-500">{k}</span><span className="flex-1 font-medium">{v || '—'}</span>{c != null && <span className={cx('text-xs', c < 90 ? 'text-amber-600' : 'text-ink-400')}>{c}%</span>}</div>;
+  const Row = ({ k, v, c }) => <div className="flex items-start justify-between gap-3 py-2 text-sm"><span className="w-28 shrink-0 text-ink-500">{k}</span><span className="flex-1 font-medium">{v || '—'}</span>{c != null && <span className={cx('text-xs', c < 90 ? 'text-amber-700' : 'text-ink-400')}>{c}%</span>}</div>;
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <p className="text-xs text-ink-500 lg:col-span-3">{fc ? `Extracted from ${q.data.resume.name} · percentages are the parser’s confidence per section.` : 'No parse confidence for this profile: the candidate entered (or confirmed) these details themselves.'}</p>

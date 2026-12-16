@@ -10,7 +10,7 @@ import { useTrustBadges } from './TrustLive';
 const ax = { tick: { fontSize: 11, fill: '#71717f' }, axisLine: false, tickLine: false };
 export const pct = (a, b) => (b ? `${a - b >= 0 ? '+' : ''}${Math.round(((a - b) / b) * 100)}%` : undefined);
 export const pkr = (n) => (n >= 1e6 ? `PKR ${(n / 1e6).toFixed(2)}M` : `PKR ${Math.round(n).toLocaleString()}`);
-const TONE_ICON = { good: [TrendingUp, 'text-emerald-600'], warn: [AlertTriangle, 'text-amber-500'], info: [Info, 'text-sky-600'] };
+const TONE_ICON = { good: [TrendingUp, 'text-emerald-700'], warn: [AlertTriangle, 'text-amber-500'], info: [Info, 'text-sky-600'] };
 
 export function Insights({ data, loading, testid }) {
   if (loading) return <div className="grid gap-3 md:grid-cols-2">{[1, 2].map((i) => <Skeleton key={i} className="h-16" />)}</div>;

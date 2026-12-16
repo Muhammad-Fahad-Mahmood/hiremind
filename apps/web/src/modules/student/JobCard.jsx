@@ -36,7 +36,7 @@ export default function JobCard({ job, company, match, compact, reco, onFeedback
           {onFeedback && (
             <div className="relative z-10 mt-2 flex items-center gap-1 text-[11px] text-ink-400">
               <span>Good pick?</span>
-              <button type="button" aria-label={`More like ${job.title}`} aria-pressed={!!reco?.liked} onClick={() => onFeedback(job.id, reco?.liked ? null : 'up')} className={cx('rounded p-1 hover:bg-ink-100', reco?.liked && 'text-emerald-600')}><ThumbsUp className="h-3.5 w-3.5" /></button>
+              <button type="button" aria-label={`More like ${job.title}`} aria-pressed={!!reco?.liked} onClick={() => onFeedback(job.id, reco?.liked ? null : 'up')} className={cx('rounded p-1 hover:bg-ink-100', reco?.liked && 'text-emerald-700')}><ThumbsUp className="h-3.5 w-3.5" /></button>
               <button type="button" aria-label={`Fewer like ${job.title}`} onClick={() => onFeedback(job.id, 'down')} className="rounded p-1 hover:bg-ink-100"><ThumbsDown className="h-3.5 w-3.5" /></button>
             </div>
           )}

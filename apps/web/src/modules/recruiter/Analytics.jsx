@@ -146,7 +146,7 @@ function Fairness({ weeks, jobId }) {
             <tr key={g.group}><td className="px-5 py-3 font-medium">{g.group}{r.reference === g.group && <Badge className="ml-2">reference</Badge>}</td><td className="px-5 py-3">{g.applied}</td><td className="px-5 py-3">{g.selected}</td>
               <td className="px-5 py-3">{g.suppressed ? <span className="text-xs text-ink-500">fewer than {r.minGroup}: not reported</span> : g.rate != null ? `${g.rate}%` : '—'}</td>
               <td className="px-5 py-3">{g.impactRatio != null ? g.impactRatio.toFixed(2) : '—'}</td>
-              <td className="px-5 py-3">{g.passes == null ? <span className="text-xs text-ink-400">{g.undisclosed ? 'not judged' : '—'}</span> : <Badge tone={g.passes ? 'good' : 'bad'}>{g.passes ? 'Pass' : 'Review'}</Badge>}{g.significant && !g.passes && <span className="ml-1 text-[11px] text-rose-600">p={g.pValue}</span>}</td></tr>
+              <td className="px-5 py-3">{g.passes == null ? <span className="text-xs text-ink-400">{g.undisclosed ? 'not judged' : '—'}</span> : <Badge tone={g.passes ? 'good' : 'bad'}>{g.passes ? 'Pass' : 'Review'}</Badge>}{g.significant && !g.passes && <span className="ml-1 text-[11px] text-rose-700">p={g.pValue}</span>}</td></tr>
           ))}</tbody>
         </table>
       </Card>

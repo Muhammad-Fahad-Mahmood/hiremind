@@ -50,7 +50,7 @@ export function EvidenceList({ items, kind }) {
     <ul className="space-y-2.5">
       {items.map((s) => (
         <li key={s.text} className="flex gap-2.5">
-          {kind === 'good' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />}
+          {kind === 'good' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />}
           <div><p className="text-sm text-ink-800">{s.text}</p><p className="mt-0.5 flex gap-1 text-xs text-ink-500"><Quote className="mt-0.5 h-3 w-3 shrink-0 text-ink-300" />{s.cite}</p></div>
         </li>
       ))}

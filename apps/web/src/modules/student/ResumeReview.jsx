@@ -90,7 +90,7 @@ export default function ResumeReview({ resume, onClose }) {
 
         <Section title={`Skills (${skills.length})`} conf={conf.skills} on={use.skills} onToggle={() => toggle('skills')} note="Added to your existing skills">
           <div className="flex flex-wrap gap-1.5">
-            {skills.map((s) => <span key={s} className="inline-flex items-center gap-1 rounded-md bg-ink-100 px-2 py-1 text-xs">{s}{(p.unmappedSkills || []).includes(s) && <span title="Not in the skill taxonomy yet" className="text-amber-600">*</span>}<button aria-label={`Remove ${s}`} onClick={() => setSkills((l) => l.filter((x) => x !== s))}><X className="h-3 w-3 text-ink-400 hover:text-ink-700" /></button></span>)}
+            {skills.map((s) => <span key={s} className="inline-flex items-center gap-1 rounded-md bg-ink-100 px-2 py-1 text-xs">{s}{(p.unmappedSkills || []).includes(s) && <span title="Not in the skill taxonomy yet" className="text-amber-700">*</span>}<button aria-label={`Remove ${s}`} onClick={() => setSkills((l) => l.filter((x) => x !== s))}><X className="h-3 w-3 text-ink-400 hover:text-ink-700" /></button></span>)}
           </div>
           <div className="mt-2 flex gap-2"><input className="input" placeholder="Add a skill the parser missed" value={newSkill} onChange={(e) => setNewSkill(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && newSkill.trim()) { setSkills((l) => [...new Set([...l, newSkill.trim()])]); setNewSkill(''); } }} /><Button icon={Plus} onClick={() => { if (newSkill.trim()) { setSkills((l) => [...new Set([...l, newSkill.trim()])]); setNewSkill(''); } }}>Add</Button></div>
         </Section>

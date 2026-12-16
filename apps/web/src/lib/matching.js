@@ -153,5 +153,5 @@ export const tierStyle = {
   Weak: 'bg-ink-100 text-ink-600 ring-ink-200',
 };
 
-export const scoreColor = (s) => (s >= 80 ? 'text-emerald-600' : s >= 65 ? 'text-amber-600' : 'text-ink-500');
+export const scoreColor = (s) => (s >= 80 ? 'text-emerald-700' : s >= 65 ? 'text-amber-700' : 'text-ink-500');
 export const scoreBg = (s) => (s >= 80 ? 'bg-emerald-500' : s >= 65 ? 'bg-amber-500' : 'bg-ink-400');

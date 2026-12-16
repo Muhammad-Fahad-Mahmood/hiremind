@@ -124,7 +124,7 @@ export default function JobDetail() {
           </AIPanel>
           <Card className="p-5">
             <div className="flex items-center justify-between"><p className="flex items-center gap-2 text-sm font-semibold"><AITag />Application readiness</p><Badge tone={ready.verdict === 'Ready' ? 'good' : ready.verdict === 'Almost ready' ? 'warn' : 'bad'}>{ready.verdict}</Badge></div>
-            <ul className="mt-3 space-y-2">{ready.items.map((i) => <li key={i.text} className="flex items-center gap-2 text-sm">{i.ok ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : i.warn ? <AlertTriangle className="h-4 w-4 text-amber-500" /> : <XCircle className="h-4 w-4 text-rose-500" />}{i.text}</li>)}</ul>
+            <ul className="mt-3 space-y-2">{ready.items.map((i) => <li key={i.text} className="flex items-center gap-2 text-sm">{i.ok ? <CheckCircle2 className="h-4 w-4 text-emerald-700" /> : i.warn ? <AlertTriangle className="h-4 w-4 text-amber-500" /> : <XCircle className="h-4 w-4 text-rose-500" />}{i.text}</li>)}</ul>
             {match.missingMust.length > 0 && <Link to="/student/career"><Button size="sm" variant="aiSoft" className="mt-3">See learning plan for {match.missingMust[0]}</Button></Link>}
           </Card>
         </div>

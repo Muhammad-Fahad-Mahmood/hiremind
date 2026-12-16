@@ -1,9 +1,10 @@
 // Shared shell for all three panels: sidebar, top bar, notifications, mobile drawer.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../auth/AuthProvider';
 import { api } from '../../api';
 import { NavLink, useNavigate, Link } from 'react-router-dom';
-import { Bell, Menu as MenuIcon, X, Search, ChevronDown, LogOut, Sparkles, MailWarning, UserCog } from 'lucide-react';
+import { Bell, Menu as MenuIcon, X, Search, ChevronDown, LogOut, Sparkles, MailWarning, UserCog, WifiOff } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
 import { Avatar, Menu, Toasts } from '../ui';
 import { cx, daysAgo } from '../../lib/format';
@@ -81,6 +82,28 @@ function Notifications({ role }) {
   );
 }
 
+// Data that failed to load because the network or server failed (not "not allowed" or "not found", which pages handle
+// themselves). Without this an unreachable API looks like an empty page: "No applications yet".
+const failedToLoad = (q) => q.state.status === 'error' && q.state.data === undefined && !(q.state.error?.status >= 400 && q.state.error?.status < 500);
+export function LoadErrorBanner() {
+  const qc = useQueryClient();
+  const [failed, setFailed] = useState(0);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const count = () => setFailed(qc.getQueryCache().findAll({ predicate: failedToLoad }).length);
+    count();
+    return qc.getQueryCache().subscribe(count);
+  }, [qc]);
+  if (!failed) return null;
+  const retry = async () => { setBusy(true); await qc.refetchQueries({ predicate: failedToLoad }).catch(() => {}); setBusy(false); };
+  return (
+    <div role="alert" data-testid="load-error" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800">
+      <WifiOff className="h-4 w-4" aria-hidden="true" />Some information on this page couldn’t be loaded (connection or server problem), so lists may look emptier than they are.
+      <button className="font-medium underline" disabled={busy} onClick={retry}>{busy ? 'Retrying…' : 'Retry'}</button>
+    </div>
+  );
+}
+
 function Banners() {
   const { user, impersonatedBy } = useAuth();
   const [sent, setSent] = useState(false);
@@ -129,6 +152,7 @@ export default function AppShell({ nav, role, panelLabel, user: panelUser, child
             items={[{ label: 'Sign out', icon: LogOut, onClick: signOut }]} />
         </header>
         <Banners />
+        <LoadErrorBanner />
         <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 lg:px-8">{children}</main>
       </div>
       <Toasts />

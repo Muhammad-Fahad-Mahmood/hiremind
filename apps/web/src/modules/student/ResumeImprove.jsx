@@ -72,7 +72,7 @@ function SummaryChecks() {
   if (!checks.length) return null;
   return (
     <div className="mt-4 space-y-1.5 text-xs">
-      {checks.map((c) => <p key={c.id} className={cx('flex items-center gap-2', c.ok ? 'text-emerald-600' : 'text-rose-600')}>{c.ok ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}{c.text}</p>)}
+      {checks.map((c) => <p key={c.id} className={cx('flex items-center gap-2', c.ok ? 'text-emerald-700' : 'text-rose-700')}>{c.ok ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}{c.text}</p>)}
     </div>
   );
 }
@@ -166,7 +166,7 @@ function TailorToJob() {
     <div className="space-y-4">
       <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
         <Target className="h-5 w-5 text-ink-400" />
-        <div className="flex-1"><p className="text-sm font-medium">Tailor your resume for</p><Select value={jobId} onChange={setJobId} options={list.map((x) => ({ value: x.job.id, label: `${x.job.title} · ${x.company.name}` }))} className="mt-1 max-w-lg" /></div>
+        <div className="flex-1"><p className="text-sm font-medium">Tailor your resume for</p><Select label="Job to tailor for" value={jobId} onChange={setJobId} options={list.map((x) => ({ value: x.job.id, label: `${x.job.title} · ${x.company.name}` }))} className="mt-1 max-w-lg" /></div>
         <MatchScore match={match} size={64} />
       </Card>
       {q.isLoading && <Card className="p-6 text-center text-sm text-ink-500">Reading the job…</Card>}

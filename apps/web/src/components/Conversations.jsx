@@ -123,7 +123,7 @@ function NewMessage({ open, onClose, applicants, onStarted }) {
     <Modal open onClose={onClose} title="New message" footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" disabled={!appId || !text.trim()} onClick={async () => {
       try { const r = await api.hiring.startThread({ applicationId: appId, text: text.trim(), aiDrafted }); toast('Message sent'); onStarted(r.thread.id); onClose(); setText(''); setAppId(''); } catch (e) { toast(e.message, 'bad'); }
     }}>Send</Button></>}>
-      <Select value={appId} onChange={setAppId} options={[{ value: '', label: 'Choose an applicant…' }, ...options]} />
+      <Select label="Applicant" value={appId} onChange={setAppId} options={[{ value: '', label: 'Choose an applicant…' }, ...options]} />
       <div className="mt-3 flex items-center gap-2"><Button size="sm" variant="aiSoft" icon={Wand2} disabled={!appId} onClick={async () => { try { const r = await api.hiring.draft(appId); setText(r.draft.body); setAiDrafted(true); } catch (e) { toast(e.message, 'bad'); } }}>AI draft</Button>{aiDrafted && <span className="text-xs text-ai-700">Edit before sending.</span>}</div>
       <textarea aria-label="New message text" rows={6} className="input mt-2" value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a message…" />
     </Modal>
