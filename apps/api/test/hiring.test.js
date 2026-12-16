@@ -160,8 +160,12 @@ describe.skipIf(!dbUri)('hiring (Phase 8)', () => {
 
   it('the recruiter reschedules; the student gets an updated invite', async () => {
     const before = outbox.length;
+    await Interview.updateOne({ _id: ivId }, { duration: 90 });
+    const panel = (await Interview.findById(ivId)).interviewerIds.map(String);
     const r = await api().patch(`/api/interviews/${ivId}`).set(auth(owner)).send(tomorrow('15:00', 3));
-    expect(r.body.interview).toMatchObject({ status: 'Scheduled', time: '15:00', rescheduleRequest: null });
+    expect(r.body.interview).toMatchObject({ status: 'Scheduled', time: '15:00', rescheduleRequest: null, duration: 90 });
+    // fields the reschedule didn't mention stay as they were (zod 4 would otherwise fill in defaults)
+    expect((await Interview.findById(ivId)).interviewerIds.map(String)).toEqual(panel);
     expect(outbox.slice(before).find((m) => m.to === ACCOUNTS.student).attachments[0].content).toMatch(/SEQUENCE:1/);
   });
 

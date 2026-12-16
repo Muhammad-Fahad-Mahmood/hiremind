@@ -30,6 +30,7 @@ import { searchRoutes, studentInvitations, interviewRoutes, kitRoutes, messageRo
 import devRoutes from './modules/dev/dev.routes.js';
 import { adminTrust, support } from './modules/trust/trust.routes.js';
 import { apiLimiter } from './middleware/rateLimit.js';
+import { rejectOperators } from './middleware/sanitize.js';
 import { settingsMiddleware } from './lib/settings.js';
 import { timing } from './lib/ops.js';
 import opsRoutes from './modules/admin/ops.routes.js';
@@ -40,6 +41,7 @@ const openapi = JSON.parse(readFileSync(new URL('../../../packages/contracts/ope
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  app.set('query parser', 'simple'); // ?a[b]=1 stays the string key "a[b]", never an object (operator injection)
   app.set('trust proxy', 1);
   app.use(requestId);
   app.use(pinoHttp({ logger, genReqId: (req) => req.id, autoLogging: { ignore: (req) => req.url === '/api/health' } }));
@@ -47,6 +49,7 @@ export function createApp() {
   app.use(cors({ origin: config.CORS_ORIGIN.split(','), credentials: true }));
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
+  app.use('/api', rejectOperators);
   app.use('/api', timing, settingsMiddleware);
 
   app.get('/api/openapi.json', (_req, res) => res.json(openapi));

@@ -42,7 +42,7 @@ aiRoutes.post('/jd/check', validate({ body: z.object({ title: str(160).optional(
 // Talent pool preview: how many consenting students on HireMind would match these requirements (counts only).
 aiRoutes.post('/jd/pool', validate({ body: z.object({
   requirements: z.object({ mustHave: z.array(str(60)).max(30), niceToHave: z.array(str(60)).max(30), minYears: z.number().min(0).max(40), educationLevel: str(40).optional(), educationFields: z.array(str(80)).max(20).optional() }),
-  weights: z.record(z.number()).optional(), focus: z.array(str(40)).max(10).optional(), type: str(40).optional(), seniority: str(40).optional(), workMode: str(20).optional(), location: str(80).optional(),
+  weights: z.record(z.string(), z.number()).optional(), focus: z.array(str(40)).max(10).optional(), type: str(40).optional(), seniority: str(40).optional(), workMode: str(20).optional(), location: str(80).optional(),
 }).strict() }), asyncHandler(async (req, res) => {
   const users = await User.find({ role: 'student', status: 'active', 'consent.talentPool': true }).select('_id name email consent seedKey phone').limit(2000);
   const profiles = await StudentProfile.find({ userId: { $in: users.map((u) => u._id) } });

@@ -212,7 +212,7 @@ const rolesDto = () => ({
 
 router.get('/roles', authorize('platform.config'), asyncHandler(async (req, res) => res.json(rolesDto())));
 
-router.put('/roles', authorize('platform.config'), validate({ body: z.object({ roles: z.record(z.enum(Object.keys(ROLE_PERMISSIONS)), z.array(z.enum(Object.keys(PERMISSIONS))).max(30)).nullable() }).strict() }), asyncHandler(async (req, res) => {
+router.put('/roles', authorize('platform.config'), validate({ body: z.object({ roles: z.partialRecord(z.enum(Object.keys(ROLE_PERMISSIONS)), z.array(z.enum(Object.keys(PERMISSIONS))).max(30)).nullable() }).strict() }), asyncHandler(async (req, res) => {
   let next = null;
   if (req.body.roles) {
     next = { ...(settings().roles || {}) };
