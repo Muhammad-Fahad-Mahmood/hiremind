@@ -2,6 +2,7 @@
 // Rule of the module: models score and explain; only an admin suspends a company or an account, and every such action
 // carries a reason and an audit entry. The one automatic step is holding a high-risk job for review (not public until
 // an admin approves it), which doesn't touch the account that posted it.
+import { settings, feature } from '../../lib/settings.js';
 import { config } from '../../config.js';
 import { Job, Company, User, File, Session, Application, Message, AuditLog, RiskFlag, MatchResult } from '../../models/index.js';
 import { aiClient } from '../../lib/aiClient.js';
@@ -10,8 +11,8 @@ import { logger } from '../../lib/logger.js';
 import { getQueue } from '../../lib/queue.js';
 import { publicId } from '../../lib/ids.js';
 
-export const HOLD_THRESHOLD = () => Number(process.env.MODERATION_HOLD_THRESHOLD || 50); // ≥ held until reviewed
-export const REVIEW_THRESHOLD = () => Number(process.env.MODERATION_REVIEW_THRESHOLD || 40); // ≥ stays public, listed for review
+export const HOLD_THRESHOLD = () => Number(process.env.MODERATION_HOLD_THRESHOLD || settings().moderation.holdThreshold); // ≥ held until reviewed
+export const REVIEW_THRESHOLD = () => Number(process.env.MODERATION_REVIEW_THRESHOLD || settings().moderation.reviewThreshold); // ≥ stays public, listed for review
 const MODERATE = 'moderate-job';
 
 const adminIds = async () => (await User.find({ role: 'admin', status: 'active' }).select('_id')).map((u) => u._id);
@@ -49,7 +50,7 @@ export async function moderateJob(job, { reason = 'publish' } = {}) {
   if (before !== 'removed') {
     const adminApproved = m.decision === 'approved' && m.checkedVersion === job.version; // an admin already cleared this exact text
     if (adminApproved) status = 'approved';
-    else if (r.score >= HOLD_THRESHOLD()) status = 'pending';
+    else if (r.score >= HOLD_THRESHOLD()) status = feature('fraudHold') ? 'pending' : 'review'; // flag off: listed for review, stays public
     else if (r.score >= REVIEW_THRESHOLD() || (m.reports || 0) >= 3 || before === 'hidden' || (before === 'review' && !m.decision)) status = 'review'; // edited hidden jobs and reported ones keep a place in the queue
     else status = 'approved';
   }

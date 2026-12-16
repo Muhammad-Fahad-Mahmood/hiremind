@@ -6,7 +6,7 @@ import { Card, Button, StatusBadge, CompanyLogo, Segmented, EmptyState, PageHead
 import { MatchPill } from '../../components/ai/Match';
 import { matchCandidateToJob } from '../../lib/matching';
 import { companyOf } from '../../lib/lookup';
-import { STAGES, studentStatus } from '../../data/activity';
+import { STAGES, studentStatus } from '../../lib/constants';
 import { cx, fmtDate, daysAgo } from '../../lib/format';
 
 export default function Applications() {

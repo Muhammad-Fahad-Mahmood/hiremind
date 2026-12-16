@@ -42,6 +42,8 @@ const schema = z.object({
   RUN_WORKER: z.enum(['true', 'false']).default('true'), // run queue workers inside the API process
   QUEUE_BACKOFF_MS: z.coerce.number().default(2000),
   PARSE_TIMEOUT_MS: z.coerce.number().default(120000),
+  // Optional bearer token for scraping GET /api/metrics (Prometheus). Admin access tokens work too.
+  METRICS_TOKEN: z.string().optional().transform((v) => v || undefined).refine((v) => !v || v.length >= 16, 'METRICS_TOKEN must be at least 16 characters'),
   // Test-only helper routes (/api/dev/*): never enable in production
   ENABLE_DEV_ROUTES: z.enum(['true', 'false']).default('false'),
 });

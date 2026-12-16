@@ -3,65 +3,39 @@ import { Briefcase, Users, CalendarDays, Timer, ArrowRight, AlertTriangle, Spark
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { useApp } from '../../store/AppStore';
 import { useAuth } from '../../auth/AuthProvider';
-import { useApplicants, useMyJobs, RECRUITER } from './helpers';
-import { Card, CardHeader, Stat, AIPanel, Button, Avatar, Badge, StatusBadge } from '../../components/ui';
+import { useApplicants, useMyJobs } from './helpers';
+import { Card, CardHeader, Stat, AIPanel, Avatar } from '../../components/ui';
 import { MatchPill } from '../../components/ai/Match';
-import { STAGES } from '../../data/activity';
-import { weeklyApplications } from '../../data/analytics';
-import { fmtDate, daysAgo, daysUntil, TODAY } from '../../lib/format';
-import { tierStyle } from '../../lib/matching';
+import { STAGES } from '../../lib/constants';
+import { fmtDate } from '../../lib/format';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../api';
-import { useInterviews, hiringLive } from '../../lib/hiring';
+import { useInterviews } from '../../lib/hiring';
 
 export default function Overview() {
-  const { interviews: demoIvs, company } = useApp();
-  const live = hiringLive();
-  const { interviews: liveIvs } = useInterviews();
-  const interviews = live ? liveIvs : demoIvs;
-  const dash = useQuery({ queryKey: ['recruiter-dashboard'], queryFn: () => api.hiring.dashboard(), enabled: live, retry: false, staleTime: 30_000 }).data;
+  const { company } = useApp();
+  const { interviews } = useInterviews();
+  const dash = useQuery({ queryKey: ['recruiter-dashboard'], queryFn: () => api.hiring.dashboard(), retry: false, staleTime: 30_000 }).data;
   const hour = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Karachi' }));
   const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const { user } = useAuth();
   const jobs = useMyJobs();
   const all = useApplicants();
   const open = jobs.filter((j) => j.status === 'Open');
-  const thisWeek = all.filter((x) => daysAgo(x.app.appliedAt) !== '' && Date.parse(TODAY) - Date.parse(x.app.appliedAt) <= 7 * 864e5);
-  const waiting = all.filter((x) => ['Applied', 'Screening'].includes(x.app.stage) && x.ev.match.tier !== 'Weak');
   const myIvs = interviews.filter((i) => all.some((x) => x.app.id === i.applicationId) && ['Scheduled', 'Confirmed', 'Reschedule requested'].includes(i.status)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const pct = (a, b) => (b ? `${a - b >= 0 ? '+' : ''}${Math.round(((a - b) / b) * 100)}%` : undefined);
 
   return (
     <div className="space-y-6">
-      <div><h1 className="h-page">{live ? greet : 'Good evening'}, {(user?.name || RECRUITER.name).split(' ')[0]}</h1><p className="mt-1 text-sm text-ink-500">{company?.name || 'Nexora Technologies'} · {open.length} open jobs · {all.filter((x) => !['Rejected', 'Hired'].includes(x.app.stage)).length} active candidates</p></div>
+      <div><h1 className="h-page">{greet}, {(user?.name || '').split(' ')[0]}</h1><p className="mt-1 text-sm text-ink-500">{company?.name} · {open.length} open jobs · {all.filter((x) => !['Rejected', 'Hired'].includes(x.app.stage)).length} active candidates</p></div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Open jobs" value={open.length} hint={`${jobs.filter((j) => j.status === 'Draft').length} draft`} icon={Briefcase} />
-        <Stat label="New applicants (7 days)" value={live ? dash?.newApplicants.thisWeek ?? '—' : thisWeek.length} delta={live ? (dash ? pct(dash.newApplicants.thisWeek, dash.newApplicants.lastWeek) : undefined) : '+18%'} hint="vs last week" icon={Users} />
-        <Stat label="Interviews this week" value={live ? dash?.interviewsThisWeek.count ?? '—' : myIvs.length} hint={live ? (dash?.interviewsThisWeek.next ? `Next: ${fmtDate(dash.interviewsThisWeek.next.date)} ${dash.interviewsThisWeek.next.time}` : 'None in the next 7 days') : myIvs[0] ? `Next: ${fmtDate(myIvs[0].date)}` : ''} icon={CalendarDays} />
-        <Stat label="Median time to shortlist" value={live ? (dash?.medianDaysToShortlist != null ? `${dash.medianDaysToShortlist} days` : '—') : '2.6 days'} delta={live ? undefined : '-72%'} hint={live ? 'from applying to shortlisted' : 'since AI ranking'} icon={Timer} ai />
+        <Stat label="New applicants (7 days)" value={dash?.newApplicants.thisWeek ?? '—'} delta={dash ? pct(dash.newApplicants.thisWeek, dash.newApplicants.lastWeek) : undefined} hint="vs last week" icon={Users} />
+        <Stat label="Interviews this week" value={dash?.interviewsThisWeek.count ?? '—'} hint={dash?.interviewsThisWeek.next ? `Next: ${fmtDate(dash.interviewsThisWeek.next.date)} ${dash.interviewsThisWeek.next.time}` : 'None in the next 7 days'} icon={CalendarDays} />
+        <Stat label="Median time to shortlist" value={dash?.medianDaysToShortlist != null ? `${dash.medianDaysToShortlist} days` : '—'} hint="from applying to shortlisted" icon={Timer} ai />
       </div>
 
-      {live ? <LivePriorities p={dash?.priorities} /> : (
-      <AIPanel title="Today’s priorities" subtitle="Generated from your pipeline at 08:00">
-        <div className="grid gap-3 md:grid-cols-3">
-          <Link to="/recruiter/jobs/job-101" className="rounded-lg bg-white p-3 ring-1 ring-ink-100 hover:ring-ai-300">
-            <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-700"><CheckCircle2 className="h-3.5 w-3.5" />Review</p>
-            <p className="mt-1 text-sm font-semibold">{waiting.length} good-fit candidates awaiting review</p>
-            <p className="mt-1 text-xs text-ink-600">{waiting.slice(0, 3).map((x) => `${x.cand.name} (${x.ev.match.total}%)`).join(', ')}.</p>
-          </Link>
-          <Link to="/recruiter/jobs/job-103" className="rounded-lg bg-white p-3 ring-1 ring-ink-100 hover:ring-ai-300">
-            <p className="flex items-center gap-1.5 text-xs font-medium text-amber-700"><AlertTriangle className="h-3.5 w-3.5" />At risk</p>
-            <p className="mt-1 text-sm font-semibold">Senior DevOps closes in {daysUntil('2026-12-05')} days</p>
-            <p className="mt-1 text-xs text-ink-600">Only 1 Strong applicant. 2 talent-pool profiles score above 70 — consider inviting them.</p>
-          </Link>
-          <Link to="/recruiter/jobs/job-101" className="rounded-lg bg-white p-3 ring-1 ring-ink-100 hover:ring-ai-300">
-            <p className="flex items-center gap-1.5 text-xs font-medium text-ai-700"><Sparkles className="h-3.5 w-3.5" />Insight</p>
-            <p className="mt-1 text-sm font-semibold">Docker is the top gap for Backend</p>
-            <p className="mt-1 text-xs text-ink-600">Missing for {all.filter((x) => x.job.id === 'job-101' && x.ev.match.missingMust.includes('Docker')).length} of {all.filter((x) => x.job.id === 'job-101').length} applicants. Making it nice-to-have would lift several into Possible.</p>
-          </Link>
-        </div>
-      </AIPanel>
-      )}
+      <LivePriorities p={dash?.priorities} />
 
       <div className="grid gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
@@ -100,7 +74,7 @@ export default function Overview() {
           <CardHeader title="Applications & candidate quality" subtitle="Weekly applications and average AI match of new applicants" />
           <div className="h-56 px-2 pb-3">
             <ResponsiveContainer>
-              <AreaChart data={live ? (dash?.weekly || []).map((w) => ({ ...w, week: fmtDate(w.week).replace(/, \d{4}$/, '') })) : weeklyApplications} margin={{ left: -18, right: 8 }}>
+              <AreaChart data={(dash?.weekly || []).map((w) => ({ ...w, week: fmtDate(w.week).replace(/, \d{4}$/, '') }))} margin={{ left: -18, right: 8 }}>
                 <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1f7a72" stopOpacity={0.25} /><stop offset="100%" stopColor="#1f7a72" stopOpacity={0} /></linearGradient></defs>
                 <CartesianGrid stroke="#eeeef1" vertical={false} />
                 <XAxis dataKey="week" tick={{ fontSize: 11, fill: '#71717f' }} axisLine={false} tickLine={false} />

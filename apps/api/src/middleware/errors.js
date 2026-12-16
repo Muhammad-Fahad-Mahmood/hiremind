@@ -10,7 +10,7 @@ export function notFoundHandler(req, _res, next) {
 export function errorHandler(err, req, res, _next) {
   const known = err instanceof AppError;
   const status = known ? err.status : err.type === 'entity.parse.failed' ? 400 : 500;
-  if (status >= 500) logger.error({ err, requestId: req.id }, 'Unhandled error');
+  if (status >= 500) { logger.error({ err, requestId: req.id }, 'Unhandled error'); if (process.env.DEBUG_ERRORS) console.error(err); }
   res.status(status).json({
     error: {
       code: known ? err.code : status === 400 ? 'BAD_JSON' : 'INTERNAL',

@@ -1,3 +1,5 @@
+import { permissionsFor, PERMISSIONS } from '../../lib/permissions.js';
+import { assertSeatAvailable, effectivePlan, usageFor } from '../../lib/billing.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import { asyncHandler } from '../../lib/asyncHandler.js';
@@ -80,13 +82,25 @@ router.get('/me/members', authorize('company.view'), asyncHandler(async (req, re
   res.json({
     members: members.map((m) => ({ id: String(m._id), name: m.name, email: m.email, role: companyRoleLabel(m.companyRole), companyRole: m.companyRole, title: m.title || '', jobs: jobsBy[m.name] || 0, lastActive: m.lastLoginAt || null, isYou: String(m._id) === String(req.user._id) })),
     invitations: invites.map((i) => ({ id: String(i._id), email: i.email, role: companyRoleLabel(i.companyRole), companyRole: i.companyRole, expiresAt: i.expiresAt })),
+    // What each company role can do right now (admins can edit roles), for "What each role can do".
+    roles: ['owner', 'recruiter', 'hiringManager', 'interviewer'].map((r) => ({ key: r, label: companyRoleLabel(r), permissions: permissionsFor({ role: 'recruiter', companyRole: r }).map((p) => PERMISSIONS[p]) })),
   });
+}));
+
+// The company's plan, limits and this month's usage (recruiter Settings).
+router.get('/me/plan', authorize('company.view'), asyncHandler(async (req, res) => {
+  const c = await Company.findById(req.user.companyId);
+  if (!c) throw notFound('Company not found');
+  const plan = effectivePlan(c);
+  const usage = (await usageFor([c]))[String(c._id)];
+  res.json({ plan: { id: plan.id, price: plan.price, features: plan.features }, subscription: { status: c.subscription?.status || 'active', renewsAt: c.subscription?.renewsAt || null }, limits: { jobs: plan.jobs, seats: plan.seats, aiScreens: plan.aiScreens }, usage });
 }));
 
 router.post('/me/invitations', authorize('team.manage'), validate({ body: z.object({ email: z.string().trim().toLowerCase().email(), companyRole: z.enum(ROLES).exclude(['owner']) }) }), asyncHandler(async (req, res) => {
   const { email, companyRole } = req.body;
   if (await User.exists({ email })) throw conflict('That email already has a HireMind account. Ask them to use a different work email.');
   await OneTimeToken.updateMany({ type: 'invite', companyId: req.user.companyId, email, usedAt: null }, { usedAt: new Date() }); // replace older invites
+  await assertSeatAvailable(req.user.companyId);
   const token = await oneTime('invite', { email, companyId: req.user.companyId, companyRole, invitedBy: req.user._id }, 7 * 864e5);
   const company = await Company.findById(req.user.companyId);
   await emails.invite(email, company.name, req.user.name, companyRoleLabel(companyRole), token);

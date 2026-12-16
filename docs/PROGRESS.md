@@ -12,22 +12,18 @@ Source of truth between build sessions. Each session reads this first and update
 | 6 · Recruiter AI (C5) + pipeline | Dec 13 | ✅ Complete (PR #6 open) | [PHASE-6](reports/PHASE-6.md) |
 | 7 · Student AI (C6, A4, C7) | Dec 13 | ✅ Complete (PR #7 open) | [PHASE-7](reports/PHASE-7.md) |
 | 8 · NL search (C8), interviews (A1), messages (M3) | Dec 14 | ✅ Complete (PR #8 open) | [PHASE-8](reports/PHASE-8.md) |
-| 9 · Trust & safety: verification, moderation (A6), risk, tickets (A7) | Dec 14 | ✅ Complete (PR open) | [PHASE-9](reports/PHASE-9.md) |
-| 10 · Analytics, fairness, admin ops (M4) | Dec 10 | ⏳ Next | |
-| 11 · Hardening and AI evaluation | Dec 11 | | |
+| 9 · Trust & safety: verification, moderation (A6), risk, tickets (A7) | Dec 14 | ✅ Complete (PR #9 open) | [PHASE-9](reports/PHASE-9.md) |
+| 10 · Analytics, fairness, admin ops (M4) | Dec 14 | ✅ Complete (PR open) | [PHASE-10](reports/PHASE-10.md) |
+| 11 · Hardening and AI evaluation | Dec 11 | ⏳ Next | |
 | 12 · Deployment and delivery (M5) | Dec 12 | | |
 
 ## Live modules
 
-`DEFAULT_LIVE` in `apps/web/src/api/config.js`: **auth, profiles, companies, admin-users, audit, jobs, applications, notifications, resumes, matching, pipeline, student-ai, hiring**
-(`VITE_LIVE_MODULES` overrides; `none` = fully mocked UI).
-
-Live pages: account pages (sign in, register, verify, forgot/reset, accept invite) · Student: overview, profile, settings, resumes,
-resume analysis, resume improvement, career assistant, job match lab, find jobs (recommendations with thumbs),
-job detail + apply, company profile, saved jobs, applications, notifications · Recruiter: jobs list, job editor (form),
-job applicants (server screening summary), candidate profile (cited AI evaluation, parsed profile, notes & activity, resume), pipeline board (company
-pipeline stages), compare, settings (pipeline stages, blind review), company, team, notifications · Admin: users, audit log.
-Pages that are still demo show a yellow "Demo page" note (`DEMO_PAGES` in `components/layout/AppShell.jsx`).
+Every page runs on the live API (Milestone M4, Phase 10). The prototype's mock adapter, `VITE_LIVE_MODULES`, the demo
+banner and `apps/web/src/data` are gone; the demo data set now lives only in `apps/api/src/scripts/seed-data` and reaches
+the app through the database (`npm run seed`). `npm run check:no-mock -w @hiremind/web` (in CI after the build) fails if a
+seed record's identifying strings appear in the built bundle or any source file imports the seed data. The crawl test
+fails on demo/prototype wording, an empty page or any API 5xx on every route.
 
 ## Current state
 
@@ -85,12 +81,31 @@ Pages that are still demo show a yellow "Demo page" note (`DEMO_PAGES` in `compo
   is the one definition of a public job; `Company.status` suspended blocks sign-in. Nightly anomaly scan 02:00 PKT.
   `MODERATION_HOLD_THRESHOLD` (50) / `MODERATION_REVIEW_THRESHOLD` (40). Seed: `scripts/seed-trust.js` (Brightpath scam company).
   JD paste keeps non-skill prose under requirement headings in the summary (so it is shown and risk-scored).
+- Phase 10: platform settings in one `settings` document (`lib/settings.js`, read synchronously via `settings()`, refreshed
+  every 15 s, on every request in tests): feature flags (`requireFeature()` → 403 `FEATURE_OFF`; `/api/config/public` for the
+  UI's `useFeatures()`), default matching weights, moderation thresholds (env vars still win), AI budget, security (lockout
+  attempts/minutes on `User.failedLogins`/`lockedUntil`, min password length in `passwordSchema`, access-token minutes, API rate
+  limit), role overrides (`permissionsFor` merges them; `ROLE_SCOPE` and `LOCKED` guard the editor), plans. Billing:
+  `lib/billing.js` (`effectivePlan`, `assertCanPublish` → 402 `PLAN_LIMIT`, `assertSeatAvailable`, `usageFor`);
+  `Company.subscription` set by admins. Analytics: `modules/analytics` (`/api/analytics/recruiter`, `/recruiter/fairness`,
+  `/api/reports` CSV + weekly/monthly email schedules on `Company.reportSchedules`), admin `modules/admin/ops.routes.js`
+  (`/api/admin/{metrics,briefing,reports/:type,ai/services,taxonomy/queue,plans,subscriptions,config,roles,broadcasts,emails,
+  system,security}`), `/api/metrics` (Prometheus; admin token or `METRICS_TOKEN`). New collections in `models/Ops.js`:
+  `aicalls` (every AI call with service, ms, outcome and LLM tokens/cost from the AI service's `X-LLM-*` headers; TTL 120 d),
+  `emaillogs` (kind per `EMAIL_KINDS`), `broadcasts`, `demographics` (consented diversity data, never read outside the
+  fairness report; withdrawing consent or deleting the account deletes it), `skillaliases` (taxonomy queue decisions,
+  applied in `lib/skillsClient.js`). `lib/ops.js`: request timing and an event ring buffer for System activity.
+  Aggregations that FerretDB lacks (`$dateToString`, `$ifNull`, `$cond`) are grouped in JavaScript instead.
+  AI service 0.10.0: `app/insights/fairness.py` (4/5 rule, groups < 5 suppressed, "Not disclosed" never the reference,
+  two-proportion z-test), `app/insights/narrate.py` (A8: insights only from the numbers given; an LLM insight with a number not
+  in the input is dropped and replaced by the template), `app/ops/metrics.py` (per-route latency, LLM tokens and estimated cost,
+  `GET /v1/metrics` with component versions).
 - Parser: "(cid:N)" glyphs are cleaned and counted (`layout.unreadableGlyphs`); `numbers()` understands unit suffixes;
   JD rules read inline headings and "is a plus" sentences.
-- `api/index.js` merge now keeps live records over demo records with the same id (was the "reverts after refresh" bug).
 - Seed shifts job deadlines forward by the days since 2026-12-03 so open demo jobs stay open.
-- Contract: 119 paths in `packages/contracts/openapi.json` (v0.9.0).
-- Tests: API 215 (needs `MONGODB_URI_TEST`), web unit 9, AI 201, Playwright 48 (incl. W1, Phase 9 demos, reload-persistence).
+- Contract: 145 paths in `packages/contracts/openapi.json` (v0.10.0).
+- Tests: API 235 (needs `MONGODB_URI_TEST`), web unit 9, AI 216, Playwright 58 (incl. W1, Phase 9 and 10 demos, reload-persistence, live-data crawl).
+- Setup on a new machine: `docs/SETUP.md` (Windows, macOS, Linux; verified on a fresh clone).
 - Dev: `npm run dev:ai` starts the AI service with the venv Python on 127.0.0.1 (scripts/dev-ai.mjs); AI `/health` reports parsing capabilities (pdf, docx, ocr). Dates shown to users use APP_TIMEZONE (Asia/Karachi).
 - Demo password for every seeded account: `Demo@12345`.
 
@@ -100,7 +115,6 @@ Pages that are still demo show a yellow "Demo page" note (`DEMO_PAGES` in `compo
 - Vitest instead of Jest for the API (native ES modules; same API as Jest).
 - Interview scorecard ratings stored as `[{ criterion, score }]` (Mongo map keys can't contain dots, e.g. "Node.js depth").
 - Access token in memory only (never localStorage); refresh token only in an httpOnly cookie.
-- Live student profile ids reuse the seed key (`cand-001`) so mock applications still link until Phase 3 moves them.
 - Public ids: seeded records keep their prototype id (`job-101`, `app-1004`, `comp-001`) as `id`; records created in the app use
   their ObjectId (`apps/api/src/lib/ids.js`). Routes accept either.
 - Find jobs: keyword search runs on the server; scores come from the AI service; sorting and filtering by match happen in
@@ -112,29 +126,32 @@ Pages that are still demo show a yellow "Demo page" note (`DEMO_PAGES` in `compo
 
 1. Semantic fit still uses focus-area overlap by default; embedding-based semantic scoring needs calibration data (Phase 11).
    The fastembed model download is untested here (blocked in Claude's sandbox); the built-in embedder is tested.
-2. Some pages still use prototype lookup helpers from `src/data/*` for not-yet-live data; `lib/lookup.js` (`companyOf`) covers jobs.
-3. ~30 ESLint warnings from the prototype (0 errors).
+2. (Fixed in Phase 10) no page uses prototype data any more.
+3. 1 ESLint warning in the web app, 3 in the API (0 errors).
 4. Real LLM providers are implemented and tested against fake HTTP servers only; no live key has been used in CI or Claude's
    sandbox. First run with a real key is the PM's check (see PHASE-4 report). `LLM_PROVIDER=mock` stays the default.
 5. Skill taxonomy has 378 skills, not 1,000. Resume uploads now feed the unmapped-skills queue; grow it from there.
 6. S3/MinIO storage driver is written but only the local driver is tested.
-7. Recruiter Settings: pipeline stages and blind review are live; the other AI toggles, email templates and team notification
-   settings are still demo (labelled).
-8. Admin panel jobs/applications counts are still mock data (admin moderation is Phase 9, analytics Phase 10).
+7. (Fixed in Phase 10) recruiter Settings shows only saved settings (pipelines, blind review, templates) and the plan's usage.
+8. (Fixed in Phase 10) admin figures come from the database.
 9. (Fixed in Phase 6) seeded deadlines now shift forward at seed time.
 10. Interviews, scorecards, messages and notes are live (Phase 6/8). Calendar sync is by .ics; meeting links are pasted.
 11. Seeded demo resumes have no original file, so their analysis has no ATS score (by design; upload a file to get one).
 12. Learning plans: hand-written steps for 15 skills, generic plan for others.
+13. Two-factor authentication isn't implemented (the Security page says so). Stripe isn't connected: subscriptions are recorded
+    by hand; a webhook updating `Company.subscription` is the documented extension.
+14. The web bundle is one 1.2 MB file; code-splitting per panel is Phase 11.
+15. The fairness report has small seeded groups (7 per gender), so it shows "Review needed" with "could be chance": an honest
+    demo of the method, not a finding.
 
 ## Delivery routine (every phase)
 
 Push branch `phase-<n>` → open PR → CI green → update plan statuses → send the phase report **and a zip backup of the
 whole code (`git archive`, named `hiremind-phase-<n>.zip`)** to the PM.
 
-## Next session (Phase 10, Milestone M4) starts with
+## Next session (Phase 11) starts with
 
-1. Read this file and `docs/reports/PHASE-9.md`; check PRs #4 → #9 are merged in order.
-2. Analytics, fairness (A5: adverse-impact 4/5 rule report from `feedbackevents` + consented demographics), admin operations
-   (overview with AI briefing, analytics & reports with CSV, AI operations, subscriptions as config, configuration, roles &
-   permissions editor, notifications & email, system activity, security).
-3. Remove each page from `DEMO_PAGES` as it goes live; recruiter Analytics/Reports too.
+1. Read this file and `docs/reports/PHASE-10.md`; check PRs #4 → #10 are merged in order.
+2. Hardening: responsive pass, accessibility, keyboard alternative to Kanban drag, code-splitting per panel, security checklist
+   (npm audit / pip-audit), indexes with explain(), small k6 load test, RBAC matrix re-run.
+3. AI evaluation harness (résumés, JDs, relevance pairs, summaries, NL queries) with the labels you review.

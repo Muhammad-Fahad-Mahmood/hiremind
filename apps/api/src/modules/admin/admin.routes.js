@@ -39,7 +39,7 @@ router.get('/users', authorize('user.manage'), validate({ query: pageQuery.exten
   const jobs = Object.fromEntries(jobCounts.map((j) => [j._id, j.n]));
   const items = users.map((u) => ({
     id: String(u._id), name: u.name, email: u.email, role: u.role, status: u.status, statusReason: u.statusReason, emailVerified: u.emailVerified,
-    joined: u.createdAt, lastLoginAt: u.lastLoginAt, twoFA: u.twoFactorEnabled,
+    joined: u.createdAt, lastLoginAt: u.lastLoginAt, locked: !!(u.lockedUntil && u.lockedUntil > new Date()),
     city: loc[String(u._id)] || '', applications: apps[String(u._id)] || 0,
     company: comp[String(u.companyId)] || '', companyRole: u.companyRole ? companyRoleLabel(u.companyRole) : '', jobs: jobs[u.name] || 0,
   }));

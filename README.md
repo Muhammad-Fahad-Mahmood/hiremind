@@ -7,10 +7,13 @@ Final Year Project, built in 12 phases — see `docs/PROGRESS.md` for where the 
 | --- | --- | --- |
 | Web app | `apps/web` | React 18, Vite, Tailwind CSS, Recharts |
 | API | `apps/api` | Node 20, Express, Mongoose (MongoDB) |
-| AI service | `services/ai` | Python 3.11+, FastAPI, LLM gateway |
+| AI service | `services/ai` | Python 3.11–3.13, FastAPI, LLM gateway |
 | Contracts | `packages/contracts` | OpenAPI 3 |
 
 ## Quick start (no Docker)
+
+Setting up a new computer from scratch (Windows, macOS or Linux)? Follow **[docs/SETUP.md](docs/SETUP.md)**: it covers
+installing Node, Python and MongoDB, the configuration files, and troubleshooting.
 
 Requirements: Node 20+, Python 3.11+, a MongoDB database (Atlas free tier works), and **Tesseract OCR** for scanned
 resumes (`sudo apt install tesseract-ocr` · `brew install tesseract` · Windows: install from
@@ -96,9 +99,9 @@ npm run test:e2e                                   # Playwright: signs in, opens
 
 ## How pages go live
 
-Every page was built first as an interactive prototype on mock data. `apps/web/src/api` routes each
-module to either its **mock adapter** or the **live API**; `VITE_LIVE_MODULES` (in `apps/web/.env`)
-can override the default. Each phase switches more modules to live.
+Every page was built first as an interactive prototype on mock data, and each phase switched more of it to the live
+API. Since Phase 10 (Milestone M4) every page runs on the API; the prototype's data set is only used to seed the
+database (`apps/api/src/scripts/seed-data`), and CI checks that none of it is in the web build.
 
 | Since | Live modules |
 | --- | --- |
@@ -110,3 +113,4 @@ can override the default. Each phase switches more modules to live.
 | Phase 7 | student AI: résumé analysis (30-check rubric, ATS from the file's layout), résumé improvement (no invented numbers), recommendations with thumbs up/down, career assistant with what-if, Job Match Lab, live student overview, weekly digest |
 | Phase 8 (M3) | AI talent search with a protected-attribute guard, invitations and rediscovery, interviews in both panels (.ics invites, reminders, AI kit and prep, scorecards), messages with templates and AI drafts, live recruiter overview |
 | Phase 9 | trust & safety: job risk (rules + fraud model, blind-set precision 0.92 / recall 0.80), held posts and admin moderation, company verification and suspension (admin-only), risk center with a nightly anomaly scan, AI-triaged support tickets with drafted replies, reports and complaints, hidden-text detection in résumés |
+| Phase 10 (M4) | every page on real data (mock data removed from the build, checked in CI): recruiter analytics with AI insights and a fairness (4/5 rule) report on consented data, CSV reports with email schedules; admin overview with AI briefing, platform analytics, AI operations (cost, latency, versions, taxonomy queue), plans and subscriptions with enforced limits, configuration and feature flags, roles editor, announcements and email log, system activity, security settings, Prometheus metrics |

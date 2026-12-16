@@ -1,31 +1,30 @@
 // Data hooks for the student AI pages (Phase 7). Live: the API's AI endpoints. Keys include the profile version,
 // so anything the student changes (a rewrite applied, a skill added) refetches the analysis, matches and picks.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, isLive } from '../../api';
+import { api } from '../../api';
 import { useApp } from '../../store/AppStore';
 
-export const studentAILive = () => isLive('student-ai');
 const opts = { retry: false, staleTime: 30_000 };
 
 export function useAnalysis(resumeId) {
   const { me } = useApp();
-  return useQuery({ queryKey: ['resume-analysis', resumeId || 'default', me?.profileVersion], queryFn: () => api.studentAI.analysis(resumeId), enabled: studentAILive() && !!me, ...opts });
+  return useQuery({ queryKey: ['resume-analysis', resumeId || 'default', me?.profileVersion], queryFn: () => api.studentAI.analysis(resumeId), enabled: !!me, ...opts });
 }
 export function useAnalysisHistory() {
   const { me } = useApp();
-  return useQuery({ queryKey: ['resume-analysis-history', me?.profileVersion], queryFn: () => api.studentAI.history(), enabled: studentAILive(), ...opts });
+  return useQuery({ queryKey: ['resume-analysis-history', me?.profileVersion], queryFn: () => api.studentAI.history(), ...opts });
 }
 export function useRecommendations(limit = 20) {
   const { me } = useApp();
-  return useQuery({ queryKey: ['recommendations', limit, me?.profileVersion], queryFn: () => api.studentAI.recommendations(limit), enabled: studentAILive() && !!me, ...opts });
+  return useQuery({ queryKey: ['recommendations', limit, me?.profileVersion], queryFn: () => api.studentAI.recommendations(limit), enabled: !!me, ...opts });
 }
 export function useCareer(whatIf = []) {
   const { me } = useApp();
-  return useQuery({ queryKey: ['career', whatIf.join(','), me?.profileVersion], queryFn: () => api.studentAI.career(whatIf), enabled: studentAILive() && !!me, placeholderData: (prev) => prev, ...opts });
+  return useQuery({ queryKey: ['career', whatIf.join(','), me?.profileVersion], queryFn: () => api.studentAI.career(whatIf), enabled: !!me, placeholderData: (prev) => prev, ...opts });
 }
 export function useDashboard() {
   const { me } = useApp();
-  return useQuery({ queryKey: ['student-dashboard', me?.profileVersion], queryFn: () => api.studentAI.dashboard(), enabled: studentAILive() && !!me, ...opts });
+  return useQuery({ queryKey: ['student-dashboard', me?.profileVersion], queryFn: () => api.studentAI.dashboard(), enabled: !!me, ...opts });
 }
 
 // After the profile changed on the server: refresh everything derived from it.

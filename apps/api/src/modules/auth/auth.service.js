@@ -1,3 +1,4 @@
+import { settings } from '../../lib/settings.js';
 import { randomUUID } from 'node:crypto';
 import { config, isProd } from '../../config.js';
 import { User, StudentProfile, Company, Session, OneTimeToken, AuditLog } from '../../models/index.js';
@@ -78,18 +79,37 @@ async function assertCompanyActive(user) {
   if (c?.status === 'suspended') throw new AppError(403, 'COMPANY_SUSPENDED', `Your company’s account is suspended${c.statusReason ? `: ${c.statusReason}` : ''}. Contact support if you think this is a mistake.`);
 }
 
+const lockedError = (until, now) => new AppError(429, 'ACCOUNT_LOCKED', `Too many failed sign-ins. Try again in ${Math.max(1, Math.ceil((until - now) / 60_000))} minute(s), or reset your password.`);
+
 export async function login({ email, password }, req) {
   const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash');
+  const now = new Date();
+  const sec = settings().security;
+  if (user?.lockedUntil && user.lockedUntil > now) throw lockedError(user.lockedUntil, now);
   const ok = user && (await verifyPassword(user.passwordHash, password));
   if (!ok) {
-    // Failed sign-ins on a real account feed the nightly anomaly scan (credential stuffing). No account is locked by this.
-    if (user) await AuditLog.create({ actorName: 'System', actorRole: 'system', action: 'auth.login_failed', targetType: 'user', targetId: String(user._id), target: user.email, ip: req?.ip, userAgent: req?.get?.('user-agent') }).catch(() => {});
+    // Failed sign-ins on a real account feed the nightly anomaly scan, and lock the account for a while after too many
+    // in a row (Security settings: attempts and minutes; 0 attempts turns locking off).
+    if (user) {
+      await AuditLog.create({ actorName: 'System', actorRole: 'system', action: 'auth.login_failed', targetType: 'user', targetId: String(user._id), target: user.email, ip: req?.ip, userAgent: req?.get?.('user-agent') }).catch(() => {});
+      const windowStart = new Date(now - sec.lockoutMinutes * 60_000);
+      const count = user.failedLogins?.since > windowStart ? (user.failedLogins.count || 0) + 1 : 1;
+      user.failedLogins = { count, since: count === 1 ? now : user.failedLogins.since };
+      if (sec.lockoutAttempts > 0 && count >= sec.lockoutAttempts) {
+        user.lockedUntil = new Date(now.getTime() + sec.lockoutMinutes * 60_000);
+        user.failedLogins = { count: 0, since: null };
+        await AuditLog.create({ actorName: 'System', actorRole: 'system', action: 'auth.locked', targetType: 'user', targetId: String(user._id), target: user.email, ip: req?.ip, meta: { attempts: count, minutes: sec.lockoutMinutes } }).catch(() => {});
+      }
+      await user.save();
+      if (user.lockedUntil > now) throw lockedError(user.lockedUntil, now);
+    }
     throw unauthorized('Email or password is incorrect.');
   }
   if (user.status === 'suspended') throw new AppError(403, 'ACCOUNT_SUSPENDED', `This account is suspended${user.statusReason ? `: ${user.statusReason}` : ''}. Contact support.`);
   if (user.status === 'deleted') throw unauthorized('Email or password is incorrect.');
   await assertCompanyActive(user);
   user.lastLoginAt = new Date();
+  user.failedLogins = { count: 0, since: null }; user.lockedUntil = null;
   await user.save();
   return { user, ...(await issueSession(user, req)) };
 }
@@ -136,7 +156,7 @@ export async function forgotPassword(email) {
 export async function resetPassword(token, password) {
   const t = await consume('reset-password', token);
   const user = await User.findById(t.userId);
-  user.passwordHash = await hashPassword(password); user.passwordChangedAt = new Date(); user.emailVerified = true;
+  user.passwordHash = await hashPassword(password); user.passwordChangedAt = new Date(); user.emailVerified = true; user.lockedUntil = null; user.failedLogins = { count: 0, since: null };
   await user.save();
   await Session.updateMany({ userId: user._id, revokedAt: null }, { revokedAt: new Date() });
   return user;

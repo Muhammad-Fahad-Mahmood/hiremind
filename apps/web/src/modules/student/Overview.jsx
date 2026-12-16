@@ -2,50 +2,48 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Gauge, Briefcase, CalendarDays, UserCheck, TrendingUp, Video } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { useApp } from '../../store/AppStore';
-import { useStudentMatches, useSkillGaps } from '../../lib/hooks';
+import { useStudentMatches } from '../../lib/hooks';
 import { Card, CardHeader, Stat, AIPanel, Button, StatusBadge, Bar, CompanyLogo } from '../../components/ui';
 import { MatchPill } from '../../components/ai/Match';
 import JobCard from './JobCard';
 import { companyOf } from '../../lib/lookup';
-import { studentStatus } from '../../data/activity';
-import { scoreHistory as DEMO_HISTORY, resumeReport } from '../../data/studentAI';
-import { useInterviews, hiringLive } from '../../lib/hiring';
-import { studentAILive, useDashboard, useCareer, useAnalysis, useAnalysisHistory, useRecommendations } from './studentAI';
+import { studentStatus } from '../../lib/constants';
+import { useInterviews } from '../../lib/hiring';
+import { useDashboard, useCareer, useAnalysis, useAnalysisHistory, useRecommendations } from './studentAI';
 import { fmtDate, daysAgo } from '../../lib/format';
 
 export default function Overview() {
-  const { me, applications, interviews: demoIvs, jobs } = useApp();
-  const { interviews: liveIvs } = useInterviews();
-  const interviews = hiringLive() ? liveIvs : demoIvs;
+  const { me, applications, jobs } = useApp();
+  const { interviews } = useInterviews();
   const matches = useStudentMatches();
-  const gaps = useSkillGaps();
   const myApps = applications.filter((a) => a.candidateId === me.id);
   const active = myApps.filter((a) => !['Rejected', 'Withdrawn'].includes(a.stage));
-  const myInterviews = interviews.filter((i) => (hiringLive() || myApps.some((a) => a.id === i.applicationId)) && ['Scheduled', 'Confirmed', 'Reschedule requested'].includes(i.status)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  const live = studentAILive();
+  const myInterviews = interviews.filter((i) => ['Scheduled', 'Confirmed', 'Reschedule requested'].includes(i.status)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const dash = useDashboard().data;
   const career = useCareer().data;
   const analysis = useAnalysis().data?.report;
   const history = useAnalysisHistory().data?.history;
   const reco = useRecommendations(4).data;
   const strong = matches.filter((m) => m.match.tier === 'Strong');
-  const profileChecks = [!!me.summary, me.experience.length > 0, me.education.length > 0, me.skills.length >= 8, me.projects.length > 0, me.certifications.length > 0, !!me.links?.github, false];
-  const profilePct = live && dash ? dash.completeness.pct : Math.round((profileChecks.filter(Boolean).length / profileChecks.length) * 100);
-  const missingProfile = live && dash ? dash.completeness.missing : ['Add your LinkedIn URL', 'Add links to your projects'];
-  // Live: score history per resume version, the score shown is the latest analysis.
-  const scoreHistory = live ? (history || []).map((h) => ({ version: h.version ? `v${h.version}` : 'Profile', overall: h.overall, ats: h.ats })) : DEMO_HISTORY;
-  const score = live ? analysis?.overall : resumeReport.overall;
+  const profilePct = dash ? dash.completeness.pct : null;
+  const missingProfile = dash ? dash.completeness.missing : [];
+  // Score history per resume version; the score shown is the latest analysis.
+  const scoreHistory = (history || []).map((h) => ({ version: h.version ? `v${h.version}` : 'Profile', overall: h.overall, ats: h.ats }));
+  const score = analysis?.overall;
   const prev = scoreHistory.length > 1 ? scoreHistory[scoreHistory.length - 2].overall : null;
-  const delta = live ? (score != null && prev != null ? `${score - prev >= 0 ? '+' : ''}${score - prev}` : undefined) : '+7';
-  const topFix = live ? analysis?.recommendations?.[0] : null;
-  const weakest = live && analysis ? [...analysis.sections].filter((x) => x.score != null).sort((a, b) => a.score - b.score)[0] : null;
-  const picks = live && reco ? reco.items.map((r) => matches.find((x) => x.job.id === r.jobId) && { ...matches.find((x) => x.job.id === r.jobId), reco: r }).filter(Boolean) : matches.slice(0, 4);
-  const topGap = live ? career?.gaps?.[0] : gaps[0];
+  const delta = score != null && prev != null ? `${score - prev >= 0 ? '+' : ''}${score - prev}` : undefined;
+  const topFix = analysis?.recommendations?.[0];
+  const weakest = analysis ? [...analysis.sections].filter((x) => x.score != null).sort((a, b) => a.score - b.score)[0] : null;
+  // Recommendations (C7) when the feature is on; otherwise the best matches.
+  const picks = reco ? reco.items.map((r) => matches.find((x) => x.job.id === r.jobId) && { ...matches.find((x) => x.job.id === r.jobId), reco: r }).filter(Boolean) : matches.slice(0, 4);
+  const topGap = career?.gaps?.[0];
+  const hour = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Karachi' }));
+  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="h-page">Good evening, {me.name.split(' ')[0]}</h1>
+        <h1 className="h-page">{greet}, {me.name.split(' ')[0]}</h1>
         <p className="mt-1 text-sm text-ink-500">Here’s where your job search stands today.</p>
       </div>
 
@@ -61,8 +59,8 @@ export default function Overview() {
         <div className="grid gap-4 md:grid-cols-3">
           <div className="rounded-lg bg-white p-3 ring-1 ring-ink-100">
             <p className="text-xs font-medium text-ink-500">Best-fit direction</p>
-            <p className="mt-1 text-sm font-semibold">{live ? career?.direction?.label || '—' : 'Backend Engineer (Node.js)'}</p>
-            <p className="mt-1 text-xs text-ink-600">{live ? career?.direction?.why || 'Loading…' : 'Your strongest evidence is 14 production APIs and MongoDB performance work.'} {matches[0] && `${matches[0].job.title} at ${matches[0].company.name} is your top match (${matches[0].match.total}%).`}</p>
+            <p className="mt-1 text-sm font-semibold">{career?.direction?.label || '—'}</p>
+            <p className="mt-1 text-xs text-ink-600">{career?.direction?.why || 'Loading…'} {matches[0] && `${matches[0].job.title} at ${matches[0].company.name} is your top match (${matches[0].match.total}%).`}</p>
           </div>
           <div className="rounded-lg bg-white p-3 ring-1 ring-ink-100">
             <p className="text-xs font-medium text-ink-500">Highest-impact skill to learn</p>
@@ -71,8 +69,8 @@ export default function Overview() {
           </div>
           <div className="rounded-lg bg-white p-3 ring-1 ring-ink-100">
             <p className="text-xs font-medium text-ink-500">Quick win on your resume</p>
-            <p className="mt-1 text-sm font-semibold">{live ? (topFix ? topFix.text : 'Every check passes') : 'Rewrite your summary'}</p>
-            <p className="mt-1 text-xs text-ink-600">{live ? (topFix ? `${topFix.fix}${weakest ? ` Your lowest section is ${weakest.name.toLowerCase()} (${weakest.score}).` : ''}` : 'Nothing to fix in the rubric.') : 'Summary is your lowest section (64). A specific, role-targeted summary is the fastest way to lift your score.'}</p>
+            <p className="mt-1 text-sm font-semibold">{topFix ? topFix.text : analysis ? 'Every check passes' : '—'}</p>
+            <p className="mt-1 text-xs text-ink-600">{topFix ? `${topFix.fix}${weakest ? ` Your lowest section is ${weakest.name.toLowerCase()} (${weakest.score}).` : ''}` : analysis ? 'Nothing to fix in the rubric.' : 'Upload a resume to get a score.'}</p>
           </div>
         </div>
       </AIPanel>
@@ -131,9 +129,9 @@ export default function Overview() {
             </div>
           </Card>
           <Card className="p-5">
-            <div className="flex items-center justify-between"><p className="flex items-center gap-2 text-sm font-semibold"><UserCheck className="h-4 w-4 text-ink-500" />Profile strength</p><span className="text-sm font-semibold">{profilePct}%</span></div>
-            <Bar value={profilePct} className="mt-2" color="bg-brand-600" />
-            <ul className="mt-3 space-y-1 text-xs text-ink-600">{missingProfile.map((x) => <li key={x}>· {live ? `Add your ${x}` : x}</li>)}</ul>
+            <div className="flex items-center justify-between"><p className="flex items-center gap-2 text-sm font-semibold"><UserCheck className="h-4 w-4 text-ink-500" />Profile strength</p><span className="text-sm font-semibold">{profilePct == null ? "…" : `${profilePct}%`}</span></div>
+            <Bar value={profilePct || 0} className="mt-2" color="bg-brand-600" />
+            <ul className="mt-3 space-y-1 text-xs text-ink-600">{missingProfile.map((x) => <li key={x}>· Add your {x}</li>)}</ul>
             <Link to="/student/profile"><Button size="sm" className="mt-3">Complete profile</Button></Link>
           </Card>
         </div>

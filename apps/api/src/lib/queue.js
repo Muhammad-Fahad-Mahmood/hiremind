@@ -3,6 +3,7 @@
 // for failures that a retry can't fix (e.g. an unreadable file).
 import { config, isTest } from '../config.js';
 import { logger } from './logger.js';
+import { recordEvent } from './ops.js';
 
 export class Unrecoverable extends Error {}
 
@@ -13,6 +14,7 @@ function memoryQueue(name) {
   const pending = [];
   let running = 0;
   let waiting = 0; // jobs sleeping before a retry
+  let failedCount = 0;
   let handler = null;
   let opts = DEFAULTS;
   const idle = new Set();
@@ -26,11 +28,13 @@ function memoryQueue(name) {
     } catch (err) {
       const retry = !(err instanceof Unrecoverable) && job.attemptsMade < job.opts.attempts;
       logger[retry ? 'warn' : 'error']({ queue: name, jobId: job.id, attempt: job.attemptsMade, code: err.code, err: err.message }, retry ? 'Job failed, will retry' : 'Job failed');
+      if (!retry) recordEvent('error', `queue:${name}`, err.message);
       if (retry) {
         running -= 1; waiting += 1;
         setTimeout(() => { waiting -= 1; pending.push(job); pump(); }, config.QUEUE_BACKOFF_MS * 2 ** (job.attemptsMade - 1));
         return;
       }
+      failedCount += 1;
       await opts.onFailed?.(job, err);
     }
     running -= 1;
@@ -50,6 +54,7 @@ function memoryQueue(name) {
       return { id: job.id };
     },
     process(fn, o = {}) { handler = fn; opts = { ...DEFAULTS, ...o }; pump(); },
+    stats: async () => ({ waiting: pending.length + waiting, active: running, failed: failedCount }),
     // Resolves when nothing is queued or running (tests).
     drained: () => new Promise((r) => { idle.add(r); setImmediate(settle); }),
     async close() {},
@@ -75,6 +80,7 @@ async function bullQueue(name) {
         if (job && (job.attemptsMade >= (job.opts.attempts || 1) || err?.name === 'UnrecoverableError')) o.onFailed?.(job, err);
       });
     },
+    stats: async () => { const c = await queue.getJobCounts('waiting', 'active', 'delayed', 'failed'); return { waiting: (c.waiting || 0) + (c.delayed || 0), active: c.active || 0, failed: c.failed || 0 }; },
     drained: async () => {},
     async close() { await worker?.close(); await queue.close(); },
   };
@@ -84,6 +90,14 @@ async function bullQueue(name) {
 export async function getQueue(name) {
   if (!queues.has(name)) queues.set(name, config.REDIS_URL && !isTest ? bullQueue(name) : Promise.resolve(memoryQueue(name)));
   return queues.get(name);
+}
+
+export async function queueStats() {
+  const out = [];
+  for (const [name, q] of queues) {
+    try { const queue = await q; out.push({ name, driver: queue.driver, ...(await queue.stats()) }); } catch (err) { out.push({ name, error: err.message }); }
+  }
+  return out;
 }
 
 export async function closeQueues() {

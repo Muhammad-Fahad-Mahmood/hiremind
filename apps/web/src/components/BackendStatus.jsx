@@ -8,7 +8,6 @@ export default function BackendStatus({ className }) {
   useEffect(() => {
     api.system.health().then((h) => setState({ ok: true, h })).catch(() => setState({ ok: false }));
   }, []);
-  const live = api.liveModules();
   if (state.loading) return <span className={cx('text-xs text-ink-400', className)}>Checking backend…</span>;
   const dot = (ok) => <span className={cx('h-2 w-2 rounded-full', ok ? 'bg-emerald-500' : 'bg-rose-500')} />;
   return (
@@ -16,7 +15,6 @@ export default function BackendStatus({ className }) {
       <span className="flex items-center gap-1.5">{dot(state.ok)}API {state.ok ? 'online' : 'offline'}</span>
       {state.ok && <span className="flex items-center gap-1.5">{dot(state.h.db === 'up')}Database {state.h.db}</span>}
       {state.ok && <span className="flex items-center gap-1.5">{dot(state.h.ai === 'up')}AI service {state.h.ai}</span>}
-      <span className="text-ink-400">· Live modules: {live.length ? live.join(', ') : 'none yet (mock data)'}</span>
     </div>
   );
 }

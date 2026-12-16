@@ -18,7 +18,7 @@ export async function notify(userIds, { type = 'system', title, body, to, pref =
     if (pref) {
       const users = await User.find({ _id: { $in: ids }, status: 'active', [`notificationPrefs.${pref}`]: { $ne: false } }).select('email name');
       await Promise.all(users.map((u) => sendMail({
-        to: u.email, subject: emailSubject || title, title, body: body || '',
+        kind: `notify.${type}`, to: u.email, subject: emailSubject || title, title, body: body || '',
         cta: to ? { label: 'Open HireMind', url: `${config.APP_URL}/#${to}` } : undefined, attachments,
       })));
     }

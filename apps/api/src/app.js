@@ -30,6 +30,10 @@ import { searchRoutes, studentInvitations, interviewRoutes, kitRoutes, messageRo
 import devRoutes from './modules/dev/dev.routes.js';
 import { adminTrust, support } from './modules/trust/trust.routes.js';
 import { apiLimiter } from './middleware/rateLimit.js';
+import { settingsMiddleware } from './lib/settings.js';
+import { timing } from './lib/ops.js';
+import opsRoutes from './modules/admin/ops.routes.js';
+import { analyticsRoutes, reportRoutes } from './modules/analytics/analytics.routes.js';
 
 const openapi = JSON.parse(readFileSync(new URL('../../../packages/contracts/openapi.json', import.meta.url)));
 
@@ -43,6 +47,7 @@ export function createApp() {
   app.use(cors({ origin: config.CORS_ORIGIN.split(','), credentials: true }));
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
+  app.use('/api', timing, settingsMiddleware);
 
   app.get('/api/openapi.json', (_req, res) => res.json(openapi));
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapi));
@@ -61,7 +66,9 @@ export function createApp() {
   app.use('/api/ai', aiRoutes);
   app.use('/api/files', fileRoutes);
   app.use('/api/skills', skillRoutes);
-  app.use('/api/admin', adminTrust, adminRoutes);
+  app.use('/api/admin', adminTrust, opsRoutes, adminRoutes);
+  app.use('/api/analytics', analyticsRoutes);
+  app.use('/api/reports', reportRoutes);
   app.use('/api/support', support);
   if (config.ENABLE_DEV_ROUTES === 'true' && !isProd) app.use('/api/dev', devRoutes);
 

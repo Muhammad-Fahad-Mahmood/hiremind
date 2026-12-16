@@ -1,25 +1,25 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, CircleDashed, XCircle, X, Plus } from 'lucide-react';
+import { CheckCircle2, CircleDashed, XCircle, X } from 'lucide-react';
 import { useApplicants, useMyJobs } from './helpers';
 import { Card, Select, Avatar, AIPanel, PageHeader, Bar, Badge } from '../../components/ui';
 import { MatchPill } from '../../components/ai/Match';
 import { useQuery } from '@tanstack/react-query';
-import { api, isLive } from '../../api';
+import { api } from '../../api';
 import { RecBadge, fromServerEvaluation, useBlind } from './shared';
 import { pkr } from '../../lib/format';
 
 export default function Compare() {
   const [params] = useSearchParams();
   const jobs = useMyJobs().filter((j) => j.status !== 'Draft');
-  const [jobId, setJobId] = useState(params.get('job') || 'job-101');
+  const [jobId, setJobId] = useState(params.get('job') || jobs.find((j) => j.status === 'Open')?.id || jobs[0]?.id || '');
   const all = useApplicants(jobId).filter((x) => x.app.stage !== 'Rejected');
   const [ids, setIds] = useState(() => params.get('ids')?.split(',') || all.slice(0, 3).map((x) => x.app.id));
   const picked = ids.map((id) => all.find((x) => x.app.id === id)).filter(Boolean);
   const job = jobs.find((j) => j.id === jobId);
   const [blind] = useBlind();
   // Live: the server's cited evaluations for the picked applicants (cached per profile and job version).
-  const cmpQ = useQuery({ queryKey: ['compare', jobId, picked.map((x) => x.app.id).join()], queryFn: () => api.jobs.compare(jobId, picked.map((x) => x.app.id)), enabled: isLive('pipeline') && picked.length >= 2, retry: false });
+  const cmpQ = useQuery({ queryKey: ['compare', jobId, picked.map((x) => x.app.id).join()], queryFn: () => api.jobs.compare(jobId, picked.map((x) => x.app.id)), enabled: picked.length >= 2, retry: false });
   const evOf = (x) => { const e = cmpQ.data?.evaluations?.[x.app.id]; return e ? { ...fromServerEvaluation(e), match: x.ev.match } : x.ev; };
   if (!job) return <p>Job not found.</p>;
   const icon = { match: <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-600" />, related: <CircleDashed className="mx-auto h-4 w-4 text-amber-500" />, missing: <XCircle className="mx-auto h-4 w-4 text-rose-400" /> };

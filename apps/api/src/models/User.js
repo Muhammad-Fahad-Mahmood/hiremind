@@ -18,6 +18,8 @@ const userSchema = new mongoose.Schema({
     demographics: { type: Boolean, default: false },
   },
   twoFactorEnabled: { type: Boolean, default: false },
+  failedLogins: { count: { type: Number, default: 0 }, since: Date },
+  lockedUntil: { type: Date, default: null },
   phone: String,
   notificationPrefs: {
     status: { type: Boolean, default: true },

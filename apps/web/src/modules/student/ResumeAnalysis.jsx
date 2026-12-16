@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, AlertTriangle, XCircle, ArrowRight, RefreshCw, Quote, MinusCircle } from 'lucide-react';
 import { RadarChart, PolarGrid, PolarAngleAxis, Radar, ResponsiveContainer } from 'recharts';
 import { useApp } from '../../store/AppStore';
-import { Card, CardHeader, Button, Badge, ScoreRing, Tabs, AIPanel, AITag, Select, Bar, useAIJob, AIProgress, PageHeader } from '../../components/ui';
-import { resumeReport as DEMO } from '../../data/studentAI';
-import { useAnalysis, studentAILive } from './studentAI';
+import { Card, CardHeader, Button, Badge, ScoreRing, Tabs, AIPanel, AITag, Select, Bar, PageHeader } from '../../components/ui';
+import { useAnalysis } from './studentAI';
 import { findEvidence } from '../../lib/matching';
 import { cx } from '../../lib/format';
 
@@ -19,10 +18,8 @@ export default function ResumeAnalysis() {
   const [open, setOpen] = useState('summary');
   const [role, setRole] = useState('Backend Engineer');
   const [resumeId, setResumeId] = useState(resumes.find((r) => r.isDefault)?.id || resumes[0]?.id);
-  const [job, run] = useAIJob();
-  const live = studentAILive();
   const q = useAnalysis(resumeId);
-  const R = live ? (q.data ? { ...q.data.report, parsedFields: q.data.resume?.parse?.fields, parseConfidence: q.data.resume?.parse?.confidence } : null) : DEMO;
+  const R = q.data ? { ...q.data.report, parsedFields: q.data.resume?.parse?.fields, parseConfidence: q.data.resume?.parse?.confidence } : null;
 
   const keywords = useMemo(() => {
     const pool = jobs.filter((j) => j.status === 'Open' && j.focus.some((f) => ROLES[role].includes(f)));
@@ -31,8 +28,9 @@ export default function ResumeAnalysis() {
     return { n: pool.length, rows: Object.entries(freq).map(([k, v]) => ({ skill: k, pct: Math.round((v / pool.length) * 100), have: me.skills.includes(k) })).sort((a, b) => b.pct - a.pct).slice(0, 14) };
   }, [jobs, role, me.skills]);
 
-  if (live && q.isLoading) return <div className="space-y-6"><PageHeader title="AI Resume Analysis" /><Card className="p-8 text-center text-sm text-ink-500">Running the 30-check rubric…</Card></div>;
-  if (live && q.isError) return <div className="space-y-6"><PageHeader title="AI Resume Analysis" /><Card className="p-8 text-center text-sm text-rose-700">{q.error.message}</Card></div>;
+  if (q.isLoading) return <div className="space-y-6"><PageHeader title="AI Resume Analysis" /><Card className="p-8 text-center text-sm text-ink-500">Running the 30-check rubric…</Card></div>;
+  if (q.isError) return <div className="space-y-6"><PageHeader title="AI Resume Analysis" /><Card className="p-8 text-center text-sm text-rose-700">{q.error.message}</Card></div>;
+  if (!R) return <div className="space-y-6"><PageHeader title="AI Resume Analysis" /><Card className="p-8 text-center text-sm text-ink-500">Upload a resume on the Resumes page to get your analysis.</Card></div>;
   const recs = R.sections.flatMap((s) => s.checks.filter((c) => c.ok === false).map((c) => ({ ...c, section: s.name }))).sort((a, b) => ['high', 'medium', 'low'].indexOf(a.severity) - ['high', 'medium', 'low'].indexOf(b.severity));
   const radar = R.sections.filter((s) => s.score != null).map((s) => ({ s: s.name.split(' ')[0], v: s.score }));
   const notChecked = R.sections.flatMap((s) => s.checks).filter((c) => c.ok == null).length;
@@ -40,9 +38,8 @@ export default function ResumeAnalysis() {
   return (
     <div className="space-y-6">
       <PageHeader title="AI Resume Analysis" subtitle="A transparent, rubric-based review of your resume with specific fixes."
-        actions={<><Select value={resumeId} onChange={setResumeId} options={resumes.map((r) => ({ value: r.id, label: `${r.name} (v${r.version})` }))} className="w-64" /><Button icon={RefreshCw} onClick={() => (live ? q.refetch() : run(['Re-reading resume', 'Running 30 rubric checks', 'Comparing with open jobs', 'Writing suggestions']))}>Re-analyze</Button></>} />
-      {live && q.data?.basis === 'profile' && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">This resume has no uploaded file, so the checks use your profile and the {notChecked} formatting/ATS checks can’t run. Upload a PDF or Word file on the Resumes page to get an ATS score.</p>}
-      <AIProgress state={job} />
+        actions={<><Select value={resumeId} onChange={setResumeId} options={resumes.map((r) => ({ value: r.id, label: `${r.name} (v${r.version})` }))} className="w-64" /><Button icon={RefreshCw} onClick={() => q.refetch()}>Re-analyze</Button></>} />
+      {q.data?.basis === 'profile' && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">This resume has no uploaded file, so the checks use your profile and the {notChecked} formatting/ATS checks can’t run. Upload a PDF or Word file on the Resumes page to get an ATS score.</p>}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">

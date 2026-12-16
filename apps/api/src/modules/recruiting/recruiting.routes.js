@@ -1,5 +1,6 @@
 // Recruiter AI and collaboration (Phase 6): ranked applicants, cited evaluations, compare, notes with @mentions,
 // the activity timeline, pipeline templates and blind review. Advice only: nothing here changes an application's stage.
+import { settings } from '../../lib/settings.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import { asyncHandler } from '../../lib/asyncHandler.js';
@@ -147,7 +148,7 @@ export const companyPipeline = Router();
 
 companyPipeline.get('/me/pipeline', authenticate, authorize('company.view'), asyncHandler(async (req, res) => {
   const c = await Company.findById(req.user.companyId).select('settings');
-  res.json({ templates: templatesFor(c), defaultTemplateId: c?.settings?.defaultTemplateId || 'standard', blindByDefault: !!c?.settings?.blindByDefault });
+  res.json({ templates: templatesFor(c), defaultTemplateId: c?.settings?.defaultTemplateId || 'standard', blindByDefault: c?.settings?.blindByDefault ?? settings().features.blindDefault });
 }));
 
 const stageIn = z.object({ key: z.string().max(40).optional(), label: z.string().max(40), base: z.string().max(20) });
@@ -165,7 +166,7 @@ companyPipeline.put('/me/pipeline', authenticate, authorize('company.manage'), v
   await c.save();
   await Job.updateMany({ companyId: c._id, pipelineTemplateId: { $nin: [...ids, null] } }, { pipelineTemplateId: null });
   await audit(req, 'company.pipeline_update', { targetType: 'company', targetId: c._id, target: c.name, meta: { templates: ids, defaultTemplateId } });
-  res.json({ templates: templatesFor(c), defaultTemplateId, blindByDefault: !!c.settings.blindByDefault });
+  res.json({ templates: templatesFor(c), defaultTemplateId, blindByDefault: c.settings.blindByDefault ?? settings().features.blindDefault });
 }));
 
 // The pipeline a job uses, with each column's applications.

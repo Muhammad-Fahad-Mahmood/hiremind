@@ -13,7 +13,6 @@ export function FullPageSpinner({ label = 'Loading…' }) {
 export default function RequireRole({ role, children }) {
   const { status, user } = useAuth();
   const loc = useLocation();
-  if (status === 'demo') return children;
   if (status === 'loading') return <FullPageSpinner label="Restoring your session…" />;
   if (status === 'anon') return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname)}`} replace />;
   if (user.role !== role) return <Navigate to={homeFor(user)} replace />;

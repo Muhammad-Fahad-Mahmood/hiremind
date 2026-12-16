@@ -86,10 +86,9 @@ test('the owner defines a custom pipeline; the board uses its stages; it survive
   await expect(page.getByTestId('col-interview')).toBeVisible();
 });
 
-test('pages that aren’t saved yet say so', async ({ page }) => {
+test('recruiter analytics runs on live data', async ({ page }) => {
   await signInAs(page, 'recruiter');
   await go(page, '/recruiter/analytics');
-  await expect(page.getByTestId('demo-banner')).toContainText('Demo page.');
-  await go(page, '/recruiter/jobs/job-101');
+  await expect(page.getByTestId('analytics-kpis')).toBeVisible();
   await expect(page.getByTestId('demo-banner')).toHaveCount(0);
 });

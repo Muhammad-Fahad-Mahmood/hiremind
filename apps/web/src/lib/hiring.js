@@ -1,17 +1,12 @@
-// Interviews and messages (Phase 8). Live: from the API (react-query); prototype: the store's demo data.
-// The live interview shape matches the demo one (date, time, interviewers, scorecards…) plus jobTitle, company,
-// candidateName and rescheduleRequest, so pages work with either.
+// Interviews and messages (Phase 8), from the API through react-query.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, isLive } from '../api';
+import { api } from '../api';
 import { useApp } from '../store/AppStore';
 
-export const hiringLive = () => isLive('hiring');
-
 export function useInterviews() {
-  const { interviews, user } = useApp();
-  const live = hiringLive();
-  const q = useQuery({ queryKey: ['interviews'], queryFn: () => api.hiring.interviews(), enabled: live && !!user, staleTime: 15_000 });
-  return live ? { interviews: q.data?.interviews || [], loading: q.isLoading, error: q.error, refetch: q.refetch } : { interviews, loading: false };
+  const { user } = useApp();
+  const q = useQuery({ queryKey: ['interviews'], queryFn: () => api.hiring.interviews(), enabled: !!user, staleTime: 15_000 });
+  return { interviews: q.data?.interviews || [], loading: q.isLoading, error: q.error, refetch: q.refetch };
 }
 
 export function useRefreshInterviews() {
@@ -21,7 +16,7 @@ export function useRefreshInterviews() {
 
 export function useUnreadMessages() {
   const { user } = useApp();
-  const q = useQuery({ queryKey: ['unread-messages'], queryFn: () => api.hiring.unread(), enabled: hiringLive() && !!user, refetchInterval: 60_000 });
+  const q = useQuery({ queryKey: ['unread-messages'], queryFn: () => api.hiring.unread(), enabled: !!user, refetchInterval: 60_000 });
   return q.data?.unread || 0;
 }
 

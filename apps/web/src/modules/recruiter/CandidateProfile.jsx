@@ -1,23 +1,21 @@
 import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Mail, Phone, MapPin, CalendarPlus, MessageSquare, Check, X, Download, RefreshCw, Copy, Star, Send } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, MapPin, CalendarPlus, MessageSquare, Check, X, Download, Copy, Star, Send } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApp } from '../../store/AppStore';
-import { api, isLive } from '../../api';
-import { RECRUITER } from './helpers';
-import { Card, CardHeader, Button, Badge, Avatar, Tabs, AIPanel, AITag, Bar, StatusBadge, useAIJob, AIProgress, Modal, Field, Select } from '../../components/ui';
+import { api } from '../../api';
+import { Card, CardHeader, Button, Badge, Avatar, Tabs, AIPanel, AITag, Bar, StatusBadge, Modal, Field, Select } from '../../components/ui';
 import { MatchScore, MatchBreakdown, SkillEvidence } from '../../components/ai/Match';
 import { RejectModal, StageSelect, EvidenceList, RecBadge, useEvaluation, useBlind } from './shared';
 import ResumeDocument from '../../components/ResumeDocument';
-import { interviewKit } from '../../lib/aiText';
 import { fmtDate, fmtMonth, daysAgo, cx, pkr } from '../../lib/format';
-import { useInterviews, useRefreshInterviews, hiringLive } from '../../lib/hiring';
+import { useInterviews, useRefreshInterviews } from '../../lib/hiring';
 import { ReportButton } from '../../components/Support';
 
 export default function CandidateProfile() {
   const { appId } = useParams();
   const nav = useNavigate();
-  const { applications, jobs, candidates, notes, interviews, moveApplication, toast, myCompanyId } = useApp();
+  const { applications, jobs, candidates, moveApplication, toast, myCompanyId } = useApp();
   const [blind] = useBlind();
   const app = applications.find((a) => a.id === appId);
   const [tab, setTab] = useState('eval');
@@ -27,15 +25,15 @@ export default function CandidateProfile() {
   if (!app || jobs.find((j) => j.id === app.jobId)?.companyId !== myCompanyId) return <p>Application not found.</p>;
   const job = jobs.find((j) => j.id === app.jobId);
   const cand = candidates.find((c) => c.id === app.candidateId);
-  return <Profile {...{ app, job, cand, nav, tab, setTab, reject, setReject, schedule, setSchedule, applications, jobs, notes, interviews, moveApplication, toast, myCompanyId, blind }} />;
+  return <Profile {...{ app, job, cand, nav, tab, setTab, reject, setReject, schedule, setSchedule, applications, jobs, moveApplication, toast, myCompanyId, blind }} />;
 }
 
-function Profile({ app, job, cand, nav, tab, setTab, reject, setReject, schedule, setSchedule, applications, jobs, notes, interviews, moveApplication, toast, myCompanyId, blind }) {
+function Profile({ app, job, cand, nav, tab, setTab, reject, setReject, schedule, setSchedule, applications, jobs, moveApplication, toast, myCompanyId, blind }) {
   const { ev, loading: evLoading, unavailable } = useEvaluation(app, cand, job);
   const m = ev.match;
   const hidden = blind || cand.blind;
   const { interviews: liveIvs } = useInterviews();
-  const myIvs = (hiringLive() ? liveIvs : interviews).filter((i) => i.applicationId === app.id);
+  const myIvs = liveIvs.filter((i) => i.applicationId === app.id);
   const otherApps = applications.filter((a) => a.candidateId === cand.id && a.id !== app.id && jobs.find((j) => j.id === a.jobId)?.companyId === myCompanyId);
 
   return (
@@ -71,7 +69,7 @@ function Profile({ app, job, cand, nav, tab, setTab, reject, setReject, schedule
         </div>
       </Card>
 
-      <Tabs value={tab} onChange={setTab} tabs={[{ key: 'eval', label: 'AI evaluation', ai: true }, { key: 'match', label: 'Match breakdown', ai: true }, { key: 'parsed', label: 'Parsed profile', ai: true }, { key: 'resume', label: 'Resume' }, { key: 'kit', label: 'Interview kit', ai: true }, { key: 'feedback', label: 'Scorecards', count: myIvs.flatMap((i) => i.scorecards || []).length }, { key: 'notes', label: 'Notes & activity', count: isLive('pipeline') ? undefined : (notes[app.id] || []).length }]} />
+      <Tabs value={tab} onChange={setTab} tabs={[{ key: 'eval', label: 'AI evaluation', ai: true }, { key: 'match', label: 'Match breakdown', ai: true }, { key: 'parsed', label: 'Parsed profile', ai: true }, { key: 'resume', label: 'Resume' }, { key: 'kit', label: 'Interview kit', ai: true }, { key: 'feedback', label: 'Scorecards', count: myIvs.flatMap((i) => i.scorecards || []).length }, { key: 'notes', label: 'Notes & activity' }]} />
 
       {tab === 'eval' && (
         <div className="grid gap-6 lg:grid-cols-3">
@@ -148,7 +146,7 @@ function Profile({ app, job, cand, nav, tab, setTab, reject, setReject, schedule
 
 function ParsedProfile({ cand, app }) {
   // Confidence comes from the parse of the résumé this applicant applied with; profiles typed in by hand have none.
-  const q = useQuery({ queryKey: ['application-resume', app.id], queryFn: () => api.applications.resume(app.id), enabled: isLive('resumes'), retry: false });
+  const q = useQuery({ queryKey: ['application-resume', app.id], queryFn: () => api.applications.resume(app.id), retry: false });
   const fc = q.data?.resume?.parse?.fieldConfidence || null;
   const conf = (k) => (fc ? Math.round((fc[{ name: 'contact', email: 'contact', phone: 'contact', location: 'contact', title: 'experience', dates: 'experience', degree: 'education', gpa: 'education', skills: 'skills' }[k]] || 0) * 100) : null);
   const Row = ({ k, v, c }) => <div className="flex items-start justify-between gap-3 py-2 text-sm"><span className="w-28 shrink-0 text-ink-500">{k}</span><span className="flex-1 font-medium">{v || '—'}</span>{c != null && <span className={cx('text-xs', c < 90 ? 'text-amber-600' : 'text-ink-400')}>{c}%</span>}</div>;
@@ -171,33 +169,26 @@ function ParsedProfile({ cand, app }) {
 
 function InterviewKit({ cand, job, app }) {
   const { toast } = useApp();
-  const live = hiringLive();
-  const q = useQuery({ queryKey: ['interview-kit', app.id, cand.profileVersion, job.version], queryFn: () => api.hiring.kit(app.id), enabled: live, retry: false });
-  if (live && q.isLoading) return <Card className="p-8 text-center text-sm text-ink-500">Writing questions from the job and the resume…</Card>;
-  if (live && q.isError) return <Card className="p-8 text-center text-sm text-rose-700">{q.error.message}</Card>;
-  return <KitView kit={live ? q.data.kit : interviewKit(cand, job)} job={job} live={live} toast={toast} />;
+  const q = useQuery({ queryKey: ['interview-kit', app.id, cand.profileVersion, job.version], queryFn: () => api.hiring.kit(app.id), retry: false });
+  if (q.isLoading) return <Card className="p-8 text-center text-sm text-ink-500">Writing questions from the job and the resume…</Card>;
+  if (q.isError) return <Card className="p-8 text-center text-sm text-rose-700">{q.error.message}</Card>;
+  return <KitView kit={q.data.kit} job={job} toast={toast} />;
 }
 
-function KitView({ kit, job, live, toast }) {
-  const [state, run] = useAIJob();
-  const [picked, setPicked] = useState([]);
+function KitView({ kit, job, toast }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-600">Questions generated from <b>{job.title}</b> requirements and the candidate’s resume and gaps.{live && kit.criteria && <> Scorecard criteria: <b>{kit.criteria.join(', ')}</b>.</>}</p>
-        {!live && <div className="flex gap-2"><Button size="sm" icon={RefreshCw} onClick={() => run(['Reading job requirements', 'Reading candidate evidence & gaps', 'Writing questions and rubrics'])}>Regenerate</Button><Button size="sm" variant="primary" disabled={!picked.length} onClick={() => toast(`${picked.length} questions added to the scorecard`, 'ai')}>Add {picked.length || ''} to scorecard</Button></div>}
+        <p className="text-sm text-ink-600">Questions generated from <b>{job.title}</b> requirements and the candidate’s resume and gaps.{kit.criteria && <> Scorecard criteria: <b>{kit.criteria.join(', ')}</b>.</>}</p>
       </div>
-      <AIProgress state={state} />
-      {!state.running && ['technical', 'behavioral'].map((k) => (
+      {['technical', 'behavioral'].map((k) => (
         <AIPanel key={k} title={k === 'technical' ? 'Technical questions' : 'Behavioral questions'} footer={false}>
           <div className="space-y-3">{kit[k].map((q) => {
-            const on = picked.includes(q.q);
             return (
-              <label key={q.q} className={cx('flex cursor-pointer gap-3 rounded-lg bg-white p-3 ring-1', on ? 'ring-ai-300' : 'ring-ink-100')}>
-                {!live && <input type="checkbox" checked={on} onChange={() => setPicked(on ? picked.filter((x) => x !== q.q) : [...picked, q.q])} className="mt-1 accent-ai-600" />}
+              <div key={q.q} className="flex gap-3 rounded-lg bg-white p-3 ring-1 ring-ink-100">
                 <div className="flex-1"><p className="text-sm font-medium text-ink-900">{q.q}</p><div className="mt-1.5 flex flex-wrap gap-2"><Badge tone="ai">{q.why}</Badge></div><p className="mt-1.5 text-xs text-ink-500">{q.rubric}</p></div>
-                <button onClick={(e) => { e.preventDefault(); navigator.clipboard?.writeText(q.q); toast('Copied'); }} className="self-start text-ink-400 hover:text-ink-700"><Copy className="h-4 w-4" /></button>
-              </label>
+                <button onClick={(e) => { e.preventDefault(); navigator.clipboard?.writeText(q.q); toast('Copied'); }} aria-label="Copy question" className="self-start text-ink-400 hover:text-ink-700"><Copy className="h-4 w-4" /></button>
+              </div>
             );
           })}</div>
         </AIPanel>
@@ -207,7 +198,7 @@ function KitView({ kit, job, live, toast }) {
 }
 
 function Notes({ app }) {
-  return isLive('pipeline') ? <LiveNotes app={app} /> : <DemoNotes app={app} />;
+  return <LiveNotes app={app} />;
 }
 
 // Team notes and the activity timeline, saved on the server. "@Name" notifies that teammate.
@@ -242,29 +233,6 @@ function LiveNotes({ app }) {
       <Card><CardHeader title="Activity" /><ol className="space-y-3 px-5 pb-5">{[...(actQ.data?.activity || [])].reverse().map((a, i) => (
         <li key={i} className="flex gap-3 text-sm"><span className={cx('mt-1.5 h-2 w-2 shrink-0 rounded-full', a.kind === 'note' ? 'bg-ai-400' : 'bg-brand-400')} /><div><p className="text-ink-700">{a.kind === 'note' ? `Note: ${a.text.slice(0, 80)}${a.text.length > 80 ? '…' : ''}` : a.text}</p><p className="text-xs text-ink-400">{fmtDate(a.at)}{a.by ? ` · ${a.by}` : ''}</p></div></li>
       ))}</ol></Card>
-    </div>
-  );
-}
-
-function DemoNotes({ app }) {
-  const { notes, addNote, toast } = useApp();
-  const [text, setText] = useState('');
-  const list = notes[app.id] || [];
-  const activity = [
-    { at: app.appliedAt, text: `Applied via ${app.source}` },
-    ...(app.updatedAt !== app.appliedAt ? [{ at: app.updatedAt, text: `Moved to ${app.stage}` }] : []),
-  ];
-  return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <Card className="lg:col-span-2">
-        <CardHeader title="Internal notes" subtitle="Prototype: notes are kept in this browser tab only." />
-        <div className="space-y-3 px-5">
-          {list.map((n, i) => <div key={i} className="flex gap-3"><Avatar name={n.by} size="sm" /><div className="flex-1 rounded-lg bg-ink-50 p-3"><p className="text-xs"><span className="font-medium">{n.by}</span> <span className="text-ink-400">· {daysAgo(n.at)}</span></p><p className="mt-1 text-sm text-ink-700">{n.text}</p></div></div>)}
-          {!list.length && <p className="text-sm text-ink-500">No notes yet.</p>}
-        </div>
-        <div className="flex gap-2 p-5"><input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a note…" onKeyDown={(e) => { if (e.key === 'Enter' && text) { addNote(app.id, RECRUITER.name, text); setText(''); } }} /><Button variant="primary" icon={Send} onClick={() => { if (text) { addNote(app.id, RECRUITER.name, text); setText(''); toast('Note added'); } }} /></div>
-      </Card>
-      <Card><CardHeader title="Activity" /><ol className="space-y-3 px-5 pb-5">{activity.reverse().map((a, i) => <li key={i} className="flex gap-3 text-sm"><span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-400" /><div><p className="text-ink-700">{a.text}</p><p className="text-xs text-ink-400">{fmtDate(a.at)}</p></div></li>)}</ol></Card>
     </div>
   );
 }
@@ -312,35 +280,15 @@ function LiveScheduleModal({ onClose, app, cand, job }) {
 
 export function ScheduleModal(props) {
   if (!props.open) return null;
-  return hiringLive() ? <LiveScheduleModal {...props} /> : <DemoScheduleModal {...props} />;
-}
-
-function DemoScheduleModal({ open, onClose, app, cand, job }) {
-  const { scheduleInterview, moveApplication, toast } = useApp();
-  const [f, setF] = useState({ date: '2026-12-07', time: '11:00', duration: 60, type: 'Technical', mode: 'Google Meet', interviewers: ['Faisal Rehman'] });
-  if (!open) return null;
-  return (
-    <Modal open onClose={onClose} title={`Schedule interview · ${cand.name}`} subtitle={job.title}
-      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={() => { scheduleInterview({ applicationId: app.id, ...f, link: f.mode === 'Google Meet' ? 'meet.example.com/nxr-new' : undefined }); if (!['Interview', 'Offer', 'Hired'].includes(app.stage)) moveApplication(app.id, 'Interview').catch(() => {}); toast('Interview scheduled · invitation sent to candidate'); onClose(); }}>Schedule & send invite</Button></>}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Date"><input type="date" className="input" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
-        <Field label="Time"><input type="time" className="input" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></Field>
-        <Field label="Type"><Select value={f.type} onChange={(v) => setF({ ...f, type: v })} options={['Phone screen', 'Technical', 'System design', 'Culture & values', 'Final']} /></Field>
-        <Field label="Duration (min)"><Select value={String(f.duration)} onChange={(v) => setF({ ...f, duration: +v })} options={['30', '45', '60', '90']} /></Field>
-        <Field label="Location"><Select value={f.mode} onChange={(v) => setF({ ...f, mode: v })} options={['Google Meet', 'Zoom', 'On-site · Nexora HQ, Gulberg']} /></Field>
-        <Field label="Interviewers"><Select value={f.interviewers[0]} onChange={(v) => setF({ ...f, interviewers: [v] })} options={['Faisal Rehman', 'Talha Butt', 'Imran Shah', 'Bilal Ahmed']} /></Field>
-        <div className="sm:col-span-2 rounded-lg bg-ai-50 p-3 text-xs text-ai-900"><AITag className="mr-1" />An AI interview kit for this candidate will be attached to the interviewer’s scorecard.</div>
-      </div>
-    </Modal>
-  );
+  return <LiveScheduleModal {...props} />;
 }
 
 // The resume this applicant applied with: original file (signed link) and parse details when live.
 function ResumeTab({ app, cand, job }) {
   const { toast } = useApp();
-  const q = useQuery({ queryKey: ['application-resume', app.id], queryFn: () => api.applications.resume(app.id), enabled: isLive('resumes'), retry: false });
+  const q = useQuery({ queryKey: ['application-resume', app.id], queryFn: () => api.applications.resume(app.id), retry: false });
   const r = q.data?.resume;
-  const download = () => (q.data?.url ? window.open(q.data.url, '_blank', 'noopener') : toast(isLive('resumes') ? 'The original file isn’t available for this demo application.' : 'Download started (prototype)'));
+  const download = () => (q.data?.url ? window.open(q.data.url, '_blank', 'noopener') : toast('The original file isn’t available for this application.'));
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -348,7 +296,7 @@ function ResumeTab({ app, cand, job }) {
           <p className="flex items-center gap-2"><AITag>Highlighted</AITag>Job keywords are highlighted in the candidate’s profile</p>
           {r && <p className="mt-1 text-xs text-ink-500">Applied with <span className="font-medium text-ink-700">{r.name}</span> (v{r.version}){r.parse && ` · parsed ${r.parse.method === 'llm' ? 'with AI' : 'by rules'} · ${Math.round(r.parse.confidence * 100)}% confidence`}{r.confirmedAt && ' · confirmed by the candidate'}</p>}
         </div>
-        <Button size="sm" icon={Download} disabled={isLive('resumes') && !q.data?.url} onClick={download}>Download original</Button>
+        <Button size="sm" icon={Download} disabled={!q.data?.url} onClick={download}>Download original</Button>
       </div>
       <div className="rounded-xl bg-ink-100 p-3 sm:p-8"><ResumeDocument cand={cand} highlight={[...job.requirements.mustHave, ...job.requirements.niceToHave]} /></div>
     </div>

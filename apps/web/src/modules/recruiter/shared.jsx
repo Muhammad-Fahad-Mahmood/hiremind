@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { evaluate } from '../../lib/aiText';
 import { EyeOff } from 'lucide-react';
-import { api, isLive } from '../../api';
+import { api } from '../../api';
 import { useAuth } from '../../auth/AuthProvider';
 import { CheckCircle2, AlertTriangle, Quote } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
 import { Modal, Button, Field, Select, Badge } from '../../components/ui';
-import { REJECTION_REASONS, STAGES } from '../../data/activity';
+import { REJECTION_REASONS, STAGES } from '../../lib/constants';
 import { cx } from '../../lib/format';
 
 // Rejection always requires a reason code (blueprint: human decision + audit trail).
@@ -64,16 +64,13 @@ export function RecBadge({ rec }) {
 
 export const blindName = (cand, blind) => (blind || cand?.blind ? (cand.blind ? cand.name : `Candidate ${cand.id.slice(-3).toUpperCase()}`) : cand.name);
 
-// Blind review. Live: a per-recruiter setting stored on the server (falling back to the company default); the API then
-// strips identity from every candidate it sends, so switching it reloads the data. Prototype: page-local only.
+// Blind review: a per-recruiter setting stored on the server (falling back to the company default); the API then
+// strips identity from every candidate it sends, so switching it reloads the data.
 export function useBlind() {
   const auth = useAuth();
   const { reload, toast } = useApp();
-  const [local, setLocal] = useState(false);
-  const live = isLive('pipeline') && auth?.user?.role === 'recruiter';
-  const blind = live ? !!auth.user.blind : local;
+  const blind = !!auth?.user?.blind;
   const setBlind = async (v) => {
-    if (!live) return setLocal(v);
     try {
       const r = await api.recruiting.setBlind(v);
       auth.patchUser({ blind: r.blind, recruiterPrefs: { blind: r.preference } });
@@ -108,13 +105,12 @@ export function fromServerEvaluation(e) {
   };
 }
 
-// The evaluation for one application: the server's cited one when live (cached on the server), with the match from
-// the store; otherwise (prototype, or AI service down) the in-browser version of the same template.
+// The evaluation for one application: the server's cited one (cached on the server), with the match from the store.
+// If the AI service is down, the in-browser version of the same template is shown and marked unavailable.
 export function useEvaluation(app, cand, job) {
-  const live = isLive('pipeline');
   const local = cand && job ? evaluate(cand, job) : null;
-  const q = useQuery({ queryKey: ['evaluation', app?.id, cand?.profileVersion, job?.version], queryFn: () => api.applications.evaluation(app.id), enabled: live && !!app, retry: false, staleTime: 60_000 });
+  const q = useQuery({ queryKey: ['evaluation', app?.id, cand?.profileVersion, job?.version], queryFn: () => api.applications.evaluation(app.id), enabled: !!app, retry: false, staleTime: 60_000 });
   if (!local) return { ev: null, loading: false };
-  if (live && q.data?.evaluation) return { ev: { ...fromServerEvaluation(q.data.evaluation), match: local.match }, loading: false };
-  return { ev: local, loading: live && q.isLoading, unavailable: live && (q.data?.unavailable || q.isError) };
+  if (q.data?.evaluation) return { ev: { ...fromServerEvaluation(q.data.evaluation), match: local.match }, loading: false };
+  return { ev: local, loading: q.isLoading, unavailable: q.data?.unavailable || q.isError };
 }

@@ -182,10 +182,10 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', classN
   );
 }
 
-export function Select({ value, onChange, options, className }) {
+export function Select({ value, onChange, options, className, ...rest }) {
   return (
     <div className={cx('relative', className)}>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="input appearance-none pr-8">
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="input appearance-none pr-8" {...rest}>
         {options.map((o) => (typeof o === 'string' ? <option key={o}>{o}</option> : <option key={o.value} value={o.value}>{o.label}</option>))}
       </select>
       <ChevronDown className="pointer-events-none absolute right-2.5 top-2.5 h-4 w-4 text-ink-400" />

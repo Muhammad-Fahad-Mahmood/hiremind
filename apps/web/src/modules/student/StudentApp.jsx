@@ -1,8 +1,8 @@
 import { Routes, Route } from 'react-router-dom';
 import { LayoutDashboard, User, FileText, Gauge, WandSparkles, Compass, Search, GitCompare, Bookmark, Briefcase, CalendarDays, Bell, Settings, MessagesSquare, LifeBuoy } from 'lucide-react';
-import { SupportPage, supportLive } from '../../components/Support';
+import { SupportPage } from '../../components/Support';
 import Conversations from '../../components/Conversations';
-import { hiringLive, useUnreadMessages } from '../../lib/hiring';
+import { useUnreadMessages } from '../../lib/hiring';
 import AppShell from '../../components/layout/AppShell';
 import NotificationsPage from '../../components/NotificationsPage';
 import { useApp } from '../../store/AppStore';
@@ -41,11 +41,11 @@ export default function StudentApp() {
       { to: '/student/saved', label: 'Saved jobs', icon: Bookmark, badge: savedJobIds.length },
       { to: '/student/applications', label: 'Applications', icon: Briefcase, badge: active },
       { to: '/student/interviews', label: 'Interviews', icon: CalendarDays },
-      ...(hiringLive() ? [{ to: '/student/messages', label: 'Messages', icon: MessagesSquare, badge: unreadMsgs }] : []),
+      { to: '/student/messages', label: 'Messages', icon: MessagesSquare, badge: unreadMsgs },
     ] },
     { title: 'Account', items: [
       { to: '/student/notifications', label: 'Notifications', icon: Bell, badge: unread },
-      ...(supportLive() ? [{ to: '/student/support', label: 'Help & support', icon: LifeBuoy }] : []),
+      { to: '/student/support', label: 'Help & support', icon: LifeBuoy },
       { to: '/student/settings', label: 'Settings', icon: Settings },
     ] },
   ];

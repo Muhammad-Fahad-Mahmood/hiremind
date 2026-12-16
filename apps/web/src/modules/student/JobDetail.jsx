@@ -2,15 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Bookmark, MapPin, Banknote, Briefcase, CalendarDays, Users, CheckCircle2, AlertTriangle, XCircle, GraduationCap, Building2 } from 'lucide-react';
 import { useApp } from '../../store/AppStore';
-import { Card, CardHeader, Button, Badge, CompanyLogo, AIPanel, Modal, Field, Select, SkillChip, StatusBadge, Tabs, AITag } from '../../components/ui';
+import { Card, Button, Badge, CompanyLogo, AIPanel, Modal, Field, Select, SkillChip, StatusBadge, Tabs, AITag } from '../../components/ui';
 import { MatchScore, MatchBreakdown, SkillEvidence } from '../../components/ai/Match';
 import { matchCandidateToJob } from '../../lib/matching';
 import { companyOf } from '../../lib/lookup';
-import { studentStatus } from '../../data/activity';
+import { studentStatus } from '../../lib/constants';
 import { cx, fmtDate, salaryRange, daysUntil } from '../../lib/format';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../api';
-import { hiringLive } from '../../lib/hiring';
 import { ReportButton } from '../../components/Support';
 
 export function readiness(match, resume) {
@@ -39,7 +38,7 @@ export default function JobDetail() {
   const [applyOpen, setApplyOpen] = useState(false);
   const def = resumes.find((r) => r.isDefault) || resumes[0];
   const [resumeName, setResumeName] = useState(def?.name);
-  const invQ = useQuery({ queryKey: ['my-invitations'], queryFn: () => api.hiring.myInvitations(), enabled: hiringLive(), staleTime: 60_000 });
+  const invQ = useQuery({ queryKey: ['my-invitations'], queryFn: () => api.hiring.myInvitations(), staleTime: 60_000 });
   if (!job) return lookup === 'missing' ? <p>Job not found.</p> : <p className="text-sm text-ink-500">Loading job…</p>;
   const company = companyOf(job);
   const match = matchCandidateToJob(me, job);

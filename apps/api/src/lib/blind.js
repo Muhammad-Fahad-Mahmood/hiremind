@@ -2,12 +2,13 @@
 // (name, contact details, links, photo, location), so no page can show it. Matching and evaluations are computed
 // before redaction; evaluation text never contains the candidate's name.
 import { Company } from '../models/index.js';
+import { settings } from './settings.js';
 
 export async function isBlind(user) {
   if (user?.role !== 'recruiter') return false;
   if (user.recruiterPrefs?.blind === true || user.recruiterPrefs?.blind === false) return user.recruiterPrefs.blind;
   const c = await Company.findById(user.companyId).select('settings.blindByDefault');
-  return !!c?.settings?.blindByDefault;
+  return c?.settings?.blindByDefault ?? settings().features.blindDefault;
 }
 
 export const blindLabel = (id) => `Candidate ${String(id).slice(-3).toUpperCase()}`;
