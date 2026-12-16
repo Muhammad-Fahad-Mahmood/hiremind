@@ -10,8 +10,8 @@ Source of truth between build sessions. Each session reads this first and update
 | 4 · Resume parsing (C1) + LLM gateway | Dec 4 | ✅ Complete (in `main` via PR #4) | [PHASE-4](reports/PHASE-4.md) |
 | 5 · JD understanding (C2) + matching (C4) (M2) | Dec 5 | ✅ Complete (PR #5 open) | [PHASE-5](reports/PHASE-5.md) |
 | 6 · Recruiter AI (C5) + pipeline | Dec 13 | ✅ Complete (PR #6 open) | [PHASE-6](reports/PHASE-6.md) |
-| 7 · Student AI (C6, A4, C7) | Dec 13 | ✅ Complete (PR open) | [PHASE-7](reports/PHASE-7.md) |
-| 8 · NL search (C8), interviews (A1), messages (M3) | Dec 8 | ⏳ Next | |
+| 7 · Student AI (C6, A4, C7) | Dec 13 | ✅ Complete (PR #7 open) | [PHASE-7](reports/PHASE-7.md) |
+| 8 · NL search (C8), interviews (A1), messages (M3) | Dec 14 | ✅ Complete (PR open) | [PHASE-8](reports/PHASE-8.md) |
 | 9 · Trust and safety (A6, A7) | Dec 9 | | |
 | 10 · Analytics, fairness, admin ops (M4) | Dec 10 | | |
 | 11 · Hardening and AI evaluation | Dec 11 | | |
@@ -19,7 +19,7 @@ Source of truth between build sessions. Each session reads this first and update
 
 ## Live modules
 
-`DEFAULT_LIVE` in `apps/web/src/api/config.js`: **auth, profiles, companies, admin-users, audit, jobs, applications, notifications, resumes, matching, pipeline, student-ai**
+`DEFAULT_LIVE` in `apps/web/src/api/config.js`: **auth, profiles, companies, admin-users, audit, jobs, applications, notifications, resumes, matching, pipeline, student-ai, hiring**
 (`VITE_LIVE_MODULES` overrides; `none` = fully mocked UI).
 
 Live pages: account pages (sign in, register, verify, forgot/reset, accept invite) · Student: overview, profile, settings, resumes,
@@ -66,12 +66,22 @@ Pages that are still demo show a yellow "Demo page" note (`DEMO_PAGES` in `compo
   parsedAt × profileVersion × rubric version; scores copied to `Resume.scores`), rewrites (+apply: refuses [placeholders],
   records `rewritedecisions`), tailor, recommendations (+feedback in `recofeedbacks`), career, match-lab/external, dashboard;
   weekly digest scheduler (Mondays 09:00 APP_TIMEZONE, `User.lastDigestAt`; `POST /api/dev/digest`).
+- Phase 8: AI `app/recruit/search.py` (`guard()` protected-attribute check runs before any model and on model output;
+  `Filters` schema is the only filter set; `rank`, `rediscover`), `app/recruit/kit.py` (interview kit + message drafts).
+  API `modules/hiring`: `/api/talent/{candidates,invitations,rediscovery/:jobId}`, `/api/me/invitations`,
+  `/api/interviews` (+ `/:id`, `/ics`, `/confirm`, `/reschedule-request`, `/scorecards`, `/prep`),
+  `/api/applications/:id/interview-kit`, `/api/messages/{threads,threads/:id,threads/:id/messages,unread,draft}`,
+  `/api/companies/me/email-templates`, `/api/recruiter/dashboard`. Models in `models/Hiring.js` (Invitation, Interview —
+  ratings stored as [{criterion, score}] —, Thread, Message, EmailTemplate). `lib/time.js` (PKT ↔ UTC), `lib/ics.js`.
+  Rediscovery queue on publish; reminder scheduler every 15 min (`POST /api/dev/reminders`). Web: `lib/hiring.js`
+  (`useInterviews`, unread, .ics download), `components/Conversations.jsx` (both panels), socket notifications of type
+  interview/message/invitation invalidate the matching react-query caches.
 - Parser: "(cid:N)" glyphs are cleaned and counted (`layout.unreadableGlyphs`); `numbers()` understands unit suffixes;
   JD rules read inline headings and "is a plus" sentences.
 - `api/index.js` merge now keeps live records over demo records with the same id (was the "reverts after refresh" bug).
 - Seed shifts job deadlines forward by the days since 2026-12-03 so open demo jobs stay open.
-- Contract: 80 paths in `packages/contracts/openapi.json` (v0.7.0).
-- Tests: API 179 (needs `MONGODB_URI_TEST`), web unit 9, AI 131, Playwright 38 (incl. reload-persistence tests).
+- Contract: 100 paths in `packages/contracts/openapi.json` (v0.8.0).
+- Tests: API 197 (needs `MONGODB_URI_TEST`), web unit 9, AI 175, Playwright 43 (incl. W1 and reload-persistence tests).
 - Dev: `npm run dev:ai` starts the AI service with the venv Python on 127.0.0.1 (scripts/dev-ai.mjs); AI `/health` reports parsing capabilities (pdf, docx, ocr). Dates shown to users use APP_TIMEZONE (Asia/Karachi).
 - Demo password for every seeded account: `Demo@12345`.
 
@@ -103,7 +113,7 @@ Pages that are still demo show a yellow "Demo page" note (`DEMO_PAGES` in `compo
    settings are still demo (labelled).
 8. Admin panel jobs/applications counts are still mock data (admin moderation is Phase 9, analytics Phase 10).
 9. (Fixed in Phase 6) seeded deadlines now shift forward at seed time.
-10. Interviews, scorecards and messages are still mock (labelled); notes are live since Phase 6.
+10. Interviews, scorecards, messages and notes are live (Phase 6/8). Calendar sync is by .ics; meeting links are pasted.
 11. Seeded demo resumes have no original file, so their analysis has no ATS score (by design; upload a file to get one).
 12. Learning plans: hand-written steps for 15 skills, generic plan for others.
 
@@ -112,10 +122,10 @@ Pages that are still demo show a yellow "Demo page" note (`DEMO_PAGES` in `compo
 Push branch `phase-<n>` → open PR → CI green → update plan statuses → send the phase report **and a zip backup of the
 whole code (`git archive`, named `hiremind-phase-<n>.zip`)** to the PM.
 
-## Next session (Phase 8, Milestone M3) starts with
+## Next session (Phase 9) starts with
 
-1. Read this file and `docs/reports/PHASE-7.md`; check PRs #4 → #7 are merged in order.
-2. NL candidate search (C8) with the protected-attribute guard ("young male developers" must be blocked), talent pool and
-   invitations (A9), interviews with .ics + scorecards + interview kit (A1), messages with templates and AI drafts.
-3. Each newly live page: remove its entry from `DEMO_PAGES` (AppShell.jsx) and add a reload-persistence test.
-4. M3 demo: workflow W1 end to end across all three panels.
+1. Read this file and `docs/reports/PHASE-8.md`; check PRs #4 → #8 are merged in order.
+2. Trust and safety: company verification decisions, job moderation with /risk/job (fraud rules + a small logistic
+   regression, precision/recall on a held-out set), risk center (Isolation Forest on activity), support tickets with
+   /tickets/classify + suggested replies, complaints, "Report" and "Contact support" forms, hidden-text detection in resumes.
+3. Rule: nothing is suspended without an admin action. Remove each page from `DEMO_PAGES` as it goes live.

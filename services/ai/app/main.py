@@ -9,6 +9,7 @@ from app.config import get_settings
 from app.parsing.capabilities import capabilities
 from app.routes_ai import router as ai_router
 from app.routes_parse import router as parse_router
+from app.routes_recruit import router as recruit_router
 from app.routes_skills import router as skills_router
 from app.routes_student import router as student_router
 
@@ -32,6 +33,7 @@ app.include_router(skills_router)
 app.include_router(parse_router)
 app.include_router(ai_router)
 app.include_router(student_router)
+app.include_router(recruit_router)
 
 
 _missing = [k for k, ok in capabilities().items() if not ok]

@@ -9,16 +9,19 @@ import JobCard from './JobCard';
 import { companyOf } from '../../lib/lookup';
 import { studentStatus } from '../../data/activity';
 import { scoreHistory as DEMO_HISTORY, resumeReport } from '../../data/studentAI';
+import { useInterviews, hiringLive } from '../../lib/hiring';
 import { studentAILive, useDashboard, useCareer, useAnalysis, useAnalysisHistory, useRecommendations } from './studentAI';
 import { fmtDate, daysAgo } from '../../lib/format';
 
 export default function Overview() {
-  const { me, applications, interviews, jobs } = useApp();
+  const { me, applications, interviews: demoIvs, jobs } = useApp();
+  const { interviews: liveIvs } = useInterviews();
+  const interviews = hiringLive() ? liveIvs : demoIvs;
   const matches = useStudentMatches();
   const gaps = useSkillGaps();
   const myApps = applications.filter((a) => a.candidateId === me.id);
   const active = myApps.filter((a) => !['Rejected', 'Withdrawn'].includes(a.stage));
-  const myInterviews = interviews.filter((i) => myApps.some((a) => a.id === i.applicationId) && i.status === 'Scheduled');
+  const myInterviews = interviews.filter((i) => (hiringLive() || myApps.some((a) => a.id === i.applicationId)) && ['Scheduled', 'Confirmed', 'Reschedule requested'].includes(i.status)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const live = studentAILive();
   const dash = useDashboard().data;
   const career = useCareer().data;
@@ -102,7 +105,7 @@ export default function Overview() {
         </div>
         <div className="space-y-6">
           {myInterviews[0] && (() => {
-            const iv = myInterviews[0]; const a = myApps.find((x) => x.id === iv.applicationId); const job = jobs.find((j) => j.id === a.jobId); const co = companyOf(job);
+            const iv = myInterviews[0]; const a = myApps.find((x) => x.id === iv.applicationId); const job = jobs.find((j) => j.id === a?.jobId) || { title: iv.jobTitle }; const co = iv.company || companyOf(job);
             return (
               <Card className="p-5">
                 <p className="text-xs font-medium text-ink-500">Next interview</p>

@@ -35,6 +35,7 @@ export const statusTone = (s) => ({
   Draft: 'default', Paused: 'warn', Closed: 'default', Pending: 'warn', Flagged: 'bad', Suspended: 'bad', Rejected: 'bad', 'Not selected': 'bad', Withdrawn: 'default',
   Applied: 'default', Screening: 'info', 'Under review': 'info', Shortlisted: 'brand', Interview: 'ai', 'In progress': 'info', Investigating: 'warn', 'Past due': 'bad', Trial: 'info',
   Urgent: 'bad', High: 'warn', Medium: 'info', Low: 'default', Degraded: 'warn', Healthy: 'good',
+  Confirmed: 'good', 'Reschedule requested': 'warn', Cancelled: 'default',
 }[s] || 'default');
 export const StatusBadge = ({ status }) => <Badge tone={statusTone(status)}>{status}</Badge>;
 

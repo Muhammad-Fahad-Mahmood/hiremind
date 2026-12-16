@@ -88,7 +88,7 @@ test('the owner defines a custom pipeline; the board uses its stages; it survive
 
 test('pages that aren’t saved yet say so', async ({ page }) => {
   await signInAs(page, 'recruiter');
-  await go(page, '/recruiter/interviews');
+  await go(page, '/recruiter/analytics');
   await expect(page.getByTestId('demo-banner')).toContainText('Demo page.');
   await go(page, '/recruiter/jobs/job-101');
   await expect(page.getByTestId('demo-banner')).toHaveCount(0);

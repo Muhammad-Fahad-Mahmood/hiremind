@@ -4,6 +4,7 @@ import AppShell from '../../components/layout/AppShell';
 import NotificationsPage from '../../components/NotificationsPage';
 import { useApp } from '../../store/AppStore';
 import { RECRUITER } from './helpers';
+import { hiringLive, useUnreadMessages } from '../../lib/hiring';
 import Overview from './Overview';
 import Jobs from './Jobs';
 import JobApplicants from './JobApplicants';
@@ -19,6 +20,7 @@ import { CompanyPage, TeamPage, ReportsPage, SettingsPage } from './Workspace';
 
 export default function RecruiterApp() {
   const { notifications, threads, user, company } = useApp();
+  const unreadMsgs = useUnreadMessages();
   const nav = [
     { items: [{ to: '/recruiter', end: true, label: 'Overview', icon: LayoutDashboard }] },
     { title: 'Hiring', items: [
@@ -27,7 +29,7 @@ export default function RecruiterApp() {
       { to: '/recruiter/candidates', label: 'Candidates', icon: Users, ai: true },
       { to: '/recruiter/compare', label: 'Compare', icon: GitCompare, ai: true },
       { to: '/recruiter/interviews', label: 'Interviews', icon: CalendarDays },
-      { to: '/recruiter/messages', label: 'Messages', icon: MessageSquare, badge: threads.filter((t) => t.unread).length },
+      { to: '/recruiter/messages', label: 'Messages', icon: MessageSquare, badge: hiringLive() ? unreadMsgs : threads.filter((t) => t.unread).length },
       { to: '/recruiter/analytics', label: 'Analytics', icon: BarChart3, ai: true },
     ] },
     { title: 'Workspace', items: [

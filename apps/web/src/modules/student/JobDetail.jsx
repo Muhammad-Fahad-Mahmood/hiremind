@@ -8,6 +8,9 @@ import { matchCandidateToJob } from '../../lib/matching';
 import { companyOf } from '../../lib/lookup';
 import { studentStatus } from '../../data/activity';
 import { cx, fmtDate, salaryRange, daysUntil } from '../../lib/format';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../../api';
+import { hiringLive } from '../../lib/hiring';
 
 export function readiness(match, resume) {
   const items = [
@@ -35,6 +38,7 @@ export default function JobDetail() {
   const [applyOpen, setApplyOpen] = useState(false);
   const def = resumes.find((r) => r.isDefault) || resumes[0];
   const [resumeName, setResumeName] = useState(def?.name);
+  const invQ = useQuery({ queryKey: ['my-invitations'], queryFn: () => api.hiring.myInvitations(), enabled: hiringLive(), staleTime: 60_000 });
   if (!job) return lookup === 'missing' ? <p>Job not found.</p> : <p className="text-sm text-ink-500">Loading job…</p>;
   const company = companyOf(job);
   const match = matchCandidateToJob(me, job);
@@ -46,6 +50,9 @@ export default function JobDetail() {
   return (
     <div className="space-y-6">
       <button onClick={() => nav(-1)} className="flex items-center gap-1 text-sm text-ink-500 hover:text-ink-800"><ArrowLeft className="h-4 w-4" />Back</button>
+      {(() => { const inv = invQ.data?.invitations.find((i) => i.job?.id === job.id && i.status === 'sent'); return inv && !existing ? (
+        <div className="rounded-xl border border-ai-200 bg-ai-50 p-4" data-testid="invitation"><p className="text-sm font-semibold text-ai-900">{inv.from} from {company.name} invited you to apply</p><p className="mt-1 whitespace-pre-line text-sm text-ink-700">{inv.message}</p></div>
+      ) : null; })()}
       <Card className="p-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-start">
           <CompanyLogo company={company} size="lg" />

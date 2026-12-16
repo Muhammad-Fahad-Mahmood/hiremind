@@ -11,6 +11,7 @@ import { RejectModal, StageSelect, EvidenceList, RecBadge, useEvaluation, useBli
 import ResumeDocument from '../../components/ResumeDocument';
 import { interviewKit } from '../../lib/aiText';
 import { fmtDate, fmtMonth, daysAgo, cx, pkr } from '../../lib/format';
+import { useInterviews, useRefreshInterviews, hiringLive } from '../../lib/hiring';
 
 export default function CandidateProfile() {
   const { appId } = useParams();
@@ -32,7 +33,8 @@ function Profile({ app, job, cand, nav, tab, setTab, reject, setReject, schedule
   const { ev, loading: evLoading, unavailable } = useEvaluation(app, cand, job);
   const m = ev.match;
   const hidden = blind || cand.blind;
-  const myIvs = interviews.filter((i) => i.applicationId === app.id);
+  const { interviews: liveIvs } = useInterviews();
+  const myIvs = (hiringLive() ? liveIvs : interviews).filter((i) => i.applicationId === app.id);
   const otherApps = applications.filter((a) => a.candidateId === cand.id && a.id !== app.id && jobs.find((j) => j.id === a.jobId)?.companyId === myCompanyId);
 
   return (
@@ -118,22 +120,19 @@ function Profile({ app, job, cand, nav, tab, setTab, reject, setReject, schedule
 
       {tab === 'resume' && <ResumeTab app={app} cand={cand} job={job} />}
 
-      {tab === 'kit' && <InterviewKit cand={cand} job={job} />}
+      {tab === 'kit' && <InterviewKit cand={cand} job={job} app={app} />}
 
       {tab === 'feedback' && (
         <div className="space-y-4">
-          {isLive('pipeline') && <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800"><b>Demo.</b> Scorecards are sample data until Phase 8 (interviews).</p>}
           {myIvs.flatMap((i) => (i.scorecards || []).map((s) => ({ ...s, iv: i }))).length === 0 ? <Card className="p-8 text-center text-sm text-ink-500">No scorecards yet. They appear here after interviewers submit feedback.</Card> :
             myIvs.flatMap((i) => (i.scorecards || []).map((s) => ({ ...s, iv: i }))).map((s) => (
-              <Card key={s.by} className="p-5">
+              <Card key={`${s.iv.id}-${s.by}`} className="p-5">
                 <div className="flex items-center justify-between"><div className="flex items-center gap-3"><Avatar name={s.by} size="sm" /><div><p className="text-sm font-medium">{s.by}</p><p className="text-xs text-ink-500">{s.iv.type} interview · {fmtDate(s.iv.date)}</p></div></div><Badge tone={s.recommendation.includes('yes') || s.recommendation.includes('Yes') ? 'good' : 'warn'}>{s.recommendation}</Badge></div>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">{Object.entries(s.ratings).map(([k, v]) => <div key={k} className="flex items-center justify-between text-sm"><span className="text-ink-600">{k}</span><span className="flex">{[1, 2, 3, 4, 5].map((n) => <Star key={n} className={cx('h-4 w-4', n <= v ? 'fill-amber-400 text-amber-400' : 'text-ink-200')} />)}</span></div>)}</div>
                 <p className="mt-3 text-sm text-ink-700">{s.notes}</p>
               </Card>
             ))}
-          {myIvs.some((i) => i.scorecards?.length > 1) && (
-            <AIPanel title="Interview panel summary"><p className="text-sm text-ink-700">Both interviewers recommend hiring. They agree on strong Node.js depth and testing habits (avg 4.5/5). The only divergence is MongoDB indexing trade-offs (Talha rated lower) — worth one follow-up question before the offer.</p></AIPanel>
-          )}
+          <PanelSummary cards={myIvs.flatMap((i) => i.scorecards || [])} />
         </div>
       )}
 
@@ -168,16 +167,23 @@ function ParsedProfile({ cand, app }) {
   );
 }
 
-function InterviewKit({ cand, job }) {
+function InterviewKit({ cand, job, app }) {
   const { toast } = useApp();
-  const kit = interviewKit(cand, job);
+  const live = hiringLive();
+  const q = useQuery({ queryKey: ['interview-kit', app.id, cand.profileVersion, job.version], queryFn: () => api.hiring.kit(app.id), enabled: live, retry: false });
+  if (live && q.isLoading) return <Card className="p-8 text-center text-sm text-ink-500">Writing questions from the job and the resume…</Card>;
+  if (live && q.isError) return <Card className="p-8 text-center text-sm text-rose-700">{q.error.message}</Card>;
+  return <KitView kit={live ? q.data.kit : interviewKit(cand, job)} job={job} live={live} toast={toast} />;
+}
+
+function KitView({ kit, job, live, toast }) {
   const [state, run] = useAIJob();
   const [picked, setPicked] = useState([]);
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-600">Questions generated from <b>{job.title}</b> requirements and <b>{cand.name.split(' ')[0]}</b>’s resume and gaps. Select questions to add to the interview scorecard.</p>
-        <div className="flex gap-2"><Button size="sm" icon={RefreshCw} onClick={() => run(['Reading job requirements', 'Reading candidate evidence & gaps', 'Writing questions and rubrics'])}>Regenerate</Button><Button size="sm" variant="primary" disabled={!picked.length} onClick={() => toast(`${picked.length} questions added to the scorecard`, 'ai')}>Add {picked.length || ''} to scorecard</Button></div>
+        <p className="text-sm text-ink-600">Questions generated from <b>{job.title}</b> requirements and the candidate’s resume and gaps.{live && kit.criteria && <> Scorecard criteria: <b>{kit.criteria.join(', ')}</b>.</>}</p>
+        {!live && <div className="flex gap-2"><Button size="sm" icon={RefreshCw} onClick={() => run(['Reading job requirements', 'Reading candidate evidence & gaps', 'Writing questions and rubrics'])}>Regenerate</Button><Button size="sm" variant="primary" disabled={!picked.length} onClick={() => toast(`${picked.length} questions added to the scorecard`, 'ai')}>Add {picked.length || ''} to scorecard</Button></div>}
       </div>
       <AIProgress state={state} />
       {!state.running && ['technical', 'behavioral'].map((k) => (
@@ -186,7 +192,7 @@ function InterviewKit({ cand, job }) {
             const on = picked.includes(q.q);
             return (
               <label key={q.q} className={cx('flex cursor-pointer gap-3 rounded-lg bg-white p-3 ring-1', on ? 'ring-ai-300' : 'ring-ink-100')}>
-                <input type="checkbox" checked={on} onChange={() => setPicked(on ? picked.filter((x) => x !== q.q) : [...picked, q.q])} className="mt-1 accent-ai-600" />
+                {!live && <input type="checkbox" checked={on} onChange={() => setPicked(on ? picked.filter((x) => x !== q.q) : [...picked, q.q])} className="mt-1 accent-ai-600" />}
                 <div className="flex-1"><p className="text-sm font-medium text-ink-900">{q.q}</p><div className="mt-1.5 flex flex-wrap gap-2"><Badge tone="ai">{q.why}</Badge></div><p className="mt-1.5 text-xs text-ink-500">{q.rubric}</p></div>
                 <button onClick={(e) => { e.preventDefault(); navigator.clipboard?.writeText(q.q); toast('Copied'); }} className="self-start text-ink-400 hover:text-ink-700"><Copy className="h-4 w-4" /></button>
               </label>
@@ -261,7 +267,53 @@ function DemoNotes({ app }) {
   );
 }
 
-export function ScheduleModal({ open, onClose, app, cand, job }) {
+// Live: saves the interview, moves the application to Interview and emails the candidate an .ics invite.
+function LiveScheduleModal({ onClose, app, cand, job }) {
+  const { toast, setApplicationStage } = useApp();
+  const refresh = useRefreshInterviews();
+  const team = useQuery({ queryKey: ['company-members'], queryFn: () => api.companies.members(), staleTime: 60_000 });
+  const members = (team.data?.members || []).filter((m) => m.status !== 'invited' && m.status !== 'suspended');
+  const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const [f, setF] = useState({ date: tomorrow, time: '11:00', duration: 60, type: 'Technical', mode: 'Google Meet', link: '', location: '', interviewerIds: [] });
+  const [busy, setBusy] = useState(false);
+  const toggle = (id) => setF({ ...f, interviewerIds: f.interviewerIds.includes(id) ? f.interviewerIds.filter((x) => x !== id) : [...f.interviewerIds, id] });
+  const submit = async () => {
+    setBusy(true);
+    try {
+      const r = await api.hiring.schedule({ applicationId: app.id, date: f.date, time: f.time, duration: f.duration, type: f.type, mode: f.mode,
+        ...(f.mode === 'On-site' ? { location: f.location } : f.link ? { link: f.link } : {}), interviewerIds: f.interviewerIds });
+      setApplicationStage(app.id, r.applicationStage);
+      refresh();
+      toast('Interview scheduled · calendar invite emailed to the candidate');
+      onClose();
+    } catch (e) { toast(e.message, 'bad'); } finally { setBusy(false); }
+  };
+  return (
+    <Modal open onClose={onClose} title={`Schedule interview · ${cand.name}`} subtitle={job.title}
+      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" disabled={busy || (f.mode === 'On-site' && !f.location)} onClick={submit}>{busy ? 'Scheduling…' : 'Schedule & send invite'}</Button></>}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Date"><input type="date" aria-label="Interview date" className="input" min={new Date().toISOString().slice(0, 10)} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
+        <Field label="Time (Pakistan time)"><input type="time" aria-label="Interview time" className="input" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></Field>
+        <Field label="Type"><Select value={f.type} onChange={(v) => setF({ ...f, type: v })} options={['Phone screen', 'Technical', 'System design', 'Culture & values', 'Final']} /></Field>
+        <Field label="Duration (min)"><Select value={String(f.duration)} onChange={(v) => setF({ ...f, duration: +v })} options={['30', '45', '60', '90']} /></Field>
+        <Field label="Where"><Select value={f.mode} onChange={(v) => setF({ ...f, mode: v })} options={['Google Meet', 'Zoom', 'Microsoft Teams', 'On-site', 'Phone']} /></Field>
+        {f.mode === 'On-site' ? <Field label="Address"><input aria-label="Address" className="input" value={f.location} onChange={(e) => setF({ ...f, location: e.target.value })} placeholder="Office address" /></Field>
+          : <Field label="Meeting link (optional)"><input aria-label="Meeting link" className="input" value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} placeholder="https://meet.google.com/…" /></Field>}
+        <div className="sm:col-span-2"><p className="label">Interview panel (you, if nobody is picked)</p>
+          <div className="flex flex-wrap gap-2">{members.map((m) => <button type="button" key={m.id} aria-pressed={f.interviewerIds.includes(m.id)} onClick={() => toggle(m.id)} className={cx('rounded-full px-3 py-1 text-xs ring-1', f.interviewerIds.includes(m.id) ? 'bg-brand-50 text-brand-800 ring-brand-300' : 'ring-ink-200')}>{m.name} · {m.role}</button>)}</div>
+        </div>
+        <div className="sm:col-span-2 rounded-lg bg-ai-50 p-3 text-xs text-ai-900"><AITag className="mr-1" />The panel gets an AI interview kit (Interview kit tab) and a scorecard with criteria from this job’s must-have skills.</div>
+      </div>
+    </Modal>
+  );
+}
+
+export function ScheduleModal(props) {
+  if (!props.open) return null;
+  return hiringLive() ? <LiveScheduleModal {...props} /> : <DemoScheduleModal {...props} />;
+}
+
+function DemoScheduleModal({ open, onClose, app, cand, job }) {
   const { scheduleInterview, moveApplication, toast } = useApp();
   const [f, setF] = useState({ date: '2026-12-07', time: '11:00', duration: 60, type: 'Technical', mode: 'Google Meet', interviewers: ['Faisal Rehman'] });
   if (!open) return null;
@@ -276,7 +328,6 @@ export function ScheduleModal({ open, onClose, app, cand, job }) {
         <Field label="Location"><Select value={f.mode} onChange={(v) => setF({ ...f, mode: v })} options={['Google Meet', 'Zoom', 'On-site · Nexora HQ, Gulberg']} /></Field>
         <Field label="Interviewers"><Select value={f.interviewers[0]} onChange={(v) => setF({ ...f, interviewers: [v] })} options={['Faisal Rehman', 'Talha Butt', 'Imran Shah', 'Bilal Ahmed']} /></Field>
         <div className="sm:col-span-2 rounded-lg bg-ai-50 p-3 text-xs text-ai-900"><AITag className="mr-1" />An AI interview kit for this candidate will be attached to the interviewer’s scorecard.</div>
-        {isLive('pipeline') && <p className="sm:col-span-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800"><b>Demo.</b> The interview itself isn’t saved until Phase 8; moving the candidate to Interview is saved.</p>}
       </div>
     </Modal>
   );
@@ -299,5 +350,23 @@ function ResumeTab({ app, cand, job }) {
       </div>
       <div className="rounded-xl bg-ink-100 p-3 sm:p-8"><ResumeDocument cand={cand} highlight={[...job.requirements.mustHave, ...job.requirements.niceToHave]} /></div>
     </div>
+  );
+}
+
+// Computed from the submitted scorecards (no AI): average per criterion, whether the panel agrees, and where it doesn't.
+function PanelSummary({ cards }) {
+  if (cards.length < 2) return null;
+  const crit = {};
+  for (const c of cards) for (const [k, v] of Object.entries(c.ratings || {})) (crit[k] ||= []).push({ by: c.by, v });
+  const avg = Object.entries(crit).map(([k, xs]) => ({ k, avg: xs.reduce((a, b) => a + b.v, 0) / xs.length, spread: Math.max(...xs.map((x) => x.v)) - Math.min(...xs.map((x) => x.v)), xs }));
+  const yes = cards.filter((c) => /yes/i.test(c.recommendation)).length;
+  const agree = yes === cards.length ? 'Everyone recommends hiring.' : yes === 0 ? 'Nobody recommends hiring.' : `${yes} of ${cards.length} recommend hiring.`;
+  const strong = avg.filter((a) => a.avg >= 4).map((a) => `${a.k} (${a.avg.toFixed(1)})`);
+  const split = avg.filter((a) => a.spread >= 2);
+  return (
+    <AIPanel title="Interview panel summary" footer={false}>
+      <p className="text-sm text-ink-700" data-testid="panel-summary">{agree}{strong.length ? ` Rated highly: ${strong.join(', ')}.` : ''}{split.length ? ` Ratings differ on ${split.map((a) => `${a.k} (${a.xs.map((x) => `${x.by.split(' ')[0]} ${x.v}`).join(', ')})`).join('; ')}: worth a follow-up before deciding.` : ' The panel’s ratings are consistent.'}</p>
+      <p className="mt-1 text-xs text-ink-400">Computed from {cards.length} scorecards; the decision is yours.</p>
+    </AIPanel>
   );
 }

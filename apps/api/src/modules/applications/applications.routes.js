@@ -14,6 +14,7 @@ import { applicationResume } from '../resumes/resumes.routes.js';
 import { Resume, User, Company, FeedbackEvent, MatchResult } from '../../models/index.js';
 import { isBlind, forViewer } from '../../lib/blind.js';
 import { templateForJob } from '../../lib/pipeline.js';
+import { markInvitationApplied } from '../hiring/hiring.service.js';
 
 const router = Router();
 router.use(authenticate);
@@ -47,6 +48,7 @@ router.post('/', authorize('job.apply'), validate({ body: applyBody }), asyncHan
     if (e.code === 11000) throw conflict('You have already applied to this job.');
     throw e;
   }
+  await markInvitationApplied(job._id, req.user._id);
   const dto = await toApplicationDto(app);
   // Reviewers with blind review on get a notification without the candidate's name.
   const reviewers = await User.find({ _id: { $in: await companyReviewers(job.companyId) } });

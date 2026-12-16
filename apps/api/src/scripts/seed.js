@@ -3,12 +3,12 @@
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { connectDb, disconnectDb } from '../db.js';
-import { User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult, Note, FeedbackEvent, Evaluation, ResumeReport, RecoFeedback, RewriteDecision } from '../models/index.js';
+import { User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult, Note, FeedbackEvent, Evaluation, ResumeReport, RecoFeedback, RewriteDecision, Invitation, Thread, Message, EmailTemplate } from '../models/index.js';
 import { hashPassword } from '../lib/password.js';
 import { companies } from '../../../web/src/data/companies.js';
 import { jobs } from '../../../web/src/data/jobs.js';
 import { candidates } from '../../../web/src/data/candidates.js';
-import { applications, interviews, team, notifications } from '../../../web/src/data/activity.js';
+import { applications, interviews, team, notifications, messageThreads } from '../../../web/src/data/activity.js';
 import { recruitersTable, auditLogs } from '../../../web/src/data/admin.js';
 import { resumes as demoResumes } from '../../../web/src/data/studentAI.js';
 
@@ -28,7 +28,7 @@ const seedDeadline = (d) => {
 };
 
 export async function seed({ reset = true } = {}) {
-  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult, Note, FeedbackEvent, Evaluation, ResumeReport, RecoFeedback, RewriteDecision].map((M) => M.deleteMany({})));
+  if (reset) await Promise.all([User, StudentProfile, Company, Job, Application, Interview, AuditLog, Session, OneTimeToken, File, Notification, Resume, MatchResult, Note, FeedbackEvent, Evaluation, ResumeReport, RecoFeedback, RewriteDecision, Invitation, Thread, Message, EmailTemplate].map((M) => M.deleteMany({})));
   const passwordHash = await hashPassword(DEMO_PASSWORD);
 
   // Companies
@@ -80,11 +80,40 @@ export async function seed({ reset = true } = {}) {
     seedKey: a.id,
   })));
   const appId = Object.fromEntries(appDocs.map((d) => [d.seedKey, d._id]));
-  await Interview.insertMany(interviews.map((i) => ({
-    applicationId: appId[i.applicationId], startsAt: new Date(`${i.date}T${i.time}:00+05:00`), durationMin: i.duration, type: i.type, mode: i.mode,
-    link: i.link, interviewers: i.interviewers, status: i.status,
-    scorecards: (i.scorecards || []).map((s) => ({ ...s, ratings: Object.entries(s.ratings).map(([criterion, score]) => ({ criterion, score })), submittedAt: new Date(`${i.date}T18:00:00+05:00`) })), seedKey: i.id,
-  })));
+  // Interviews: past ones keep their place in history; upcoming ones are moved so they are still ahead of "now".
+  const appByKey = Object.fromEntries(appDocs.map((d) => [d.seedKey, d]));
+  const jobById = new Map(jobDocs.map((j) => [String(j._id), j]));
+  const staff = await User.find({ role: 'recruiter' }).select('name companyId companyRole');
+  const staffByName = new Map(staff.map((u) => [u.name, u]));
+  const shiftMs = Math.max(0, Date.now() - new Date('2026-12-03T09:00:00+05:00')) + (Date.now() > new Date('2026-12-01T00:00:00+05:00') ? 2 * 864e5 : 0);
+  await Interview.insertMany(interviews.map((i) => {
+    const app = appByKey[i.applicationId]; const job = jobById.get(String(app.jobId));
+    const at = new Date(`${i.date}T${i.time}:00+05:00`);
+    const panel = i.interviewers.map((n) => staffByName.get(n)).filter((u) => u && String(u.companyId) === String(job.companyId));
+    const fallback = staff.find((u) => String(u.companyId) === String(job.companyId) && u.companyRole === 'owner');
+    return {
+      applicationId: app._id, jobId: job._id, companyId: job.companyId, candidateId: app.candidateId, type: i.type, duration: i.duration,
+      startsAt: i.status === 'Scheduled' ? new Date(at.getTime() + shiftMs) : at, mode: /On-site/.test(i.mode) ? 'On-site' : i.mode, location: /On-site/.test(i.mode) ? i.mode.replace(/^On-site · /, '') : undefined,
+      link: i.link ? `https://${i.link}` : undefined, interviewerIds: (panel.length ? panel : [fallback]).filter(Boolean).map((u) => u._id), status: i.status, createdBy: fallback?._id,
+      scorecards: (i.scorecards || []).map((s) => ({ byId: staffByName.get(s.by)?._id || fallback._id, by: s.by, ratings: Object.entries(s.ratings).map(([criterion, score]) => ({ criterion, score })), recommendation: s.recommendation, notes: s.notes, at: new Date(`${i.date}T18:00:00+05:00`) })),
+      seedKey: i.id,
+    };
+  }));
+
+  // Message threads from the prototype (Nexora ↔ candidates).
+  const nexora = (await User.findOne({ email: 'bilal.ahmed@nexora.example.com' }));
+  for (const th of messageThreads) {
+    const cand = userId[th.candidateId];
+    const app = appDocs.find((a) => String(a.candidateId) === String(cand) && String(jobById.get(String(a.jobId))?.companyId) === String(nexora.companyId));
+    const last = th.messages.at(-1);
+    const t = await Thread.create({ companyId: nexora.companyId, candidateId: cand, applicationId: app?._id || null, subject: th.subject, lastText: last.text.slice(0, 200),
+      lastMessageAt: new Date(`${last.at.replace(' ', 'T')}:00+05:00`), unreadByCompany: !!th.unread, seedKey: th.id });
+    await Message.insertMany(th.messages.map((m) => {
+      const fromStaff = staffByName.get(m.from);
+      const at = new Date(`${m.at.replace(' ', 'T')}:00+05:00`);
+      return { threadId: t._id, fromId: fromStaff?._id || cand, fromName: m.from, fromRole: fromStaff ? 'recruiter' : 'student', text: m.text, createdAt: at, updatedAt: at };
+    }), { timestamps: false });
+  }
 
   // Audit history from the prototype, so the admin audit page has realistic entries from day one
   await AuditLog.insertMany(auditLogs.map((l) => ({ at: new Date(`${l.at.replace(' ', 'T')}:00+05:00`), actorName: l.actor, actorRole: l.role, action: l.action, target: l.target, ip: l.ip === '—' ? undefined : l.ip, meta: { seeded: true } })));
@@ -104,7 +133,7 @@ export async function seed({ reset = true } = {}) {
   })), { timestamps: false });
 
   const counts = {};
-  for (const M of [Company, User, StudentProfile, Job, Application, Interview, AuditLog, Notification, Resume]) counts[M.collection.name] = await M.countDocuments();
+  for (const M of [Company, User, StudentProfile, Job, Application, Interview, Thread, Message, AuditLog, Notification, Resume]) counts[M.collection.name] = await M.countDocuments();
   return counts;
 }
 

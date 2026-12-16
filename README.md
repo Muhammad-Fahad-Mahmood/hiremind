@@ -108,3 +108,4 @@ can override the default. Each phase switches more modules to live.
 | Phase 5 | match scores from the AI service (cached, re-scored on edits); job editor AI: paste-a-JD extraction, Generate with AI, bias check, talent pool preview |
 | Phase 6 | recruiter AI: ranked applicants with screening summary, cited evaluations, compare; team notes with @mentions and activity; company pipeline stages; server-side blind review. Pages still on demo data show a “Demo page” note |
 | Phase 7 | student AI: résumé analysis (30-check rubric, ATS from the file's layout), résumé improvement (no invented numbers), recommendations with thumbs up/down, career assistant with what-if, Job Match Lab, live student overview, weekly digest |
+| Phase 8 (M3) | AI talent search with a protected-attribute guard, invitations and rediscovery, interviews in both panels (.ics invites, reminders, AI kit and prep, scorecards), messages with templates and AI drafts, live recruiter overview |

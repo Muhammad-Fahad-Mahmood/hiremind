@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { CURRENT_STUDENT_ID } from '../data/candidates';
 import { api, isLive } from '../api';
 import { connectRealtime } from '../api/realtime';
+import { useQueryClient } from '@tanstack/react-query';
 import { registerServerMatches } from '../lib/matching';
 import { useAuth } from '../auth/AuthProvider';
 import { TODAY } from '../lib/format';
@@ -20,6 +21,7 @@ const JOB_FIELDS = ['title', 'department', 'location', 'workMode', 'type', 'seni
 const jobBody = (job) => Object.fromEntries(JOB_FIELDS.filter((k) => job[k] !== undefined).map((k) => [k, k === 'salary' ? { min: +job.salary.min || 0, max: +job.salary.max || 0 } : k === 'deadline' ? job.deadline || null : job[k]]));
 
 export function AppProvider({ children, user }) {
+  const qc = useQueryClient();
   const auth = useAuth();
   const role = user?.role || 'student';
   const [candidates, setCandidates] = useState([]);
@@ -93,7 +95,14 @@ export function AppProvider({ children, user }) {
           setMatchesRev((x) => x + 1);
         }
       },
-      notification: (n) => setNotifications((all) => (all[role]?.some((x) => x.id === n.id) ? all : { ...all, [role]: [n, ...(all[role] || [])] })),
+      notification: (n) => {
+        setNotifications((all) => (all[role]?.some((x) => x.id === n.id) ? all : { ...all, [role]: [n, ...(all[role] || [])] }));
+        // Live pages that read from react-query refresh when something relevant happens on the other side.
+        if (n.type === 'interview') { qc.invalidateQueries({ queryKey: ['interviews'] }); qc.invalidateQueries({ queryKey: ['recruiter-dashboard'] }); }
+        if (n.type === 'message') { qc.invalidateQueries({ queryKey: ['threads'] }); qc.invalidateQueries({ queryKey: ['thread'] }); qc.invalidateQueries({ queryKey: ['unread-messages'] }); }
+        if (n.type === 'invitation') qc.invalidateQueries({ queryKey: ['my-invitations'] });
+      },
+      interview: () => qc.invalidateQueries({ queryKey: ['interviews'] }),
       application: async (a) => {
         setApplications((list) => upsert(list, a));
         // A recruiter may see an applicant for the first time: fetch their profile once.
@@ -136,6 +145,8 @@ export function AppProvider({ children, user }) {
   const actions = {
     toast,
     reload: load,
+    // The server already changed it (e.g. scheduling an interview moves the application to Interview): mirror it here.
+    setApplicationStage(appId, stage) { setApplications((l) => l.map((a) => (a.id === appId ? { ...a, stage, updatedAt: TODAY } : a))); },
     // subStage: a stage key from the job's pipeline template (custom stages); the server works out the fixed stage.
     async moveApplication(appId, stage, rejectionReason, subStage) {
       const prev = applications;

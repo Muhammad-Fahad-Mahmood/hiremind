@@ -7,6 +7,8 @@ import { startResumeWorker } from './modules/resumes/resumes.service.js';
 import { startRescoreWorker } from './modules/matching/matching.service.js';
 import { startEvaluationWorker } from './modules/recruiting/evaluations.service.js';
 import { startDigestScheduler } from './modules/student-ai/student-ai.service.js';
+import { startRediscoveryWorker } from './modules/hiring/hiring.service.js';
+import { startReminderScheduler } from './modules/hiring/hiring.routes.js';
 import { closeQueues } from './lib/queue.js';
 
 if (!config.REDIS_URL) {
@@ -18,6 +20,8 @@ await startResumeWorker();
 await startRescoreWorker();
 await startEvaluationWorker();
 startDigestScheduler();
+await startRediscoveryWorker();
+startReminderScheduler();
 logger.info('Worker running: parse-resume, rescore, evaluate');
 
 const shutdown = async () => { await closeQueues().catch(() => {}); await disconnectDb().catch(() => {}); process.exit(0); };

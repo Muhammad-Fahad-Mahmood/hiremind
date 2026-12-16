@@ -9,7 +9,7 @@ import { logger } from './logger.js';
 export const toNotificationDto = (n) => ({ id: String(n._id), type: n.type, title: n.title, body: n.body || '', to: n.to || null, read: n.read, at: n.createdAt });
 
 // pref: which notificationPrefs flag allows the email copy ("status", "interviews", ...); null = in-app only.
-export async function notify(userIds, { type = 'system', title, body, to, pref = null, emailSubject }) {
+export async function notify(userIds, { type = 'system', title, body, to, pref = null, emailSubject, attachments }) {
   const ids = [...new Set((Array.isArray(userIds) ? userIds : [userIds]).filter(Boolean).map(String))];
   if (!ids.length) return [];
   try {
@@ -19,7 +19,7 @@ export async function notify(userIds, { type = 'system', title, body, to, pref =
       const users = await User.find({ _id: { $in: ids }, status: 'active', [`notificationPrefs.${pref}`]: { $ne: false } }).select('email name');
       await Promise.all(users.map((u) => sendMail({
         to: u.email, subject: emailSubject || title, title, body: body || '',
-        cta: to ? { label: 'Open HireMind', url: `${config.APP_URL}/#${to}` } : undefined,
+        cta: to ? { label: 'Open HireMind', url: `${config.APP_URL}/#${to}` } : undefined, attachments,
       })));
     }
     return docs;
