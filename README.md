@@ -15,7 +15,7 @@ Final Year Project, built in 12 phases — see `docs/PROGRESS.md` for where the 
 Setting up a new computer from scratch (Windows, macOS or Linux)? Follow **[docs/SETUP.md](docs/SETUP.md)**: it covers
 installing Node, Python and MongoDB, the configuration files, and troubleshooting.
 
-**Deploy it for free** (one Oracle Cloud server + Atlas + Brevo + DuckDNS, HTTPS): [docs/DEPLOY.md](docs/DEPLOY.md).
+**Deploy it for free** on Render + MongoDB Atlas + Brevo, no server to manage: [docs/DEPLOY-RENDER.md](docs/DEPLOY-RENDER.md) (blueprint: [`render.yaml`](render.yaml)). Alternative on one Oracle Cloud server with Docker Compose: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 Requirements: Node 20.19+ or 22, Python 3.11+, a MongoDB database (Atlas free tier works), and **Tesseract OCR** for scanned
 resumes (`sudo apt install tesseract-ocr` · `brew install tesseract` · Windows: install from

@@ -9,7 +9,6 @@ import { File } from '../../models/index.js';
 import { storage } from '../../lib/storage.js';
 import { can } from '../../lib/permissions.js';
 import { badRequest, forbidden, notFound } from '../../lib/errors.js';
-import { config } from '../../config.js';
 import { TYPES, ALLOWED, detect } from '../../lib/uploads.js';
 
 const router = Router();
@@ -23,10 +22,10 @@ function canRead(user, file) {
   return false; // resumes become readable by recruiters of jobs the student applied to in Phase 4
 }
 
-// Signed download link (local storage driver). No session needed: the signature and expiry are the permission.
+// Signed download link (local and db storage drivers). No session needed: the signature and expiry are the permission.
 router.get('/:id/download', validate({ params: z.object({ id: z.string().regex(/^[a-f\d]{24}$/i) }) }), asyncHandler(async (req, res) => {
   const file = await File.findById(req.params.id);
-  if (!file || config.STORAGE_DRIVER !== 'local' || !storage.verifyLocalSignature(file.storageKey, req.query.exp, req.query.sig)) throw forbidden('This download link is invalid or has expired.');
+  if (!file || !storage.servesDownloads() || !storage.verifyLocalSignature(file.storageKey, req.query.exp, req.query.sig)) throw forbidden('This download link is invalid or has expired.');
   res.setHeader('Content-Type', file.mimeType);
   res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(file.originalName)}"`);
   res.setHeader('Cache-Control', 'private, no-store');

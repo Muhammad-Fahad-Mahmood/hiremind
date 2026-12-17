@@ -2,6 +2,16 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+// On Render, each web service gets its public address in RENDER_EXTERNAL_URL; the web app is served by this same
+// service there, so it is also the app's URL and the only allowed origin unless they are set explicitly.
+const env = { ...process.env };
+if (env.RENDER_EXTERNAL_URL) {
+  env.APP_URL ||= env.RENDER_EXTERNAL_URL;
+  env.CORS_ORIGIN ||= env.RENDER_EXTERNAL_URL;
+}
+// MAIL_FROM may be just an address (you@gmail.com); it then gets the app's name: HireMind AI <you@gmail.com>.
+if (env.MAIL_FROM && /^[^\s<>@]+@[^\s<>@]+$/.test(env.MAIL_FROM.trim())) env.MAIL_FROM = `HireMind AI <${env.MAIL_FROM.trim()}>`;
+
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(4000),
@@ -27,8 +37,9 @@ const schema = z.object({
   SMTP_PORT: z.coerce.number().default(1025),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
-  // File storage: "local" keeps files on disk (dev); "s3" uses S3 or MinIO
-  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  // File storage: "local" keeps files on disk (dev); "s3" uses S3 or MinIO; "db" keeps them in MongoDB (GridFS),
+  // for hosts without a persistent disk (Render's free plan)
+  STORAGE_DRIVER: z.enum(['local', 's3', 'db']).default('local'),
   STORAGE_DIR: z.string().default('./uploads'),
   FILE_URL_SECRET: z.string().min(16).default('dev-file-url-secret-change-me'),
   S3_ENDPOINT: z.string().optional(),
@@ -44,11 +55,20 @@ const schema = z.object({
   PARSE_TIMEOUT_MS: z.coerce.number().default(120000),
   // Optional bearer token for scraping GET /api/metrics (Prometheus). Admin access tokens work too.
   METRICS_TOKEN: z.string().optional().transform((v) => v || undefined).refine((v) => !v || v.length >= 16, 'METRICS_TOKEN must be at least 16 characters'),
+  // How many reverse proxies sit in front of the API (Express "trust proxy"): 1 behind Caddy/nginx; Render uses more.
+  TRUST_PROXY: z.string().regex(/^(\d+|true|false)$/).default('1').transform((v) => (v === 'true' ? true : v === 'false' ? false : Number(v))),
+  // Folder with the built web app (apps/web/dist). When set, the API serves it too, so one service is the whole site.
+  WEB_DIST: z.string().optional(),
+  // Ping the AI service every N minutes while the API runs (0 = off). Keeps a sleeping free-tier AI service awake
+  // while people are using the site.
+  AI_KEEPALIVE_MINUTES: z.coerce.number().min(0).default(0),
+  // Creates the first super admin with this email on start-up if there is none (see src/lib/bootstrapAdmin.js)
+  BOOTSTRAP_ADMIN_EMAIL: z.string().email().optional().or(z.literal('').transform(() => undefined)),
   // Test-only helper routes (/api/dev/*): never enable in production
   ENABLE_DEV_ROUTES: z.enum(['true', 'false']).default('false'),
 });
 
-const parsed = schema.safeParse(process.env);
+const parsed = schema.safeParse(env);
 if (!parsed.success) {
   console.error('Invalid environment configuration:', parsed.error.flatten().fieldErrors);
   process.exit(1);
