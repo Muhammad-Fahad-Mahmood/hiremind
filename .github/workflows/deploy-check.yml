@@ -151,15 +151,17 @@ jobs:
           curl -fs $B/ -D h | grep -q '<div id="root"'
           grep -qi 'cache-control: no-cache' h
           ! curl -fs $B/ | grep -q 'Demo accounts'
-          asset=$(curl -fs $B/ | grep -o '/assets/[^"]*\.js' | head -1)
+          asset=$(curl -fs $B/ -o index.html && grep -o '/assets/[^"]*\.js' index.html | awk 'NR==1')
+          [ -n "$asset" ]
           curl -fsI "$B$asset" | grep -qi immutable
           # the first super admin was created from BOOTSTRAP_ADMIN_EMAIL, with a password-reset email
-          docker logs app 2>&1 | grep -q 'Created the super admin'
-          docker logs app 2>&1 | grep -q 'Reset your HireMind password'
+          docker logs app > app.log 2>&1
+          grep -q 'Created the super admin' app.log
+          grep -q 'Reset your HireMind password' app.log
           # create-admin also works; the refresh cookie works on the same origin
           docker exec -e ADMIN_PASSWORD='Ci-Admin-12345' app node src/scripts/create-admin.js --email admin@ci.test --name "CI Admin"
           curl -fs -X POST $B/api/auth/login -H 'Content-Type: application/json' -d '{"email":"admin@ci.test","password":"Ci-Admin-12345"}' -D h | grep -q '"role":"admin"'
-          cookie=$(grep -i '^set-cookie' h | head -1 | sed -E 's/^[^:]+: ([^;]+).*/\1/')
+          cookie=$(grep -i -m1 '^set-cookie' h | sed -E 's/^[^:]+: ([^;]+).*/\1/')
           curl -fs -X POST $B/api/auth/refresh -H "Cookie: $cookie" | grep -q accessToken
           # a student uploads a CV: stored in MongoDB, parsed by the AI service at 0.1 CPU
           T=$(curl -fs -X POST $B/api/auth/register -H 'Content-Type: application/json' \
