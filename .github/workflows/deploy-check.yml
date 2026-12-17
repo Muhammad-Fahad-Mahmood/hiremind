@@ -155,7 +155,8 @@ jobs:
           [ -n "$asset" ]
           curl -fsI "$B$asset" | grep -qi immutable
           # the first super admin was created from BOOTSTRAP_ADMIN_EMAIL, with a password-reset email
-          docker logs app > app.log 2>&1
+          # (password hashing at 0.1 CPU takes a few seconds, so wait for it)
+          for _ in $(seq 1 30); do docker logs app > app.log 2>&1; grep -q 'Created the super admin' app.log && break; sleep 2; done
           grep -q 'Created the super admin' app.log
           grep -q 'Reset your HireMind password' app.log
           # create-admin also works; the refresh cookie works on the same origin
