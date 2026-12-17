@@ -2,6 +2,8 @@
 #  - smoke: runs the real production stack (Caddy + web + api + ai, plus a throwaway MongoDB) with HTTPS on localhost,
 #    creates an admin, signs in, and checks the secure cookie, live-update endpoint and app shell
 #  - arm64: builds all three images for linux/arm64, the CPU of the Oracle Cloud Always Free server
+#  - render: runs the Render images (render.yaml) with Render's free-plan limits (0.1 CPU, 512 MB each): site,
+#    sign-in, CV upload and parsing, files kept in MongoDB across a restart, and memory use
 name: Deploy check
 on:
   pull_request:
@@ -107,3 +109,87 @@ jobs:
             web) docker run --rm --platform linux/arm64 --add-host api:127.0.0.1 --entrypoint nginx hiremind-web:arm64 -t ;;
             ai)  docker run --rm --platform linux/arm64 hiremind-ai:arm64 sh -c "tesseract --version | head -1 && python -c 'import platform, app.main; print(\"ai ok on\", platform.machine())'" ;;
           esac
+
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull Docker Hub images through Google's mirror (Docker Hub rate-limits CI)
+        run: |
+          echo '{"registry-mirrors":["https://mirror.gcr.io"]}' | sudo tee /etc/docker/daemon.json
+          sudo systemctl restart docker
+      - name: Build the two Render images
+        run: |
+          docker build -t hm-app -f deploy/render/Dockerfile .
+          docker build -t hm-ai services/ai
+      - name: Start them like Render's free plan (0.1 CPU and 512 MB each)
+        run: |
+          rand() { openssl rand -base64 32; }
+          KEY=$(rand)
+          docker network create r
+          docker run -d --name mongo --network r mongo:7
+          docker run -d --name ai --network r --cpus 0.1 --memory 512m \
+            -e PORT=8000 -e INTERNAL_KEY="$KEY" -e ENV=production -e LLM_PROVIDER=mock -e EMBEDDINGS_PROVIDER=hashing -e SEMANTIC_MODE=focus hm-ai
+          docker run -d --name app --network r -p 10000:10000 --cpus 0.1 --memory 512m \
+            -e MONGODB_URI=mongodb://mongo:27017/hiremind -e AI_SERVICE_URL=http://ai:8000 -e AI_SERVICE_KEY="$KEY" \
+            -e JWT_ACCESS_SECRET="$(rand)" -e JWT_REFRESH_SECRET="$(rand)" -e FILE_URL_SECRET="$(rand)" \
+            -e RENDER_EXTERNAL_URL=http://localhost:10000 -e MAIL_DRIVER=log -e STORAGE_DRIVER=db -e TRUST_PROXY=3 \
+            -e BOOTSTRAP_ADMIN_EMAIL=boss@ci.test -e AI_KEEPALIVE_MINUTES=10 -e PARSE_TIMEOUT_MS=180000 -e AUTH_RATE_LIMIT=60 -e API_RATE_LIMIT=1200 hm-app
+          start=$(date +%s)
+          for _ in $(seq 1 90); do
+            curl -fs localhost:10000/api/health | grep -q '"ai":"up"' && break; sleep 2
+          done
+          curl -fs localhost:10000/api/health
+          echo "Both services ready after $(( $(date +%s) - start )) s"
+      - name: Smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          B=localhost:10000
+          # the web app comes from the API itself: one origin, hashed assets cached, no demo buttons
+          curl -fs $B/ -D h | grep -q '<div id="root"'
+          grep -qi 'cache-control: no-cache' h
+          ! curl -fs $B/ | grep -q 'Demo accounts'
+          asset=$(curl -fs $B/ -o index.html && grep -o '/assets/[^"]*\.js' index.html | awk 'NR==1')
+          [ -n "$asset" ]
+          curl -fsI "$B$asset" | grep -qi immutable
+          # the first super admin was created from BOOTSTRAP_ADMIN_EMAIL, with a password-reset email
+          # (password hashing at 0.1 CPU takes a few seconds, so wait for it)
+          for _ in $(seq 1 30); do docker logs app > app.log 2>&1; grep -q 'Created the super admin' app.log && break; sleep 2; done
+          grep -q 'Created the super admin' app.log
+          grep -q 'Reset your HireMind password' app.log
+          # create-admin also works; the refresh cookie works on the same origin
+          docker exec -e ADMIN_PASSWORD='Ci-Admin-12345' app node src/scripts/create-admin.js --email admin@ci.test --name "CI Admin"
+          curl -fs -X POST $B/api/auth/login -H 'Content-Type: application/json' -d '{"email":"admin@ci.test","password":"Ci-Admin-12345"}' -D h | grep -q '"role":"admin"'
+          cookie=$(grep -i -m1 '^set-cookie' h | sed -E 's/^[^:]+: ([^;]+).*/\1/')
+          curl -fs -X POST $B/api/auth/refresh -H "Cookie: $cookie" | grep -q accessToken
+          # a student uploads a CV: stored in MongoDB, parsed by the AI service at 0.1 CPU
+          T=$(curl -fs -X POST $B/api/auth/register -H 'Content-Type: application/json' \
+            -d '{"name":"CI Student","email":"student@ci.test","password":"Student-12345","role":"student"}' | jq -r .accessToken)
+          CV=services/ai/tests/fixtures/resumes/01_single_column.pdf
+          R=$(curl -fs -X POST $B/api/resumes -H "Authorization: Bearer $T" -F "file=@$CV;type=application/pdf" | jq -r .resume.id)
+          start=$(date +%s); state=queued
+          for _ in $(seq 1 90); do
+            state=$(curl -fs $B/api/resumes/$R -H "Authorization: Bearer $T" | jq -r .resume.state)
+            [ "$state" = parsed ] || [ "$state" = failed ] && break; sleep 2
+          done
+          echo "CV $state after $(( $(date +%s) - start )) s"
+          [ "$state" = parsed ]
+          docker exec mongo mongosh --quiet hiremind --eval 'db.getCollection("uploads.files").countDocuments()' | grep -qx 1
+          # the file survives a restart (Render wipes the disk when a free service sleeps)
+          docker restart app
+          for _ in $(seq 1 60); do curl -fs $B/api/health >/dev/null && break; sleep 2; done
+          url=$(curl -fs $B/api/resumes/$R/file -H "Authorization: Bearer $T" | jq -r .url)
+          curl -fs "$B$url" -o downloaded.pdf
+          cmp downloaded.pdf "$CV"
+          # memory stays well inside 512 MB
+          docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' app ai
+          for c in app ai; do
+            mb=$(docker stats --no-stream --format '{{.MemUsage}}' $c | awk '{print $1}' | sed -E 's/MiB//;s/GiB/*1024/' | bc | cut -d. -f1)
+            [ "$mb" -lt 450 ] || { echo "$c uses $mb MiB"; exit 1; }
+          done
+          echo "Render smoke test passed"
+      - name: Logs on failure
+        if: failure()
+        run: docker logs --tail=80 app; docker logs --tail=40 ai

@@ -12,6 +12,8 @@ import { startReminderScheduler } from './modules/hiring/hiring.routes.js';
 import { startModerationWorker, startAnomalyScheduler } from './modules/trust/trust.service.js';
 import { startReportScheduler } from './modules/analytics/analytics.routes.js';
 import { closeQueues } from './lib/queue.js';
+import { aiClient } from './lib/aiClient.js';
+import { ensureBootstrapAdmin } from './lib/bootstrapAdmin.js';
 
 const app = createApp();
 const server = app.listen(config.PORT, () => logger.info(`API listening on http://localhost:${config.PORT}`));
@@ -20,10 +22,22 @@ attachRealtime(server);
 if (config.RUN_WORKER === 'true') Promise.all([startResumeWorker(), startRescoreWorker(), startEvaluationWorker(), startDigestScheduler(), startRediscoveryWorker(), startReminderScheduler(), startModerationWorker(), startAnomalyScheduler(), startReportScheduler()]).catch((err) => logger.error({ err: err.message }, 'Worker failed to start'));
 
 // The API starts even if MongoDB is down, so /api/health can report it; it keeps retrying in the background.
-connectDb().catch((err) => logger.error({ err: err.message }, 'MongoDB connection failed — check MONGODB_URI'));
+connectDb()
+  .then(() => ensureBootstrapAdmin().catch((err) => logger.error({ err: err.message }, 'Could not create the first super admin')))
+  .catch((err) => logger.error({ err: err.message }, 'MongoDB connection failed — check MONGODB_URI'));
+
+// Free hosting plans put an idle AI service to sleep. A ping now (as the API itself wakes up) and every few minutes
+// keeps it awake while the API is in use, so the first CV upload doesn't wait for it to start.
+let keepAlive = null;
+if (config.AI_KEEPALIVE_MINUTES > 0) {
+  aiClient.health();
+  keepAlive = setInterval(() => aiClient.health(), config.AI_KEEPALIVE_MINUTES * 60 * 1000);
+  keepAlive.unref();
+}
 
 const shutdown = async (signal) => {
   logger.info({ signal }, 'Shutting down');
+  clearInterval(keepAlive);
   closeRealtime();
   await closeQueues().catch(() => {});
   server.close();

@@ -3,7 +3,8 @@
 import { io } from 'socket.io-client';
 import { getAccessToken, refreshSession } from './http';
 
-export function connectRealtime(handlers) {
+// onResume runs when a tab that let go of its connection (see below) is back, to catch up on missed events.
+export function connectRealtime(handlers, { onResume } = {}) {
   const socket = io({ path: '/api/socket.io', transports: ['websocket', 'polling'], auth: (cb) => cb({ token: getAccessToken() }) });
   for (const [event, fn] of Object.entries(handlers)) socket.on(event, fn);
   // An expired access token is refused at handshake: refresh it once and reconnect.
@@ -13,5 +14,17 @@ export function connectRealtime(handlers) {
     if (await refreshSession()) socket.connect();
   });
   socket.on('connect', () => { socket.__retried = false; });
-  return () => socket.close();
+  // A tab left in the background for 5 minutes lets go of its connection (an open connection keeps a free-tier
+  // server from ever sleeping) and reconnects as soon as it's visible again.
+  let idle = null;
+  const onVisibility = () => {
+    if (document.hidden) {
+      idle = setTimeout(() => socket.disconnect(), 5 * 60 * 1000);
+    } else {
+      clearTimeout(idle);
+      if (socket.disconnected) { socket.connect(); onResume?.(); }
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibility);
+  return () => { clearTimeout(idle); document.removeEventListener('visibilitychange', onVisibility); socket.close(); };
 }

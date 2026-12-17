@@ -60,6 +60,7 @@ export function AppProvider({ children, user }) {
 
   // Live updates: new notifications and application changes arrive over the socket.
   const candsRef = useRef(candidates); candsRef.current = candidates;
+  const loadRef = useRef(load); loadRef.current = load;
   const profileQueue = useRef(Promise.resolve());
   useEffect(() => {
     if (!status.ready || !user || auth?.status !== 'authed') return undefined;
@@ -92,7 +93,7 @@ export function AppProvider({ children, user }) {
           if (r?.candidate) setCandidates((l) => upsert(l, r.candidate));
         }
       },
-    });
+    }, { onResume: () => { loadRef.current(); qc.invalidateQueries(); } });
   }, [status.ready, user, role, auth?.status]);
 
   // Students: fetch server scores (C4) for every open job; again whenever the profile changes.
