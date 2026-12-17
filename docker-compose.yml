@@ -4,7 +4,7 @@
 # Web: http://localhost:8080 · API docs: http://localhost:8080/api/docs · Mail: http://localhost:8025 · MinIO: http://localhost:9001
 services:
   web:
-    build: { context: ., dockerfile: apps/web/Dockerfile }
+    build: { context: ., dockerfile: apps/web/Dockerfile, args: { VITE_SHOW_DEMO_ACCOUNTS: "true" } } # local stack is usually seeded
     ports: ["8080:80"]
     depends_on: [api]
 

@@ -1,0 +1,109 @@
+# Proves the production deployment (deploy/) works before it reaches the server:
+#  - smoke: runs the real production stack (Caddy + web + api + ai, plus a throwaway MongoDB) with HTTPS on localhost,
+#    creates an admin, signs in, and checks the secure cookie, live-update endpoint and app shell
+#  - arm64: builds all three images for linux/arm64, the CPU of the Oracle Cloud Always Free server
+name: Deploy check
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull Docker Hub images through Google's mirror (Docker Hub rate-limits CI)
+        run: |
+          echo '{"registry-mirrors":["https://mirror.gcr.io"]}' | sudo tee /etc/docker/daemon.json
+          sudo systemctl restart docker
+      - name: Configuration as setup-server.sh writes it
+        working-directory: deploy
+        run: |
+          printf 'DOMAIN=localhost\nACME_EMAIL=ci@example.com\n' > .env
+          rand() { openssl rand -hex 32; }
+          KEY=$(rand)
+          sed -e "s|^APP_URL=.*|APP_URL=https://localhost|" -e "s|^CORS_ORIGIN=.*|CORS_ORIGIN=https://localhost|" \
+              -e "s|^MONGODB_URI=.*|MONGODB_URI=mongodb://mongo:27017/hiremind|" -e "s|^MAIL_DRIVER=.*|MAIL_DRIVER=log|" \
+              -e "s|^JWT_ACCESS_SECRET=.*|JWT_ACCESS_SECRET=$(rand)|" -e "s|^JWT_REFRESH_SECRET=.*|JWT_REFRESH_SECRET=$(rand)|" \
+              -e "s|^FILE_URL_SECRET=.*|FILE_URL_SECRET=$(rand)|" -e "s|^AI_SERVICE_KEY=.*|AI_SERVICE_KEY=$KEY|" api.env.example > api.env
+          sed -e "s|^INTERNAL_KEY=.*|INTERNAL_KEY=$KEY|" ai.env.example > ai.env
+          cat > ci.override.yml <<'EOF'
+          services:
+            mongo: { image: mongo:7 }
+            api: { depends_on: { mongo: { condition: service_started }, ai: { condition: service_healthy } } }
+          EOF
+      - name: Build and start the production stack
+        working-directory: deploy
+        run: docker compose -f docker-compose.yml -f ci.override.yml up -d --build
+      - name: Wait until healthy
+        working-directory: deploy
+        run: |
+          for _ in $(seq 1 60); do
+            curl -fsk https://localhost/api/health >/dev/null && break; sleep 5
+          done
+          docker compose ps
+          curl -fsk https://localhost/api/health
+      - name: Smoke test over HTTPS
+        working-directory: deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          # the React app is served, and demo-account buttons are hidden in production builds
+          curl -fsk https://localhost/ | grep -q '<div id="root"'
+          ! curl -fsk https://localhost/ | grep -q 'Demo accounts'
+          # a super admin can be created and signs in
+          docker compose exec -T -e ADMIN_PASSWORD='Ci-Admin-12345' api node src/scripts/create-admin.js --email admin@ci.test --name "CI Admin"
+          curl -fsk -c jar -X POST https://localhost/api/auth/login -H 'Content-Type: application/json' \
+            -d '{"email":"admin@ci.test","password":"Ci-Admin-12345"}' -D headers | grep -q '"role":"admin"'
+          grep -i 'set-cookie' headers | grep -qi 'secure'                  # the refresh cookie is HTTPS-only
+          curl -fsk -b jar -X POST https://localhost/api/auth/refresh | grep -q accessToken   # and works on the same address
+          # a student can register; email goes to the log driver here
+          curl -fsk -X POST https://localhost/api/auth/register -H 'Content-Type: application/json' \
+            -d '{"name":"CI Student","email":"student@ci.test","password":"Student-12345","role":"student"}' | grep -q '"role":"student"'
+          # live updates (Socket.IO) answer through Caddy
+          curl -fsk 'https://localhost/api/socket.io/?EIO=4&transport=polling' | grep -q '"sid"'
+          echo "Smoke test passed"
+      - name: Logs on failure
+        if: failure()
+        working-directory: deploy
+        run: docker compose logs --tail=80
+
+  arm64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - { name: api, context: ., file: apps/api/Dockerfile }
+          - { name: web, context: ., file: apps/web/Dockerfile }
+          - { name: ai, context: services/ai, file: services/ai/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+        with:
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
+      - name: Build ${{ matrix.image.name }} for linux/arm64
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.image.context }}
+          file: ${{ matrix.image.file }}
+          platforms: linux/arm64
+          push: false
+          load: true
+          tags: hiremind-${{ matrix.image.name }}:arm64
+          cache-from: type=gha,scope=${{ matrix.image.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image.name }}
+      - name: Start it on arm64
+        run: |
+          case "${{ matrix.image.name }}" in
+            # argon2 is a native module: hashing proves its arm64 build loads; the config import proves the app's imports resolve
+            api) docker run --rm --platform linux/arm64 -e NODE_ENV=development hiremind-api:arm64 node -e "require('argon2').hash('x').then(() => import('./src/app.js')).then(() => console.log('api ok on', process.arch))" ;;
+            web) docker run --rm --platform linux/arm64 --add-host api:127.0.0.1 --entrypoint nginx hiremind-web:arm64 -t ;;
+            ai)  docker run --rm --platform linux/arm64 hiremind-ai:arm64 sh -c "tesseract --version | head -1 && python -c 'import platform, app.main; print(\"ai ok on\", platform.machine())'" ;;
+          esac

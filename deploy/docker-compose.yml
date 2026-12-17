@@ -1,0 +1,78 @@
+# Production stack for one server (Oracle Cloud Always Free ARM VM, or any Linux box with Docker).
+# Run from this folder:  docker compose up -d --build      (deploy.sh does this for you)
+#
+#   internet ──HTTPS──▶ caddy ──/api/*──▶ api ──▶ ai
+#                         └────other────▶ web (static React build)
+#
+# Caddy gets and renews the HTTPS certificate for $DOMAIN by itself. The browser sees one address, which the sign-in
+# cookie needs. /api goes straight from Caddy to the API, so the API trusts exactly one proxy (trust proxy = 1) and sees
+# each user's real IP for rate limits and lockouts. The database is MongoDB Atlas (MONGODB_URI in api.env).
+name: hiremind
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" } # keep the disk from filling with logs
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in deploy/.env}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in deploy/.env (Let's Encrypt sends certificate notices there)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, api]
+    logging: *logging
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args: { VITE_SHOW_DEMO_ACCOUNTS: "false" }
+    restart: unless-stopped
+    logging: *logging
+
+  api:
+    build: { context: .., dockerfile: apps/api/Dockerfile }
+    restart: unless-stopped
+    env_file: [api.env]
+    environment:
+      NODE_ENV: production
+      AI_SERVICE_URL: http://ai:8000
+      STORAGE_DRIVER: local
+      STORAGE_DIR: /data/uploads
+      RUN_WORKER: "true" # no Redis: background jobs run inside the API
+      ENABLE_DEV_ROUTES: "false"
+    volumes: [uploads:/data/uploads] # resumes and documents survive restarts and updates
+    depends_on:
+      ai: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging: *logging
+
+  ai:
+    build: { context: ../services/ai }
+    restart: unless-stopped
+    env_file: [ai.env]
+    environment:
+      ENV: production
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging: *logging
+
+volumes:
+  uploads:
+  caddy_data:
+  caddy_config:

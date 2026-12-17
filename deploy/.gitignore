@@ -1,0 +1,5 @@
+# Real configuration and secrets live only on the server
+.env
+api.env
+ai.env
+backups/
