@@ -18,13 +18,30 @@ import { ensureBootstrapAdmin } from './lib/bootstrapAdmin.js';
 const app = createApp();
 const server = app.listen(config.PORT, () => logger.info(`API listening on http://localhost:${config.PORT}`));
 attachRealtime(server);
-// Background jobs run here unless a separate worker process handles them (RUN_WORKER=false, see src/worker.js).
-if (config.RUN_WORKER === 'true') Promise.all([startResumeWorker(), startRescoreWorker(), startEvaluationWorker(), startDigestScheduler(), startRediscoveryWorker(), startReminderScheduler(), startModerationWorker(), startAnomalyScheduler(), startReportScheduler()]).catch((err) => logger.error({ err: err.message }, 'Worker failed to start'));
 
-// The API starts even if MongoDB is down, so /api/health can report it; it keeps retrying in the background.
-connectDb()
-  .then(() => ensureBootstrapAdmin().catch((err) => logger.error({ err: err.message }, 'Could not create the first super admin')))
-  .catch((err) => logger.error({ err: err.message }, 'MongoDB connection failed — check MONGODB_URI'));
+// The API starts even if MongoDB is down, so /api/health can report it.
+// Mongoose doesn't retry a failed first connection by itself, so keep trying until the database is reachable
+// (e.g. Atlas Network Access was still being applied, or MONGODB_URI was fixed and the cluster woke up).
+const DB_RETRY_MS = 15_000;
+let stopping = false;
+async function connectWithRetry() {
+  for (let attempt = 1; !stopping; attempt += 1) {
+    try { await connectDb(); return true; } catch (err) {
+      logger.error({ err: err.message, attempt }, `MongoDB connection failed — check MONGODB_URI and Atlas Network Access. Retrying in ${DB_RETRY_MS / 1000} s`);
+      await disconnectDb().catch(() => {});
+      await new Promise((r) => { setTimeout(r, DB_RETRY_MS).unref(); });
+    }
+  }
+  return false;
+}
+// Background jobs run here (once the database is reachable; some read it as they start) unless a separate worker
+// process handles them (RUN_WORKER=false, see src/worker.js).
+const startWorkers = () => Promise.all([startResumeWorker(), startRescoreWorker(), startEvaluationWorker(), startDigestScheduler(), startRediscoveryWorker(), startReminderScheduler(), startModerationWorker(), startAnomalyScheduler(), startReportScheduler()]).catch((err) => logger.error({ err: err.message }, 'Worker failed to start'));
+connectWithRetry().then((ok) => {
+  if (!ok) return;
+  if (config.RUN_WORKER === 'true') startWorkers();
+  ensureBootstrapAdmin().catch((err) => logger.error({ err: err.message }, 'Could not create the first super admin'));
+});
 
 // Free hosting plans put an idle AI service to sleep. A ping now (as the API itself wakes up) and every few minutes
 // keeps it awake while the API is in use, so the first CV upload doesn't wait for it to start.
@@ -37,6 +54,7 @@ if (config.AI_KEEPALIVE_MINUTES > 0) {
 
 const shutdown = async (signal) => {
   logger.info({ signal }, 'Shutting down');
+  stopping = true;
   clearInterval(keepAlive);
   closeRealtime();
   await closeQueues().catch(() => {});
