@@ -11,6 +11,7 @@
     "dev:all": "concurrently -n web,api,ai -c cyan,green,magenta \"npm run dev -w @hiremind/web\" \"npm run dev -w @hiremind/api\" \"npm run dev:ai\"",
     "dev:ai": "node scripts/dev-ai.mjs",
     "seed": "npm run seed -w @hiremind/api",
+    "create-admin": "npm run create-admin -w @hiremind/api --",
     "test:all": "npm test -w @hiremind/api && npm test -w @hiremind/web && npm run test:ai",
     "test:ai": "cd services/ai && python -m pytest -q",
     "test:e2e": "npm run test:e2e -w @hiremind/web",

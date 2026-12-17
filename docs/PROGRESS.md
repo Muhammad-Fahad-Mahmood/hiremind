@@ -15,6 +15,7 @@ Source of truth between build sessions. Each session reads this first and update
 | 9 · Trust & safety: verification, moderation (A6), risk, tickets (A7) | Dec 14 | ✅ Complete (PR #9 open) | [PHASE-9](reports/PHASE-9.md) |
 | 10 · Analytics, fairness, admin ops (M4) | Dec 14 | ✅ Complete (in `main` via PR #10) | [PHASE-10](reports/PHASE-10.md) |
 | 11 · Testing, hardening and AI evaluation | Dec 17 | ✅ Complete (PR #11 open; label review by the PM pending) | [PHASE-11](reports/PHASE-11.md) · [AI-EVALUATION](reports/AI-EVALUATION.md) · [TEST-REPORT](reports/TEST-REPORT.md) |
+| Deployment kit (before Phase 12) | Dec 17 | ✅ Ready (branch `deploy`) | [DEPLOY](DEPLOY.md) |
 | 12 · Deployment and delivery (M5) | | ⏳ Next | |
 
 ## Live modules

@@ -15,7 +15,9 @@ Final Year Project, built in 12 phases — see `docs/PROGRESS.md` for where the 
 Setting up a new computer from scratch (Windows, macOS or Linux)? Follow **[docs/SETUP.md](docs/SETUP.md)**: it covers
 installing Node, Python and MongoDB, the configuration files, and troubleshooting.
 
-Requirements: Node 20+, Python 3.11+, a MongoDB database (Atlas free tier works), and **Tesseract OCR** for scanned
+**Deploy it for free** (one Oracle Cloud server + Atlas + Brevo + DuckDNS, HTTPS): [docs/DEPLOY.md](docs/DEPLOY.md).
+
+Requirements: Node 20.19+ or 22, Python 3.11+, a MongoDB database (Atlas free tier works), and **Tesseract OCR** for scanned
 resumes (`sudo apt install tesseract-ocr` · `brew install tesseract` · Windows: install from
 https://github.com/UB-Mannheim/tesseract/wiki and add it to PATH). Without Tesseract everything works except scanned PDFs.
 

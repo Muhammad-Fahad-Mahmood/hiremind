@@ -1,0 +1,25 @@
+# HTTPS front door. Caddy gets a free Let's Encrypt certificate for {$DOMAIN} and renews it automatically.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# API and live updates (Socket.IO at /api/socket.io; Caddy passes WebSockets through as is)
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+
+	# Everything else is the React app
+	handle {
+		reverse_proxy web:80
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

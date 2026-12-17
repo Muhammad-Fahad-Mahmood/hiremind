@@ -9,6 +9,7 @@
     "start": "node src/server.js",
     "worker": "node src/worker.js",
     "seed": "node src/scripts/seed.js --reset",
+    "create-admin": "node src/scripts/create-admin.js",
     "test": "vitest run",
     "lint": "eslint src test"
   },
